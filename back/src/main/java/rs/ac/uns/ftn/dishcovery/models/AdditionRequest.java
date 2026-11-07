@@ -44,6 +44,10 @@ public class AdditionRequest {
     @JoinColumn(name = "ingredient_id")
     private Ingredient ingredient;
 
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "author_id", nullable = false)
+    private User author;
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;

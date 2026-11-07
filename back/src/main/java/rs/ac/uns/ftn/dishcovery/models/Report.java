@@ -33,6 +33,9 @@ public class Report {
     @Column(name = "report_type", nullable = false, length = 32)
     private ReportType reportType;
 
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "author_id", nullable = false)
+    private User author;
 
     @Override
     public boolean equals(Object o) {
