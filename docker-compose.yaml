@@ -10,10 +10,9 @@ services:
     ports:
       - "5432:5432"
     volumes:
-      - ./db-data:/var/lib/postgresql
-      - ./back/database/scripts:/docker-entrypoint-initdb.d:ro
+      - dishcovery-db-data:/var/lib/postgresql
     healthcheck:
-      test: [ "CMD-SHELL", "pg_isready -U postgres -d dishcovery" ]
+      test: ["CMD-SHELL", "pg_isready -U postgres -d dishcovery"]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -27,8 +26,15 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/dishcovery
       SPRING_DATASOURCE_USERNAME: postgres
       SPRING_DATASOURCE_PASSWORD: postgres
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      SPRING_JPA_DEFER_DATASOURCE_INITIALIZATION: "true"
+      SPRING_SQL_INIT_MODE: always
     ports:
       - "8080:8080"
     depends_on:
       postgres:
         condition: service_healthy
+
+volumes:
+  dishcovery-db-data:
+    name: dishcovery-db-data
