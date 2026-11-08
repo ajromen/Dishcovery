@@ -4,9 +4,11 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import rs.ac.uns.ftn.dishcovery.enums.UserRole;
 
-import java.util.Objects;
+import java.util.*;
 
 @Entity
 @Getter
@@ -16,8 +18,8 @@ import java.util.Objects;
 public class User {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private UUID id;
 
     @Column(name = "username", nullable = false, unique = true, length = 50)
     private String username;
@@ -31,6 +33,9 @@ public class User {
     @Column(name = "biography", length = 1000)
     private String biography;
 
+    @Column(name = "number_of_recipes", nullable = false)
+    private Integer numberOfRecipes = 0;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "role", nullable = false, length = 16)
     private UserRole role = UserRole.USER;
@@ -42,6 +47,15 @@ public class User {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "location_id")
     private Location location;
+
+    @JdbcTypeCode(SqlTypes.ARRAY)
+    @Column(name = "recently_viewed", columnDefinition = "uuid[]")
+    private List<UUID> recentlyViewed = new ArrayList<>();
+
+    @ElementCollection
+    @CollectionTable(name = "user_liked_recipe", joinColumns = @JoinColumn(name = "user_id"))
+    @Column(name = "recipe_id")
+    private Set<UUID> likedRecipes = new HashSet<>();
 
     @Override
     public boolean equals(Object o) {

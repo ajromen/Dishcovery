@@ -2,36 +2,29 @@ package rs.ac.uns.ftn.dishcovery.models;
 
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
 import lombok.Getter;
-import lombok.NoArgsConstructor;
 import lombok.Setter;
+import rs.ac.uns.ftn.dishcovery.enums.UnitType;
 
-import java.util.Objects;
 
-@Entity
+@MappedSuperclass
 @Getter
 @Setter
-@NoArgsConstructor
-@AllArgsConstructor
-@Table(name = "diet")
-public class IngredientUsage {
+public abstract class IngredientUsage {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    protected Long id;
 
-    @Column(name="quantity", nullable = false)
-    private Float quantity;
+    @Column(name = "quantity", nullable = false)
+    private Double quantity;
 
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof Diet other)) return false;
-        return id != null && Objects.equals(id, other.id);
-    }
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "measuring_unit_id")
+    private MeasuringUnit unit;
 
-    @Override
-    public int hashCode() {
-        return getClass().hashCode();
-    }
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "ingredient_id", nullable = false)
+    private Ingredient ingredient;
 }
+

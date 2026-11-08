@@ -28,8 +28,8 @@ public class Ingredient {
     private String name;
 
 
-    @Column(name = "brand")
-    private boolean brand;
+    @Column(name = "brand", length = 200)
+    private String brand;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "category_id")

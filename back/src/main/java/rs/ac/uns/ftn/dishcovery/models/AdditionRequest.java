@@ -32,6 +32,9 @@ public class AdditionRequest {
     @Column(name = "requested_instant")
     private Instant requestedDate;
 
+    @PrePersist
+    private void onCreate() { requestedDate = Instant.now(); }
+
     @Enumerated(EnumType.STRING)
     @Column(name = "request_type", nullable = false, length = 32)
     private RequestType requestType;

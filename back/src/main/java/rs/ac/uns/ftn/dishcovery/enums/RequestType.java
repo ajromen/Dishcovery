@@ -5,5 +5,6 @@ public enum RequestType {
     DISH_TYPE,
     INGREDIENT_CATEGORY,
     ALLERGEN,
-    DIET
+    DIET,
+    MEASURING_UNIT
 }
