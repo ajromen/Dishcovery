@@ -27,8 +27,6 @@ public class Report {
     @Column(name = "reported_instant")
     private Instant reportedDate;
 
-    @PrePersist
-    private void onCreate() { reportedDate = Instant.now(); }
 
     @Column(name = "reason", length = 2000)
     private String reason;
@@ -58,7 +56,16 @@ public class Report {
     private User reportedUser;
 
     @PrePersist
+    private void onCreate() {
+        reportedDate = Instant.now();
+        validateTarget();
+    }
+
     @PreUpdate
+    private void onUpdate() {
+        validateTarget();
+    }
+
     private void validateTarget() {
         int set = (reportedRecipe != null ? 1 : 0)
                 + (reportedComment != null ? 1 : 0)
