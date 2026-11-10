@@ -1,4 +1,4 @@
-package rs.ac.uns.ftn.dishcovery;
+package rs.ac.uns.ftn.recepies;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;

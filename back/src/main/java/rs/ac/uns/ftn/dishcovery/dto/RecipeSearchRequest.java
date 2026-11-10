@@ -1,0 +1,26 @@
+package rs.ac.uns.ftn.dishcovery.dto;
+
+import java.util.Set;
+
+import lombok.Getter;
+import lombok.Setter;
+
+@Getter 
+@Setter 
+public class RecipeSearchRequest {
+    private String name;
+    private Integer minPrepTime;
+    private Integer maxPrepTime;
+
+    private Set<Long> dishTypeIds;
+    private Set<Long>dietIds;
+    private Set<Long> mealTypeIds;
+    private Set<Long> preparationTypeIds;
+    private Set<Long> excludedAllergenIds;
+
+    private boolean usePantry;
+
+    private Set<Long>availableIngredientIds;
+
+    private Integer maxMissingIngredients=0;
+}
