@@ -1,0 +1,45 @@
+package rs.ac.uns.ftn.dishcovery.controllers;
+
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
+import rs.ac.uns.ftn.dishcovery.dto.UpdateUserRequest;
+import rs.ac.uns.ftn.dishcovery.dto.UserResponse;
+import rs.ac.uns.ftn.dishcovery.services.UserService;
+
+import java.util.List;
+import java.util.UUID;
+
+@RestController
+@RequestMapping("/api/users")
+@RequiredArgsConstructor
+public class UserController {
+
+    private final UserService userService;
+
+    @GetMapping
+    @PreAuthorize("hasRole('ADMIN')")
+    public List<UserResponse> findAll() {
+        return userService.findAll();
+    }
+
+    @GetMapping("/{id}")
+    public UserResponse findById(@PathVariable UUID id) {
+        return userService.findById(id);
+    }
+
+    @PutMapping("/{id}")
+    @PreAuthorize("#id.toString() == authentication.name or hasRole('ADMIN')")
+    public UserResponse update(@PathVariable UUID id, @Valid @RequestBody UpdateUserRequest request) {
+        return userService.update(id, request);
+    }
+
+    @DeleteMapping("/{id}")
+    @PreAuthorize("#id.toString() == authentication.name or hasRole('ADMIN')")
+    public ResponseEntity<Void> delete(@PathVariable UUID id) {
+        userService.delete(id);
+        return ResponseEntity.noContent().build();
+    }
+}
