@@ -8,7 +8,7 @@ export const AUTH_ROUTES: Routes = [
         component: AuthLayout,
         children: [
             { path: '', pathMatch: 'full', redirectTo: 'welcome' },
-            { path: 'welcome', loadComponent: () => import('./pages/welcome/welcome').then(m => m.Welcome) },
+            { path: 'welcome', title: 'Welcome - Dishcovery', loadComponent: () => import('./pages/welcome/welcome').then(m => m.Welcome) },
             { path: 'login', loadComponent: () => import('./pages/login/login').then(m => m.Login) },
             { path: 'signup', loadComponent: () => import('./pages/signup/signup').then(m => m.Signup) },
             {
