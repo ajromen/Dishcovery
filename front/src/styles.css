@@ -1,53 +1,86 @@
-
 @import 'tailwindcss';
 
 @import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=Plus+Jakarta+Sans:wght@200..800&display=swap");
 
 @theme {
-  --font-heading: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+    --font-heading: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+    --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
 
-  /* Brand */
-  --color-primary: #16a34a;
+    /* Brand */
+    --color-primary: #16a34a;
 
-  /* Typography */
-  --color-title: #004e1d;
-  --color-subtitle: #6b7280;
-  --color-muted: #6b7280;
-  --color-disabled: #e6e6e6;
+    /* Typography */
+    --color-title: #004e1d;
+    --color-subtitle: #6b7280;
+    --color-muted: #6b7280;
+    --color-disabled: #e6e6e6;
 
-  /* Backgrounds & surfaces */
-  --color-background: #f6f8fb;
-  --color-surface: #ffffff;
+    /* Backgrounds & surfaces */
+    --color-background: #f6f8fb;
+    --color-surface: #ffffff;
 
-  /* Card gradient */
-  --color-card-start: #cdefd9;
-  --color-card-end: #e6f7ec;
+    /* Card gradient */
+    --color-card-start: #cdefd9;
+    --color-card-end: #e6f7ec;
 
-  /* Tags */
-  --color-tag-primary-bg: #e6f7ec;
-  --color-tag-primary-fg: #004e1d;
-  --color-tag-warning-bg: #fef3c7;
-  --color-tag-warning-fg: #b75912;
-  --color-tag-info-bg: #c7d8fe;
-  --color-tag-info-fg: #1246b7;
-  --color-tag-danger-bg: #fec7c7;
-  --color-tag-danger-fg: #b71212;
+    /* Tags */
+    --color-tag-primary-bg: #e6f7ec;
+    --color-tag-primary-fg: #004e1d;
+    --color-tag-warning-bg: #fef3c7;
+    --color-tag-warning-fg: #b75912;
+    --color-tag-info-bg: #c7d8fe;
+    --color-tag-info-fg: #1246b7;
+    --color-tag-danger-bg: #fec7c7;
+    --color-tag-danger-fg: #b71212;
 
-  /* Danger */
-  --color-danger: #9c0202;
+    /* Danger */
+    --color-danger: #9c0202;
+
+    --animate-float: float 6s ease-in-out infinite;
+    --animate-fade: fade 0.35s ease both;
 }
 
 @layer base {
-  :root {
-    background-color: var(--color-background);
-  }
+    :root {
+        background-color: var(--color-background);
+    }
 
-  body {
-    @apply font-sans text-title;
-  }
+    body {
+        @apply font-sans text-title;
+    }
 
-  h1, h2, h3, h4, h5, h6 {
-    @apply font-heading;
-  }
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+        @apply font-heading;
+    }
+}
+
+
+
+@keyframes float {
+
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-3%);
+    }
+}
+
+@keyframes fade {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
 }
