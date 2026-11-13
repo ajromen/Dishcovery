@@ -1,1 +1,18 @@
-<p>welcome works!</p>
+<h2 class="text-4xl font-bold leading-tight tracking-tight text-title">Welcome.</h2>
+<p class="mt-2.5 text-base font-medium font-heading text-muted">
+  Your next delicious idea starts here. Find recipes, manage your pantry and cook step by step.
+</p>
+
+<div class="mb-8 flex flex-wrap gap-2.5">
+</div>
+
+
+<div class="flex flex-col gap-3">
+  <button appButton type="button" routerLink="/auth/login">Get Started</button>
+  <button appButton variant="ghost" type="button" routerLink="/auth/signup">Create account</button>
+</div>
+
+<p class="mt-5 text-center text-sm text-muted">
+  Or continue as a
+  <a routerLink="/home" class="font-bold text-primary hover:underline">guest</a>
+</p>

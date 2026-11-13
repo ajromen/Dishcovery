@@ -1,0 +1,15 @@
+<div class="relative">
+  <input
+    class="h-12 w-full rounded-xl border border-gray-200 bg-surface text-sm font-medium text-gray-800
+           outline-none transition placeholder:text-gray-400
+           hover:border-gray-300 focus:border-primary focus:ring-4 focus:ring-primary/15
+           [&.ng-invalid.ng-touched]:border-danger"
+    [class]="hasTrailing() ? 'pl-4 pr-12' : 'px-4'"
+    [id]="inputId()"
+    [type]="type()"
+    [formControl]="control()"
+    [placeholder]="placeholder()"
+    [attr.autocomplete]="autocomplete()" />
+
+  <ng-content />
+</div>

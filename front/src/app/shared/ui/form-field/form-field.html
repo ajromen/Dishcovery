@@ -1,1 +1,11 @@
-<p>form-field works!</p>
+<label [for]="inputId()" class="mb-2 block text-sm font-semibold text-title">
+  {{ label() }}
+</label>
+
+<ng-content />
+
+@if (error(); as message) {
+  <p class="mt-1.5 text-xs font-medium text-danger" role="alert">{{ message }}</p>
+} @else if (hint()) {
+  <p class="mt-1.5 text-xs text-muted">{{ hint() }}</p>
+}

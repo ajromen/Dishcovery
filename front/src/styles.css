@@ -1,86 +1,163 @@
-@import 'tailwindcss';
-
-@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=Plus+Jakarta+Sans:wght@200..800&display=swap");
+@import 'tailwindcss/utilities.css';
+@import '@spartan-ng/brain/hlm-tailwind-preset.css';
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/preflight.css' layer(base);
+@layer theme, base, components, utilities;
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=Plus+Jakarta+Sans:wght@200..800&display=swap');
 
 @theme {
-    --font-heading: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
-    --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
 
-    /* Brand */
-    --color-primary: #16a34a;
+  /* Brand */
+  --color-primary: #16a34a;
 
-    /* Typography */
-    --color-title: #004e1d;
-    --color-subtitle: #6b7280;
-    --color-muted: #6b7280;
-    --color-disabled: #e6e6e6;
+  /* Typography */
+  --color-title: #004e1d;
+  --color-subtitle: #6b7280;
+  --color-muted: #6b7280;
+  --color-disabled: #e6e6e6;
 
-    /* Backgrounds & surfaces */
-    --color-background: #f6f8fb;
-    --color-surface: #ffffff;
+  /* Backgrounds & surfaces */
+  --color-background: #f6f8fb;
+  --color-surface: #ffffff;
 
-    /* Card gradient */
-    --color-card-start: #cdefd9;
-    --color-card-end: #e6f7ec;
+  /* Card gradient */
+  --color-card-start: #cdefd9;
+  --color-card-end: #e6f7ec;
 
-    /* Tags */
-    --color-tag-primary-bg: #e6f7ec;
-    --color-tag-primary-fg: #004e1d;
-    --color-tag-warning-bg: #fef3c7;
-    --color-tag-warning-fg: #b75912;
-    --color-tag-info-bg: #c7d8fe;
-    --color-tag-info-fg: #1246b7;
-    --color-tag-danger-bg: #fec7c7;
-    --color-tag-danger-fg: #b71212;
+  /* Tags */
+  --color-tag-primary-bg: #e6f7ec;
+  --color-tag-primary-fg: #004e1d;
+  --color-tag-warning-bg: #fef3c7;
+  --color-tag-warning-fg: #b75912;
+  --color-tag-info-bg: #c7d8fe;
+  --color-tag-info-fg: #1246b7;
+  --color-tag-danger-bg: #fec7c7;
+  --color-tag-danger-fg: #b71212;
 
-    /* Danger */
-    --color-danger: #9c0202;
+  /* Danger */
+  --color-danger: #9c0202;
 
-    --animate-float: float 6s ease-in-out infinite;
-    --animate-fade: fade 0.35s ease both;
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-fade: fade 0.35s ease both;
+
+
 }
 
 @layer base {
-    :root {
-        background-color: var(--color-background);
-    }
+  :root {
+    background-color: var(--color-background);
+  }
 
-    body {
-        @apply font-sans text-title;
-    }
+  * {
+    @apply border-border outline-ring/50;
+  }
 
-    h1,
-    h2,
-    h3,
-    h4,
-    h5,
-    h6 {
-        @apply font-heading;
-    }
+  body {
+    @apply font-sans text-title bg-background;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-heading;
+  }
 }
 
-
-
 @keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
 
-    0%,
-    100% {
-        transform: translateY(0);
-    }
-
-    50% {
-        transform: translateY(-3%);
-    }
+  50% {
+    transform: translateY(-2%);
+  }
 }
 
 @keyframes fade {
-    from {
-        opacity: 0;
-        transform: translateY(12px);
-    }
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
 
-    to {
-        opacity: 1;
-        transform: none;
-    }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+:root {
+  color-scheme: light;
+
+  --radius: 0.5rem;
+
+  --background: #f6f8fb;
+  --foreground: #004e1d;
+
+  --card: #ffffff;
+  --card-foreground: #004e1d;
+
+  --popover: #ffffff;
+  --popover-foreground: #004e1d;
+
+  --primary: #16a34a;
+  --primary-foreground: #ffffff;
+
+  --secondary: #e6f7ec;
+  --secondary-foreground: #004e1d;
+
+  --muted: #f6f8fb;
+  --muted-foreground: #6b7280;
+
+  --accent: #e6f7ec;
+  --accent-foreground: #004e1d;
+
+  --destructive: #9c0202;
+
+  --border: #e6e6e6;
+  --input: #e6e6e6;
+  --ring: #16a34a;
+
+  --sidebar: #ffffff;
+  --sidebar-foreground: #004e1d;
+  --sidebar-primary: #16a34a;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #e6f7ec;
+  --sidebar-accent-foreground: #004e1d;
+  --sidebar-border: #e6e6e6;
+  --sidebar-ring: #16a34a;
+
+  --chart-1: #16a34a;
+  --chart-2: #004e1d;
+  --chart-3: #b75912;
+  --chart-4: #1246b7;
+  --chart-5: #9c0202;
+}
+
+
+@layer components {
+  .input {
+    @apply h-12 w-full rounded-xl border border-gray-200 bg-surface px-4 text-sm font-medium text-gray-800
+    outline-none transition placeholder:text-gray-400
+    hover:border-gray-300 focus:border-primary focus:ring-4 focus:ring-primary/15;
+  }
+
+  .input.ng-invalid.ng-touched {
+    @apply border-danger;
+  }
+
+  .btn {
+    @apply h-12 w-full rounded-xl bg-primary text-base font-semibold text-white transition
+    hover:-translate-y-px hover:bg-green-700 hover:shadow-lg
+    disabled:pointer-events-none disabled:opacity-50;
+  }
+
+  .btn-ghost {
+    @apply border-2 border-primary bg-surface text-primary hover:translate-y-0 hover:bg-tag-primary-bg hover:shadow-none;
+  }
+}
+
+
+@theme {
+  --radius-md: var(--radius);
 }
