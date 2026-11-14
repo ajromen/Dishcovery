@@ -41,8 +41,6 @@
 
   --animate-float: float 6s ease-in-out infinite;
   --animate-fade: fade 0.35s ease both;
-
-
 }
 
 @layer base {
