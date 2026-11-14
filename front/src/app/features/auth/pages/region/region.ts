@@ -6,7 +6,7 @@ import {
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { filter, switchMap, tap } from 'rxjs';
 import { LocationApi } from '../../../../core/location/location-api';
 import { Button } from '../../../../shared/ui/button/button';
@@ -14,6 +14,9 @@ import { FormField } from '../../../../shared/ui/form-field/form-field';
 import { SelectInput } from '../../../../shared/ui/select-input/select-input';
 import { StepIndicator } from '../../../../shared/ui/step-indicator/step-indicator';
 import { SignupStore } from '../../signup-store';
+import { Auth } from '../../../../core/auth/auth';
+import { HttpErrorResponse } from '@angular/common/http';
+import { RegisterRequest } from '../../../../core/auth/dto/register-request';
 
 @Component({
   selector: 'app-region',
@@ -25,6 +28,12 @@ export class Region {
   private fb = inject(NonNullableFormBuilder);
   private store = inject(SignupStore);
   private api = inject(LocationApi);
+
+  private auth = inject(Auth);
+  private router = inject(Router);
+
+  loading = signal(false);
+  errorMessage = signal('');
 
   form = this.fb.group({
     country: this.fb.control<string | null>(null, Validators.required),
@@ -78,9 +87,30 @@ export class Region {
     }
 
     const { country, region, city } = this.form.getRawValue();
-    const payload = { ...this.store.credentials()!, country, region, city };
+    const payload: RegisterRequest = {
+      ...this.store.credentials()!,
+      country: country!,
+      region,
+      city,
+    };
 
-    console.log('register payload', payload);
+    this.loading.set(true);
+    this.errorMessage.set('');
+
+    this.auth.register(payload).subscribe({
+      next: () => {
+        this.store.reset(); // password no longer needed in memory
+        this.router.navigate(['/auth/check-email']);
+      },
+      error: (err: HttpErrorResponse) => {
+        this.loading.set(false);
+        this.errorMessage.set(
+          err.status === 409
+            ? 'That email or username is already taken. Go back and change it.'
+            : 'Something went wrong. Please try again.',
+        );
+      },
+    });
   }
 
   private clear(control: FormControl<string | null>, options: WritableSignal<string[]>) {

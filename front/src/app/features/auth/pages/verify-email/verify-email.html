@@ -1,0 +1,20 @@
+@switch (status()) {
+  @case ('loading') {
+    <h2 class="text-4xl font-bold leading-tight tracking-tight text-title">Verifying your email...</h2>
+    <p class="mt-2.5 text-base font-medium text-muted">One moment please.</p>
+  }
+
+  @case ('success') {
+    <h2 class="text-4xl font-bold leading-tight tracking-tight text-title">Email verified</h2>
+    <p class="mt-2.5 text-base font-medium text-muted">Your account is active. You can log in now.</p>
+    <button appButton type="button" routerLink="/auth/login" class="mt-8">Go to log in</button>
+  }
+
+  @case ('error') {
+    <h2 class="text-4xl font-bold leading-tight tracking-tight text-title">Link not valid</h2>
+    <p class="mt-2.5 text-base font-medium text-muted">
+      This verification link is invalid or has expired. If you already verified your email, just log in.
+    </p>
+    <button appButton type="button" routerLink="/auth/login" class="mt-8">Go to log in</button>
+  }
+}
