@@ -27,3 +27,4 @@ db-data/
 /.gradle
 /.idea
 /build
+/front/.nx

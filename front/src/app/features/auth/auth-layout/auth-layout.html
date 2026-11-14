@@ -1,0 +1,29 @@
+<div class="grid min-h-dvh grid-cols-1 md:h-dvh md:grid-cols-11">
+  <aside
+    class="relative hidden overflow-hidden bg-linear-to-br from-card-end to-card-start px-12 py-12 md:col-span-6 md:flex md:flex-col md:justify-between max-lg:px-10 max-lg:py-9">
+
+    <div class="pointer-events-none absolute right-0 top-1/3 size-96 rounded-full bg-white blur-3xl"></div>
+
+    <div routerLink="/" class="relative z-10 flex cursor-pointer items-center">
+      <app-logo class="block w-11 text-title hover:text-primary" />
+    </div>
+
+    <img class="absolute right-12 top-1/2 max-h-4/5 w-4/5 max-w-xl -translate-y-1/2 animate-float object-contain"
+         ngSrc="/welcome_vegetables.png" width="211" height="440"
+         alt="Tomatoes, onions and lettuce floating in the air" />
+
+    <div class="relative z-10">
+      <h1 class="text-5xl font-extrabold leading-none tracking-tight text-title lg:text-6xl xl:text-7xl">
+        Discover<br>Cook<br>Remix &amp; Share
+      </h1>
+      <p class="mt-4 max-w-sm text-lg font-medium text-muted font-heading">
+        Discover new recipes and create your own twist.
+      </p>
+    </div>
+  </aside>
+
+  <main class="relative flex items-center justify-center bg-surface p-6 md:col-span-5 md:p-12 max-lg:md:p-8">
+    <app-logo routerLink="/" class="absolute left-6 top-6 block w-9 text-primary md:hidden" />
+    <router-outlet />
+  </main>
+</div>
