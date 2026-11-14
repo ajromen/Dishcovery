@@ -13,15 +13,15 @@ public class EmailService {
 
     private final JavaMailSender mailSender;
 
-    @Value("${app.base-url}")
-    private String baseUrl;
+    @Value("${app.frontend-url}")
+    private String frontendUrl;
 
-    @Value("${spring.mail.username}")
+    @Value("${app.mail.from}")
     private String from;
 
     @Async
     public void sendVerificationEmail(String to, String rawToken) {
-        String link = baseUrl + "/api/auth/verify-email?token=" + rawToken;
+        String link = frontendUrl + "/auth/verify-email?token=" + rawToken;
         send(to, "Confirm your email address",
                 "Welcome to Dishcovery!\n\nClick the link below to confirm your account:\n" + link
                         + "\n\nThis link is valid for 24 hours.");
@@ -29,9 +29,10 @@ public class EmailService {
 
     @Async
     public void sendPasswordResetEmail(String to, String rawToken) {
+        String link = frontendUrl + "/auth/reset-password?token=" + rawToken;
         send(to, "Reset your password",
-                "Your password reset token:\n" + rawToken
-                        + "\n\nThis token is valid for 30 minutes. "
+                "Click the link below to choose a new password:\n" + link
+                        + "\n\nThis link is valid for 30 minutes. "
                         + "If you didn't request a password reset, you can ignore this email.");
     }
 
