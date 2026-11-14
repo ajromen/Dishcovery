@@ -99,7 +99,7 @@ export class Region {
 
     this.auth.register(payload).subscribe({
       next: () => {
-        this.store.reset(); // password no longer needed in memory
+        this.store.reset();
         this.router.navigate(['/auth/check-email']);
       },
       error: (err: HttpErrorResponse) => {

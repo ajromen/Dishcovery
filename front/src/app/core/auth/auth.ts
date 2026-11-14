@@ -6,6 +6,8 @@ import { API_URL } from '../api/api-config';
 import { AuthResponse } from './dto/auth-response';
 import { LoginRequest } from './dto/login-request';
 import { RegisterRequest } from './dto/register-request';
+import { ForgotPasswordRequest } from './dto/forgot-password-request';
+import { ResetPasswordRequest } from './dto/reset-password-request';
 
 const ACCESS_KEY = 'dishcovery.accessToken';
 const REFRESH_KEY = 'dishcovery.refreshToken';
@@ -59,6 +61,14 @@ export class Auth {
       this.http.post(`${API_URL}/auth/logout`, { refreshToken }).subscribe({ error: () => {} });
     }
     this.router.navigate(['/auth/login']);
+  }
+
+  forgotPassword(data: ForgotPasswordRequest) {
+    return this.http.post<void>(`${API_URL}/auth/forgot-password`, data);
+  }
+
+  resetPassword(data: ResetPasswordRequest) {
+    return this.http.post<void>(`${API_URL}/auth/reset-password`, data);
   }
 
   private saveTokens(tokens: AuthResponse) {
