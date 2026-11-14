@@ -27,6 +27,16 @@ export const AUTH_ROUTES: Routes = [
         loadComponent: () => import('./pages/verify-email/verify-email').then((m) => m.VerifyEmail),
       },
       {
+        path: 'forgot-password',
+        loadComponent: () =>
+          import('./pages/forgot-password/forgot-password').then((m) => m.ForgotPassword),
+      },
+      {
+        path: 'reset-password',
+        loadComponent: () =>
+          import('./pages/change-password/change-password').then((m) => m.ChangePassword),
+      },
+      {
         path: 'signup/region',
         canActivate: [signupStepGuard],
         loadComponent: () => import('./pages/region/region').then((m) => m.Region),
