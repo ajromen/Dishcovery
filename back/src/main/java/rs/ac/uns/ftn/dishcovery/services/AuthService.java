@@ -30,6 +30,7 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final EmailService emailService;
+    private final LocationService locationService;
 
     @Value("${app.refresh-ttl-days}")
     private long refreshTtlDays;
@@ -43,8 +44,10 @@ public class AuthService {
 
         User user = new User();
         user.setUsername(req.username());
-        user.setEmail(req.email().toLowerCase());
+        user.setEmail(req.email());
         user.setPassword(passwordEncoder.encode(req.password()));
+        user.setLocation(locationService.resolveOrCreate(
+                req.country(), req.region(), req.city()));
         userRepository.save(user);
 
         String raw = createEmailToken(user, EmailTokenType.VERIFY_EMAIL, VERIFY_TTL);
