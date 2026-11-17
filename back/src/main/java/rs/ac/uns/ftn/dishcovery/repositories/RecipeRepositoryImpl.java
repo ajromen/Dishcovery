@@ -14,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.HashSet;
 import java.util.Locale;
 import rs.ac.uns.ftn.dishcovery.dto.RecipeSearchRequest;
+import rs.ac.uns.ftn.dishcovery.dto.RecipeSearchPage;
 import rs.ac.uns.ftn.dishcovery.dto.RecipeSearchResult;
 import rs.ac.uns.ftn.dishcovery.dto.RecipeSearchResult.MissingIngredient;
 import rs.ac.uns.ftn.dishcovery.models.Ingredient;
@@ -30,7 +31,7 @@ public class RecipeRepositoryImpl implements RecipeRepository {
 
     @Override
     @Transactional(readOnly = true)
-    public List<RecipeSearchResult> search(RecipeSearchRequest filters, UUID currentUserId){
+    public RecipeSearchPage search(RecipeSearchRequest filters, UUID currentUserId){
 
         validate(filters);
 
@@ -185,7 +186,23 @@ public class RecipeRepositoryImpl implements RecipeRepository {
 
 
 
-        return result;
+        // Paginate after all filters, including missing ingredients, are applied.
+        int page = filters.getPage();
+        int size = filters.getSize();
+        long totalElements = result.size();
+        long totalPages = (totalElements + size - 1) / size;
+
+        long offset = (long) page * size;
+        int from = (int) Math.min(offset, totalElements);
+        int to = (int) Math.min((long) from + size, totalElements);
+
+        return new RecipeSearchPage(
+                List.copyOf(result.subList(from, to)),
+                totalElements,
+                totalPages,
+                page,
+                size
+        );
 
     }
 
@@ -195,10 +212,16 @@ public class RecipeRepositoryImpl implements RecipeRepository {
 
     private void validate(RecipeSearchRequest filters){
         if (filters == null) {
-            throw new IllegalArgumentException("Filteri su obavezni.");
+            throw new IllegalArgumentException("Filters are mandatory");
+        }
+        if (filters.getPage() < 0) {
+            throw new IllegalArgumentException("Page number cannot be negative");
+        }
+        if (filters.getSize() < 1 || filters.getSize() > 100) {
+            throw new IllegalArgumentException("Page size must be between 1 and 100");
         }
         if (filters.isUsePantry() && filters.getAvailableIngredientIds() != null) {
-            throw new IllegalArgumentException("Izaberi ručni unos ili ličnu evidenciju.");
+            throw new IllegalArgumentException("Pick it yourself");
         }
         Integer min=filters.getMinPrepTime();
         Integer max=filters.getMaxPrepTime();
@@ -244,4 +267,53 @@ public class RecipeRepositoryImpl implements RecipeRepository {
                         .getResultList()
         );
     }
+
+    @Override 
+    @Transactional(readOnly = true)
+    public List<Recipe>searcBySelectedIngredients(List<Long>ingredientIds,UUID currentUserId, int maxMissing) {
+        
+        List<Recipe> recipes = entityManager.createQuery("""
+        SELECT r
+        FROM Recipe r
+        WHERE (
+            SELECT COUNT(DISTINCT ri.ingredient.id)
+            FROM RecipeIngredient ri
+            WHERE ri.recipe = r
+            AND ri.ingredient.id NOT IN :ingredientIds
+        ) <= :maxMissing
+        """, Recipe.class)
+    .setParameter("ingredientIds", ingredientIds)
+    .setParameter("maxMissing", (int) maxMissing)
+    .getResultList();
+
+    return recipes;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Recipe>searchByOwnIngredients(UUID currentUserId,int maxMissing){
+        List<Recipe> recipes = entityManager.createQuery("""
+        SELECT r
+        FROM Recipe r
+        WHERE (
+            SELECT COUNT(DISTINCT ri.ingredient.id)
+            FROM RecipeIngredient ri
+            WHERE ri.recipe = r
+            AND NOT EXISTS (
+                SELECT p.id
+                FROM Pantry p
+                WHERE p.user.id = :userId
+                AND p.ingredient = ri.ingredient
+                AND p.quantity > 0
+            )
+        ) <= :maxMissing
+        """, Recipe.class)
+    .setParameter("userId", currentUserId)
+    .setParameter("maxMissing", (long) maxMissing)
+    .getResultList();
+
+    return recipes;
+    }
+
+
 }

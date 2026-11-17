@@ -23,4 +23,7 @@ public class RecipeSearchRequest {
     private Set<Long>availableIngredientIds;
 
     private Integer maxMissingIngredients=0;
+
+    private int page=0;
+    private int size=10;
 }
