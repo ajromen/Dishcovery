@@ -5,8 +5,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
-import rs.ac.uns.ftn.dishcovery.dto.UpdateUserRequest;
-import rs.ac.uns.ftn.dishcovery.dto.UserResponse;
+import rs.ac.uns.ftn.dishcovery.dto.user.UpdateUserRequest;
+import rs.ac.uns.ftn.dishcovery.dto.user.UserResponse;
 import rs.ac.uns.ftn.dishcovery.models.User;
 import rs.ac.uns.ftn.dishcovery.repositories.*;
 
