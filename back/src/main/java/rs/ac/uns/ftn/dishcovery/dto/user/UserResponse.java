@@ -1,5 +1,5 @@
 
-package rs.ac.uns.ftn.dishcovery.dto;
+package rs.ac.uns.ftn.dishcovery.dto.user;
 
 import rs.ac.uns.ftn.dishcovery.enums.UserRole;
 

@@ -5,8 +5,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
-import rs.ac.uns.ftn.dishcovery.dto.UpdateUserRequest;
-import rs.ac.uns.ftn.dishcovery.dto.UserResponse;
+import rs.ac.uns.ftn.dishcovery.dto.user.UpdateUserRequest;
+import rs.ac.uns.ftn.dishcovery.dto.user.UserResponse;
 import rs.ac.uns.ftn.dishcovery.services.UserService;
 
 import java.util.List;

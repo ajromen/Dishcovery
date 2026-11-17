@@ -1,5 +1,5 @@
 
-package rs.ac.uns.ftn.dishcovery.dto;
+package rs.ac.uns.ftn.dishcovery.dto.user;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
