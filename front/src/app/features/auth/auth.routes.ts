@@ -34,7 +34,7 @@ export const AUTH_ROUTES: Routes = [
       {
         path: 'reset-password',
         loadComponent: () =>
-          import('./pages/change-password/change-password').then((m) => m.ChangePassword),
+          import('./pages/change-password/change-password').then((m) => m.ChangePassword ),
       },
       {
         path: 'signup/region',

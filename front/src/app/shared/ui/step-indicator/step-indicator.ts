@@ -1,9 +1,8 @@
 import { Component, computed, input } from '@angular/core';
-import { HlmProgressImports } from '@spartan-ng/helm/progress';
 
 @Component({
   selector: 'app-step-indicator',
-  imports: [HlmProgressImports],
+  imports: [],
   templateUrl: './step-indicator.html',
   host: { class: 'mb-6 block' },
 })
