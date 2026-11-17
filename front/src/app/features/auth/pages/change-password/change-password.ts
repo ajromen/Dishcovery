@@ -10,10 +10,10 @@ import {
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 import { Auth } from '../../../../core/auth/auth';
-import { Button } from '../../../../shared/ui/button/button';
 import { FormField } from '../../../../shared/ui/form-field/form-field';
 import { PasswordInput } from '../../../../shared/ui/password-input/password-input';
 import { ResetPasswordRequest } from '../../../../core/auth/dto/reset-password-request';
+import { MatButton } from '@angular/material/button';
 
 function passwordsMatch(control: AbstractControl): ValidationErrors | null {
   const password = control.get('password')?.value;
@@ -26,7 +26,7 @@ function passwordsMatch(control: AbstractControl): ValidationErrors | null {
 
 @Component({
   selector: 'app-change-password',
-  imports: [ReactiveFormsModule, RouterLink, FormField, PasswordInput, Button],
+  imports: [ReactiveFormsModule, RouterLink, FormField, PasswordInput, MatButton],
   templateUrl: './change-password.html',
   host: { class: 'block w-full max-w-md animate-fade' },
 })
@@ -65,7 +65,7 @@ export class ChangePassword {
     this.errorMessage.set('');
 
     const { password } = this.form.getRawValue();
-    const data: ResetPasswordRequest = {token: this.token, newPassword: password};
+    const data: ResetPasswordRequest = { token: this.token, newPassword: password };
     this.auth.resetPassword(data).subscribe({
       next: () => {
         this.loading.set(false);

@@ -3,14 +3,21 @@ import { Component, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Auth } from '../../../../core/auth/auth';
-import { Button } from '../../../../shared/ui/button/button';
 import { FormField } from '../../../../shared/ui/form-field/form-field';
 import { PasswordInput } from '../../../../shared/ui/password-input/password-input';
 import { TextInput } from '../../../../shared/ui/text-input/text-input';
+import { MatButton } from '@angular/material/button';
 
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule, RouterLink, FormField, TextInput, PasswordInput, Button],
+  imports: [
+    ReactiveFormsModule,
+    RouterLink,
+    FormField,
+    TextInput,
+    PasswordInput,
+    MatButton,
+  ],
   templateUrl: './login.html',
   host: { class: 'block w-full max-w-md animate-fade' },
 })

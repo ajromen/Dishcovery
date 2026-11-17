@@ -84,28 +84,3 @@
     transform: none;
   }
 }
-
-
-
-
-@layer components {
-  .input {
-    @apply h-12 w-full rounded-xl border border-gray-200 bg-surface px-4 text-sm font-medium text-gray-800
-    outline-none transition placeholder:text-gray-400
-    hover:border-gray-300 focus:border-primary focus:ring-4 focus:ring-primary/15;
-  }
-
-  .input.ng-invalid.ng-touched {
-    @apply border-danger;
-  }
-
-  .btn {
-    @apply h-12 w-full rounded-xl bg-primary text-base font-semibold text-white transition
-    hover:-translate-y-px hover:bg-green-700 hover:shadow-lg
-    disabled:pointer-events-none disabled:opacity-50;
-  }
-
-  .btn-ghost {
-    @apply border-2 border-primary bg-surface text-primary hover:translate-y-0 hover:bg-tag-primary-bg hover:shadow-none;
-  }
-}

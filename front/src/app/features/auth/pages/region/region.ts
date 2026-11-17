@@ -9,7 +9,6 @@ import {
 import { Router, RouterLink } from '@angular/router';
 import { filter, switchMap, tap } from 'rxjs';
 import { LocationApi } from '../../../../core/location/location-api';
-import { Button } from '../../../../shared/ui/button/button';
 import { FormField } from '../../../../shared/ui/form-field/form-field';
 import { SelectInput } from '../../../../shared/ui/select-input/select-input';
 import { StepIndicator } from '../../../../shared/ui/step-indicator/step-indicator';
@@ -17,10 +16,18 @@ import { SignupStore } from '../../signup-store';
 import { Auth } from '../../../../core/auth/auth';
 import { HttpErrorResponse } from '@angular/common/http';
 import { RegisterRequest } from '../../../../core/auth/dto/register-request';
+import { MatButton } from '@angular/material/button';
 
 @Component({
   selector: 'app-region',
-  imports: [ReactiveFormsModule, RouterLink, FormField, StepIndicator, SelectInput, Button],
+  imports: [
+    ReactiveFormsModule,
+    RouterLink,
+    FormField,
+    StepIndicator,
+    SelectInput,
+    MatButton,
+  ],
   templateUrl: './region.html',
   host: { class: 'block w-full max-w-md animate-fade' },
 })

@@ -4,14 +4,14 @@ import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angula
 import { Router, RouterLink } from '@angular/router';
 
 import { Auth } from '../../../../core/auth/auth';
-import { Button } from '../../../../shared/ui/button/button';
 import { FormField } from '../../../../shared/ui/form-field/form-field';
 import { TextInput } from '../../../../shared/ui/text-input/text-input';
 import { ForgotPasswordRequest } from '../../../../core/auth/dto/forgot-password-request';
+import { MatButton } from '@angular/material/button';
 
 @Component({
   selector: 'app-forgot-password',
-  imports: [ReactiveFormsModule, RouterLink, FormField, TextInput, Button],
+  imports: [ReactiveFormsModule, RouterLink, FormField, TextInput, MatButton],
   templateUrl: './forgot-password.html',
   host: { class: 'block w-full max-w-md animate-fade' },
 })
@@ -38,7 +38,7 @@ export class ForgotPassword {
 
     const { email } = this.form.getRawValue();
 
-    this.auth.forgotPassword({email: email}).subscribe({
+    this.auth.forgotPassword({ email: email }).subscribe({
       next: () => {
         this.router.navigate(['/auth/check-email']);
       },

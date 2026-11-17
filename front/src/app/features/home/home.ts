@@ -1,10 +1,10 @@
 import { Component, inject } from '@angular/core';
 import { Auth } from '../../core/auth/auth';
-import { Button } from '../../shared/ui/button/button';
+import { MatButton } from '@angular/material/button';
 
 @Component({
   selector: 'app-home',
-  imports: [Button],
+  imports: [ MatButton],
   templateUrl: './home.html',
 })
 export class Home {

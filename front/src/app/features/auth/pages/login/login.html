@@ -12,18 +12,14 @@
 <h2 class="text-4xl font-bold leading-tight tracking-tight text-title">Welcome back.</h2>
 <p class="mt-2.5 text-base font-medium text-muted">Your next delicious idea starts here.</p>
 
-<form [formGroup]="form" (ngSubmit)="submit()" novalidate class="mt-8">
-  <app-form-field label="Email or username" inputId="ll" [control]="form.controls.login">
-    <app-text-input inputId="ll" [control]="form.controls.login"
-                    placeholder="Enter your email or username" autocomplete="username" />
-  </app-form-field>
+<form [formGroup]="form" (ngSubmit)="submit()" novalidate class="mt-8 flex flex-col gap-4">
+  <app-text-input label="Email or username" inputId="ll" [control]="form.controls.login"
+                  placeholder="Enter your email or username" autocomplete="username" />
 
-  <app-form-field label="Password" inputId="lp" [control]="form.controls.password">
-    <app-password-input inputId="lp" [control]="form.controls.password"
-                        placeholder="Enter your password" autocomplete="current-password" />
-  </app-form-field>
+  <app-password-input label="Password" inputId="lp" [control]="form.controls.password"
+                      placeholder="Enter your password" autocomplete="current-password" />
 
-  <div class="-mt-1 mb-5 flex justify-end">
+  <div class="-mt-1 mb-2 flex justify-end">
     <a routerLink="/auth/forgot-password" class="text-sm font-semibold text-primary hover:underline">
       Forgot password?
     </a>
@@ -33,7 +29,7 @@
     <p class="mb-4 text-sm font-medium text-danger" role="alert">{{ errorMessage() }}</p>
   }
 
-  <button appButton type="submit" [disabled]="loading()">
+  <button class="w-full" mat-flat-button type="submit" [disabled]="loading()">
     {{ loading() ? 'Logging in...' : 'Log in' }}
   </button>
 
