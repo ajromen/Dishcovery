@@ -11,6 +11,8 @@ public class RecipeSearchRequest {
     private String name;
     private Integer minPrepTime;
     private Integer maxPrepTime;
+    private PreparationTimeUnit minPrepTimeUnit = PreparationTimeUnit.MINUTES;
+    private PreparationTimeUnit maxPrepTimeUnit = PreparationTimeUnit.MINUTES;
 
     private Set<Long> dishTypeIds;
     private Set<Long>dietIds;

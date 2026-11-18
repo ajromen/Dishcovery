@@ -13,6 +13,7 @@ import jakarta.persistence.EntityManager;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.HashSet;
 import java.util.Locale;
+import rs.ac.uns.ftn.dishcovery.dto.PreparationTimeUnit;
 import rs.ac.uns.ftn.dishcovery.dto.RecipeSearchRequest;
 import rs.ac.uns.ftn.dishcovery.dto.RecipeSearchPage;
 import rs.ac.uns.ftn.dishcovery.dto.RecipeSearchResult;
@@ -61,12 +62,12 @@ public class RecipeRepositoryImpl implements RecipeRepository {
 
         if (filters.getMinPrepTime() != null) {
             jpql.append(" AND r.prepTime >= :minTime ");
-            parameters.put("minTime", filters.getMinPrepTime());
+            parameters.put("minTime", toMinutes(filters.getMinPrepTime(), filters.getMinPrepTimeUnit()));
         }
 
         if (filters.getMaxPrepTime() != null) {
             jpql.append(" AND r.prepTime <= :maxTime ");
-            parameters.put("maxTime", filters.getMaxPrepTime());
+            parameters.put("maxTime", toMinutes(filters.getMaxPrepTime(), filters.getMaxPrepTimeUnit()));
         }
 
         if (hasValues(filters.getDishTypeIds())) {
@@ -186,7 +187,6 @@ public class RecipeRepositoryImpl implements RecipeRepository {
 
 
 
-        // Paginate after all filters, including missing ingredients, are applied.
         int page = filters.getPage();
         int size = filters.getSize();
         long totalElements = result.size();
@@ -221,10 +221,10 @@ public class RecipeRepositoryImpl implements RecipeRepository {
             throw new IllegalArgumentException("Page size must be between 1 and 100");
         }
         if (filters.isUsePantry() && filters.getAvailableIngredientIds() != null) {
-            throw new IllegalArgumentException("Pick it yourself");
+            throw new IllegalArgumentException("Choose manual ingredients or pantry, not both");
         }
-        Integer min=filters.getMinPrepTime();
-        Integer max=filters.getMaxPrepTime();
+        Integer min = toMinutes(filters.getMinPrepTime(), filters.getMinPrepTimeUnit());
+        Integer max = toMinutes(filters.getMaxPrepTime(), filters.getMaxPrepTimeUnit());
 
         if ((min!=null && min<0)|| (max!=null && max<0)){
             throw new IllegalArgumentException("Preparation time cannot be negative");
@@ -268,52 +268,48 @@ public class RecipeRepositoryImpl implements RecipeRepository {
         );
     }
 
-    @Override 
+    @Override
     @Transactional(readOnly = true)
-    public List<Recipe>searcBySelectedIngredients(List<Long>ingredientIds,UUID currentUserId, int maxMissing) {
-        
-        List<Recipe> recipes = entityManager.createQuery("""
-        SELECT r
-        FROM Recipe r
-        WHERE (
-            SELECT COUNT(DISTINCT ri.ingredient.id)
-            FROM RecipeIngredient ri
-            WHERE ri.recipe = r
-            AND ri.ingredient.id NOT IN :ingredientIds
-        ) <= :maxMissing
-        """, Recipe.class)
-    .setParameter("ingredientIds", ingredientIds)
-    .setParameter("maxMissing", (int) maxMissing)
-    .getResultList();
-
-    return recipes;
+    public RecipeSearchPage searchBySelectedIngredients(
+            Set<Long> ingredientIds, int maxMissing, int page, int size
+    ) {
+        if (ingredientIds == null) {
+            throw new IllegalArgumentException("Selected ingredients are required; use an empty set if none are available");
+        }
+        RecipeSearchRequest filters = ingredientFilters(maxMissing, page, size);
+        filters.setAvailableIngredientIds(new HashSet<>(ingredientIds));
+        return search(filters, null);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<Recipe>searchByOwnIngredients(UUID currentUserId,int maxMissing){
-        List<Recipe> recipes = entityManager.createQuery("""
-        SELECT r
-        FROM Recipe r
-        WHERE (
-            SELECT COUNT(DISTINCT ri.ingredient.id)
-            FROM RecipeIngredient ri
-            WHERE ri.recipe = r
-            AND NOT EXISTS (
-                SELECT p.id
-                FROM Pantry p
-                WHERE p.user.id = :userId
-                AND p.ingredient = ri.ingredient
-                AND p.quantity > 0
-            )
-        ) <= :maxMissing
-        """, Recipe.class)
-    .setParameter("userId", currentUserId)
-    .setParameter("maxMissing", (long) maxMissing)
-    .getResultList();
-
-    return recipes;
+    public RecipeSearchPage searchByOwnIngredients(
+            UUID currentUserId, int maxMissing, int page, int size
+    ) {
+        RecipeSearchRequest filters = ingredientFilters(maxMissing, page, size);
+        filters.setUsePantry(true);
+        return search(filters, currentUserId);
     }
 
+    private RecipeSearchRequest ingredientFilters(int maxMissing, int page, int size) {
+        RecipeSearchRequest filters = new RecipeSearchRequest();
+        filters.setMaxMissingIngredients(maxMissing);
+        filters.setPage(page);
+        filters.setSize(size);
+        return filters;
+    }
 
+    private Integer toMinutes(Integer value, PreparationTimeUnit unit) {
+        if (value == null) {
+            return null;
+        }
+        if (value < 0 || unit == null) {
+            throw new IllegalArgumentException("Preparation time must be non-negative and have a unit");
+        }
+        try {
+            return Math.multiplyExact(value, unit == PreparationTimeUnit.HOURS ? 60 : 1);
+        } catch (ArithmeticException exception) {
+            throw new IllegalArgumentException("Preparation time is too large", exception);
+        }
+    }
 }
