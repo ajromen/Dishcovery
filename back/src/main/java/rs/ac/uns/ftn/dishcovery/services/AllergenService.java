@@ -5,7 +5,7 @@ import rs.ac.uns.ftn.dishcovery.models.Allergen;
 import rs.ac.uns.ftn.dishcovery.repositories.AllergenRepository;
 
 import java.util.List;
-import java.util.Optional;
+import java.util.NoSuchElementException;
 
 @Service
 public class AllergenService {
@@ -17,6 +17,8 @@ public class AllergenService {
     }
 
     public Allergen createAllergen(Allergen allergen) {
+        if (allergen == null) throw new IllegalArgumentException("Allergen ne sme biti null.");
+        if (allergen.getId() != null) throw new IllegalArgumentException("Id mora biti null pri kreiranju.");
         return allergenRepository.save(allergen);
     }
 
@@ -24,18 +26,25 @@ public class AllergenService {
         return allergenRepository.findAll();
     }
 
-    public Optional<Allergen> getAllergenById(Long id) {
-        return allergenRepository.findById(id);
+    public Allergen getAllergenById(Long id) {
+        return allergenRepository.findById(id).orElse(null);
     }
 
-    public Optional<Allergen> updateAllergen(Long id, Allergen allergen) {
-        return allergenRepository.findById(id).map(existingAllergen -> {
-            existingAllergen.setName(allergen.getName());
-            return allergenRepository.save(existingAllergen);
-        });
+    public Allergen updateAllergen(Long id, Allergen allergen) {
+        if (allergen == null) throw new IllegalArgumentException("Allergen ne sme biti null.");
+        Allergen existing = allergenRepository.findById(id).orElse(null);
+        if (existing == null) {
+            throw new NoSuchElementException("Trazeni entitet nije pronadjen.");
+        }
+        existing.setName(allergen.getName());
+        return allergenRepository.save(existing);
     }
 
     public void deleteAllergen(Long id) {
+        Allergen entity = allergenRepository.findById(id).orElse(null);
+        if (entity == null) {
+            throw new NoSuchElementException("Trazeni entitet nije pronadjen.");
+        }
         allergenRepository.deleteById(id);
     }
 }

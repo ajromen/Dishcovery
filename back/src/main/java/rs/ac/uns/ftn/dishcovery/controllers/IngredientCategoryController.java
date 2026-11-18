@@ -14,7 +14,7 @@ import rs.ac.uns.ftn.dishcovery.models.IngredientCategory;
 import rs.ac.uns.ftn.dishcovery.services.IngredientCategoryService;
 
 import java.util.List;
-import java.util.Optional;
+import java.util.NoSuchElementException;
 
 @RestController
 @RequestMapping("/api/admin/ingredient-categories")
@@ -33,19 +33,23 @@ public class IngredientCategoryController {
 
     @GetMapping("/{id}")
     public ResponseEntity<IngredientCategory> getIngredientCategoryById(@PathVariable("id") Long id) {
-        Optional<IngredientCategory> category = ingredientCategoryService.getIngredientCategoryById(id);
-        if (category.isEmpty()) {
-            return ResponseEntity.notFound().build();
+        IngredientCategory category = ingredientCategoryService.getIngredientCategoryById(id);
+        if (category == null) {
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
         }
-        return ResponseEntity.ok(category.get());
+        return new ResponseEntity<>(category, HttpStatus.OK);
     }
 
     @PostMapping
     public ResponseEntity<IngredientCategory> createIngredientCategory(
             @RequestBody IngredientCategory category
     ) {
-        IngredientCategory createdCategory = ingredientCategoryService.createIngredientCategory(category);
-        return ResponseEntity.status(HttpStatus.CREATED).body(createdCategory);
+        try {
+            IngredientCategory createdCategory = ingredientCategoryService.createIngredientCategory(category);
+            return new ResponseEntity<>(createdCategory, HttpStatus.CREATED);
+        } catch (IllegalArgumentException e) {
+            return new ResponseEntity(e.getMessage(), HttpStatus.BAD_REQUEST);
+        }
     }
 
     @PutMapping("/{id}")
@@ -53,17 +57,23 @@ public class IngredientCategoryController {
             @PathVariable("id") Long id,
             @RequestBody IngredientCategory category
     ) {
-        Optional<IngredientCategory> updatedCategory =
-                ingredientCategoryService.updateIngredientCategory(id, category);
-        if (updatedCategory.isEmpty()) {
-            return ResponseEntity.notFound().build();
+        try {
+            IngredientCategory updated = ingredientCategoryService.updateIngredientCategory(id, category);
+            return new ResponseEntity<>(updated, HttpStatus.OK);
+        } catch (IllegalArgumentException e) {
+            return new ResponseEntity(e.getMessage(), HttpStatus.BAD_REQUEST);
+        } catch (NoSuchElementException e) {
+            return new ResponseEntity(e.getMessage(), HttpStatus.NOT_FOUND);
         }
-        return ResponseEntity.ok(updatedCategory.get());
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteIngredientCategory(@PathVariable("id") Long id) {
-        ingredientCategoryService.deleteIngredientCategory(id);
-        return ResponseEntity.noContent().build();
+        try {
+            ingredientCategoryService.deleteIngredientCategory(id);
+            return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+        } catch (NoSuchElementException e) {
+            return new ResponseEntity(e.getMessage(), HttpStatus.NOT_FOUND);
+        }
     }
 }

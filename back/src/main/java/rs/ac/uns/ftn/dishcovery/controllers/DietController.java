@@ -14,7 +14,7 @@ import rs.ac.uns.ftn.dishcovery.models.Diet;
 import rs.ac.uns.ftn.dishcovery.services.DietService;
 
 import java.util.List;
-import java.util.Optional;
+import java.util.NoSuchElementException;
 
 @RestController
 @RequestMapping("/api/admin/diets")
@@ -33,17 +33,21 @@ public class DietController {
 
     @GetMapping("/{id}")
     public ResponseEntity<Diet> getDietById(@PathVariable("id") Long id) {
-        Optional<Diet> diet = dietService.getDietById(id);
-        if (diet.isEmpty()) {
-            return ResponseEntity.notFound().build();
+        Diet diet = dietService.getDietById(id);
+        if (diet == null) {
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
         }
-        return ResponseEntity.ok(diet.get());
+        return new ResponseEntity<>(diet, HttpStatus.OK);
     }
 
     @PostMapping
     public ResponseEntity<Diet> createDiet(@RequestBody Diet diet) {
-        Diet createdDiet = dietService.createDiet(diet);
-        return ResponseEntity.status(HttpStatus.CREATED).body(createdDiet);
+        try {
+            Diet createdDiet = dietService.createDiet(diet);
+            return new ResponseEntity<>(createdDiet, HttpStatus.CREATED);
+        } catch (IllegalArgumentException e) {
+            return new ResponseEntity(e.getMessage(), HttpStatus.BAD_REQUEST);
+        }
     }
 
     @PutMapping("/{id}")
@@ -51,16 +55,23 @@ public class DietController {
             @PathVariable("id") Long id,
             @RequestBody Diet diet
     ) {
-        Optional<Diet> updatedDiet = dietService.updateDiet(id, diet);
-        if (updatedDiet.isEmpty()) {
-            return ResponseEntity.notFound().build();
+        try {
+            Diet updated = dietService.updateDiet(id, diet);
+            return new ResponseEntity<>(updated, HttpStatus.OK);
+        } catch (IllegalArgumentException e) {
+            return new ResponseEntity(e.getMessage(), HttpStatus.BAD_REQUEST);
+        } catch (NoSuchElementException e) {
+            return new ResponseEntity(e.getMessage(), HttpStatus.NOT_FOUND);
         }
-        return ResponseEntity.ok(updatedDiet.get());
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteDiet(@PathVariable("id") Long id) {
-        dietService.deleteDiet(id);
-        return ResponseEntity.noContent().build();
+        try {
+            dietService.deleteDiet(id);
+            return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+        } catch (NoSuchElementException e) {
+            return new ResponseEntity(e.getMessage(), HttpStatus.NOT_FOUND);
+        }
     }
 }

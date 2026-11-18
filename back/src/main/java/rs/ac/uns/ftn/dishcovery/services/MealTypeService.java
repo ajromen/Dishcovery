@@ -5,7 +5,7 @@ import rs.ac.uns.ftn.dishcovery.models.MealType;
 import rs.ac.uns.ftn.dishcovery.repositories.MealTypeRepository;
 
 import java.util.List;
-import java.util.Optional;
+import java.util.NoSuchElementException;
 
 @Service
 public class MealTypeService {
@@ -20,22 +20,31 @@ public class MealTypeService {
         return mealTypeRepository.findAll();
     }
 
-    public Optional<MealType> getMealTypeById(Long id) {
-        return mealTypeRepository.findById(id);
+    public MealType getMealTypeById(Long id) {
+        return mealTypeRepository.findById(id).orElse(null);
     }
 
     public MealType createMealType(MealType mealType) {
+        if (mealType == null) throw new IllegalArgumentException("MealType ne sme biti null.");
+        if (mealType.getId() != null) throw new IllegalArgumentException("Id mora biti null pri kreiranju.");
         return mealTypeRepository.save(mealType);
     }
 
-    public Optional<MealType> updateMealType(Long id, MealType mealType) {
-        return mealTypeRepository.findById(id).map(existingMealType -> {
-            existingMealType.setName(mealType.getName());
-            return mealTypeRepository.save(existingMealType);
-        });
+    public MealType updateMealType(Long id, MealType mealType) {
+        if (mealType == null) throw new IllegalArgumentException("MealType ne sme biti null.");
+        MealType existing = mealTypeRepository.findById(id).orElse(null);
+        if (existing == null) {
+            throw new NoSuchElementException("Trazeni entitet nije pronadjen.");
+        }
+        existing.setName(mealType.getName());
+        return mealTypeRepository.save(existing);
     }
 
     public void deleteMealType(Long id) {
+        MealType entity = mealTypeRepository.findById(id).orElse(null);
+        if (entity == null) {
+            throw new NoSuchElementException("Trazeni entitet nije pronadjen.");
+        }
         mealTypeRepository.deleteById(id);
     }
 }
