@@ -8,10 +8,22 @@ export const routes: Routes = [
     loadChildren: () => import('./features/auth/auth.routes').then((m) => m.AUTH_ROUTES),
   },
   {
-    path: 'home',
-    canActivate: [authGuard], // shouldn't be guarded remove when home is not test only
-    loadComponent: () => import('./features/home/home').then((m) => m.Home),
+    path: '',
+    loadComponent: () => import('./layout/main-layout/main-layout').then((m) => m.MainLayout),
+    children: [
+      {
+        path: 'profile',
+        canActivate: [guestGuard], // should be auth guard
+        loadChildren: () =>
+          import('./features/profile/profile.routes').then((m) => m.PROFILE_ROUTES),
+      },
+      {
+        path: 'home',
+        canActivate: [authGuard], // should be guest guard
+        loadComponent: () => import('./features/home/home').then((m) => m.Home),
+      },
+      { path: '', pathMatch: 'full', redirectTo: '/home' },
+    ],
   },
-  { path: '', pathMatch: 'full', redirectTo: 'home' },
-  { path: '**', redirectTo: 'home' },
+  { path: '**', redirectTo: '/home' },
 ];

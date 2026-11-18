@@ -1,7 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { FormField } from '../../../../shared/ui/form-field/form-field';
 import { PasswordInput } from '../../../../shared/ui/password-input/password-input';
 import { StepIndicator } from '../../../../shared/ui/step-indicator/step-indicator';
 import { SignupStore } from '../../signup-store';
@@ -13,7 +12,6 @@ import { MatButton } from '@angular/material/button';
   imports: [
     ReactiveFormsModule,
     RouterLink,
-    FormField,
     PasswordInput,
     StepIndicator,
     TextInput,
