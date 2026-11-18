@@ -1,5 +1,7 @@
 package rs.ac.uns.ftn.dishcovery.controllers;
 
+import java.security.Principal;
+import rs.ac.uns.ftn.dishcovery.services.CurrentUserService;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -19,14 +21,17 @@ import org.springframework.web.bind.annotation.RequestParam;
 @RequestMapping ("/api/recipes")
 public class RecipeController {
     public final RecipeService recipeService;
+    private final CurrentUserService currentUserService;
 
-    public RecipeController(RecipeService recipeService){
+    public RecipeController(RecipeService recipeService, CurrentUserService currentUserService){
         this.recipeService=recipeService;
+        this.currentUserService = currentUserService;
     }
 
     @PostMapping("/search")
-    public RecipeSearchPage search(@RequestBody RecipeSearchRequest filters) {
-        return recipeService.search(filters, null);
+    public RecipeSearchPage search(@RequestBody RecipeSearchRequest filters, Principal principal) {
+        return recipeService.search(filters, filters.isUsePantry()
+                ? currentUserService.requireUserId(principal) : null);
     }
 
     @PostMapping("/search/ingredients")
@@ -38,8 +43,8 @@ public class RecipeController {
     
     @GetMapping("/search/pantry")
     public RecipeSearchPage searchByOwnIngredients(@RequestParam(defaultValue = "0") int maxMissing,@RequestParam (defaultValue = "0"
-        )int page, @RequestParam(defaultValue = "0") int size ) {
-        return recipeService.searchByOwnIngredients(null, maxMissing, page, size);
+        )int page, @RequestParam(defaultValue = "10") int size, Principal principal ) {
+        return recipeService.searchByOwnIngredients(currentUserService.requireUserId(principal), maxMissing, page, size);
     }
     
     
