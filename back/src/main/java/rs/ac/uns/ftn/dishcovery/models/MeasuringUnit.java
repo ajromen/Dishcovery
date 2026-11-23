@@ -49,4 +49,5 @@ public class MeasuringUnit {
     @Override
     public int hashCode() {
         return getClass().hashCode();
-    }}
+    }
+}
