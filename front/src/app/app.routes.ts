@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { authGuard, guestGuard } from './core/auth/guard';
+import { Navbar } from './shared/ui/navbar/navbar';
 
 export const routes: Routes = [
   {
@@ -9,7 +10,7 @@ export const routes: Routes = [
   },
   {
     path: 'home',
-    canActivate: [authGuard], // shouldn't be guarded remove when home is not test only
+     // shouldn't be guarded remove when home is not test only
     loadComponent: () => import('./features/home/home').then((m) => m.Home),
   },
   { path: '', pathMatch: 'full', redirectTo: 'home' },
