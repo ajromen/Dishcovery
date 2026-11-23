@@ -4,7 +4,7 @@
 @import 'tailwindcss/preflight.css' layer(base);
 @layer theme, base, components, utilities;
 @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=Plus+Jakarta+Sans:wght@200..800&display=swap');
-
+@import '@spartan-ng/brain/hlm-tailwind-preset.css';
 @theme {
   --font-heading: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
   --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
