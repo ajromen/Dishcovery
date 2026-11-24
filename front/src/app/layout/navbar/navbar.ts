@@ -1,9 +1,10 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
+import { Auth } from '../../core/auth/auth';
 
 @Component({
   selector: 'app-navbar',
@@ -18,8 +19,11 @@ import { MatMenuModule } from '@angular/material/menu';
   templateUrl: './navbar.html',
 })
 export class Navbar {
+  protected auth = inject(Auth);
   links = [
     { label: 'Home', path: '/home' },
-    { label: 'Settings', path: '/profile' },
+    { label: 'Maps', path: '/profile/settings' },
+    { label: 'My recipes', path: '/profile/recipes' },
+    { label: 'Pantry', path: '/profile/pantry' },
   ];
 }

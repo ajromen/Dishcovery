@@ -1,8 +1,10 @@
 package rs.ac.uns.ftn.dishcovery.services;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 import rs.ac.uns.ftn.dishcovery.models.*;
 import rs.ac.uns.ftn.dishcovery.repositories.*;
 
@@ -18,11 +20,20 @@ public class LocationService {
     @Transactional
     public Location resolveOrCreate(String countryName, String regionName, String cityName) {
         String countryN = countryName.trim();
-        String regionN = regionName.trim();
-        String cityN = (cityName == null || cityName.isBlank()) ? null : cityName.trim();
+        String regionN = isBlank(regionName) ? null : regionName.trim();
+        String cityN = isBlank(cityName) ? null : cityName.trim();
+
+        if (regionN == null && cityN != null)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "City requires a region");
 
         Country country = countryRepository.findByName(countryN)
                 .orElseGet(() -> countryRepository.save(new Country(countryN)));
+
+        if (regionN == null) {
+            return locationRepository
+                    .findByCountryIdAndRegionIsNullAndCityIsNull(country.getId())
+                    .orElseGet(() -> locationRepository.save(new Location(country, null, null)));
+        }
 
         Region region = regionRepository.findByNameAndCountryId(regionN, country.getId())
                 .orElseGet(() -> regionRepository.save(new Region(regionN, country)));
@@ -39,5 +50,9 @@ public class LocationService {
         return locationRepository
                 .findByCountryIdAndRegionIdAndCityId(country.getId(), region.getId(), city.getId())
                 .orElseGet(() -> locationRepository.save(new Location(country, region, city)));
+    }
+
+    private static boolean isBlank(String s) {
+        return s == null || s.isBlank();
     }
 }

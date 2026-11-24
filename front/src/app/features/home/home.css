@@ -1,7 +1,7 @@
 .hero {
   background:
     url('/hero_vegetables.png') right center / auto 112% no-repeat,
-    linear-gradient(to right, #14532d, #22c55e);
+    linear-gradient(to right, var(--color-primary), #22c55e);
 
   border-radius: 20px;
   box-sizing: border-box;

@@ -10,7 +10,6 @@ import { MatTabsModule } from '@angular/material/tabs';
 export class ProfileLayout {
   tabs = [
     { path: 'info', label: 'Personal info' },
-    { path: 'settings', label: 'Settings' },
     { path: 'recipes', label: 'Recipes' },
     { path: 'liked-recipes', label: 'Liked recipes' },
     { path: 'pantry', label: 'My pantry' },
