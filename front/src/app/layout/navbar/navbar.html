@@ -1,22 +1,97 @@
-<mat-toolbar class="sticky top-0 z-10 border-b">
-  <div class="mx-auto flex w-full max-w-7xl items-center justify-between text-primary px-4 sm:px-6">
-    <a routerLink="/home" class="text-lg font-bold">Dishcovery</a>
 
-    <nav class="hidden gap-2 md:flex">
+<mat-toolbar class="sticky top-0 z-50 h-[76px]! border-b border-border bg-surface! text-title!">
+  <div class="mx-auto flex w-full max-w-7xl items-center justify-between gap-8 px-4 sm:px-6">
+
+    <!-- Left side -->
+    <div class="flex items-center gap-8">
+
+      <a routerLink="/home" class="flex shrink-0 items-center">
+        <img src="/favicon.svg" alt="Dishcovery" class="size-10 object-contain">
+      </a>
+
+      <nav class="hidden items-center gap-2 lg:flex">
+        @for (link of links; track link.path) {
+          <a
+            mat-button
+            [routerLink]="link.path"
+            routerLinkActive="!bg-tag-primary-bg !text-tag-primary-fg"
+            class="!rounded-xl !font-medium !text-subtitle hover:!bg-background hover:!text-title"
+          >
+            {{ link.label }}
+          </a>
+        }
+      </nav>
+
+    </div>
+
+    <!-- Right side -->
+    <div class="hidden items-center gap-3 lg:flex">
+
+      <!-- Search -->
+      <div class="flex h-11 w-64 items-center gap-2 rounded-xl border border-border bg-background px-3 text-muted">
+        <mat-icon class="shrink-0">search</mat-icon>
+        <input
+          type="search"
+          placeholder="Search recipes, ingredients..."
+          class="min-w-0 flex-1 bg-transparent text-sm text-title outline-none placeholder:text-muted"
+        >
+      </div>
+
+      <!-- Add recipe -->
+      <button
+        mat-flat-button
+        class="!h-11 !rounded-xl !bg-primary !px-4 !font-semibold !text-white"
+      >
+        <mat-icon>add</mat-icon>
+        Add Recipe
+      </button>
+
+      <!-- Actions -->
+      <div class="flex items-center gap-1">
+        <button
+          mat-icon-button
+          aria-label="Favorites"
+          class="!text-subtitle hover:!bg-tag-primary-bg hover:!text-primary"
+        >
+          <mat-icon>favorite_border</mat-icon>
+        </button>
+
+        <button
+          mat-icon-button
+          aria-label="Pantry"
+          class="!text-subtitle hover:!bg-tag-primary-bg hover:!text-primary"
+        >
+          <mat-icon>shopping_bag</mat-icon>
+        </button>
+
+        <button
+          mat-icon-button
+          aria-label="Profile"
+          class="!text-subtitle hover:!bg-tag-primary-bg hover:!text-primary"
+        >
+          <mat-icon>person_outline</mat-icon>
+        </button>
+      </div>
+
+    </div>
+
+    <!-- Mobile menu -->
+    <button
+      mat-icon-button
+      class="!flex !text-title lg:!hidden"
+      [matMenuTriggerFor]="menu"
+      aria-label="Open menu"
+    >
+      <mat-icon>menu</mat-icon>
+    </button>
+
+    <mat-menu #menu="matMenu">
       @for (link of links; track link.path) {
-        <a mat-button [routerLink]="link.path" routerLinkActive="active-link">
+        <a mat-menu-item [routerLink]="link.path">
           {{ link.label }}
         </a>
       }
-    </nav>
-
-    <button mat-icon-button class="md:hidden" [matMenuTriggerFor]="menu" aria-label="Open menu">
-      <mat-icon >menu</mat-icon>
-    </button>
-    <mat-menu #menu="matMenu">
-      @for (link of links; track link.path) {
-        <a mat-menu-item [routerLink]="link.path">{{ link.label }}</a>
-      }
     </mat-menu>
+
   </div>
 </mat-toolbar>
