@@ -1,0 +1,37 @@
+<h2 mat-dialog-title>Change your region</h2>
+
+<mat-dialog-content>
+  <form [formGroup]="form" (ngSubmit)="save()" novalidate class="flex flex-col gap-2 pt-2">
+    <app-select-input label="Country" inputId="elc" [control]="form.controls.country"
+                      [options]="countries()" placeholder="Select your country" />
+
+    <div class="grid grid-cols-2 gap-3.5">
+      <app-select-input label="Region (optional)" inputId="elr" [control]="form.controls.region"
+                        [options]="regions()" placeholder="Select region" />
+
+      <app-select-input label="City (optional)" inputId="elt" [control]="form.controls.city"
+                        [options]="cities()" placeholder="Select city" />
+    </div>
+
+    @if (loadFailed()) {
+      <p class="text-sm font-medium text-danger" role="alert">
+        Couldn't load countries. Please check your connection and reload.
+      </p>
+    }
+
+    @if (errorMessage()) {
+      <p class="text-sm font-medium text-danger" role="alert">{{ errorMessage() }}</p>
+    }
+  </form>
+
+  <p class="mt-4 text-xs text-muted">
+    This only affects recipes you publish from now on. Existing recipes keep their region.
+  </p>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button type="button" mat-dialog-close>Cancel</button>
+  <button mat-flat-button type="button" [disabled]="saving()" (click)="save()">
+    {{ saving() ? 'Saving...' : 'Save' }}
+  </button>
+</mat-dialog-actions>

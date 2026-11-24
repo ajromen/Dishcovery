@@ -38,14 +38,20 @@ public class Location {
         this.city = city;
     }
 
+
     @PrePersist
     @PreUpdate
     private void validateHierarchy() {
-        if (!region.getCountry().getId().equals(country.getId())) {
+        if (region != null && !region.getCountry().getId().equals(country.getId())) {
             throw new IllegalStateException("Region does not belong to the selected country");
         }
-        if (city != null && !city.getRegion().getId().equals(region.getId())) {
-            throw new IllegalStateException("City does not belong to the selected region");
+        if (city != null) {
+            if (region == null) {
+                throw new IllegalStateException("City requires a region");
+            }
+            if (!city.getRegion().getId().equals(region.getId())) {
+                throw new IllegalStateException("City does not belong to the selected region");
+            }
         }
     }
 

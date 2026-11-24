@@ -1,12 +1,14 @@
 import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
+import { MatDialog } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { Auth } from '../../../../core/auth/auth';
 import { User } from '../../../../core/models/user.model';
 import { UserService } from '../../../../core/services/user.service';
+import { EditLocationDialog } from '../../components/edit-location-dialog/edit-location-dialog';
 
 @Component({
   selector: 'app-info',
@@ -23,6 +25,7 @@ import { UserService } from '../../../../core/services/user.service';
 export class Info {
   private userService = inject(UserService);
   private auth = inject(Auth);
+  private dialog = inject(MatDialog);
 
   id = input<string>();
 
@@ -43,6 +46,12 @@ export class Info {
   username = computed(() => this.user()?.username ?? '');
   biography = computed(() => this.user()?.biography ?? '');
   initials = computed(() => this.username().slice(0, 2).toUpperCase());
+
+  locationText = computed(() => {
+    const l = this.user()?.location;
+    if (!l) return '';
+    return [l.city, l.region, l.country].filter(Boolean).join(', ');
+  });
 
   constructor() {
     effect(() => {
@@ -88,7 +97,7 @@ export class Info {
     this.error.set(null);
     this.userService
       .update(u.id, {
-        username: u.username,
+        username: u.username, // not changeable per spec, but required by the request
         biography: this.bioDraft().trim() || null,
         profilePictureId: u.profilePictureId,
         locationId: u.locationId,
@@ -103,6 +112,26 @@ export class Info {
           this.error.set('Could not save biography.');
           this.savingBio.set(false);
         },
+      });
+  }
+
+  openLocationDialog() {
+    const u = this.user();
+    if (!u) return;
+
+    this.dialog
+      .open<EditLocationDialog, unknown, User>(EditLocationDialog, {
+        width: '480px',
+        data: {
+          userId: u.id,
+          country: u.location?.country ?? null,
+          region: u.location?.region ?? null,
+          city: u.location?.city ?? null,
+        },
+      })
+      .afterClosed()
+      .subscribe((updated) => {
+        if (updated) this.user.set(updated);
       });
   }
 }

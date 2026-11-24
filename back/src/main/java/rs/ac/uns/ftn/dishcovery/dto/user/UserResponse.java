@@ -1,4 +1,3 @@
-
 package rs.ac.uns.ftn.dishcovery.dto.user;
 
 import rs.ac.uns.ftn.dishcovery.enums.UserRole;
@@ -14,5 +13,6 @@ public record UserResponse(
         Integer numberOfRecipes,
         UserRole role,
         UUID profilePictureId,
-        Long locationId
+        Long locationId,
+        LocationResponse location
 ) {}

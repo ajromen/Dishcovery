@@ -1,5 +1,7 @@
 @if (loading()) {
-  <div class="flex justify-center p-8"><mat-spinner diameter="40" /></div>
+  <div class="flex justify-center p-8">
+    <mat-spinner diameter="40" />
+  </div>
 } @else if (user(); as u) {
   <section class="flex flex-col gap-6 px-6">
     <div class="flex gap-8 items-center">
@@ -11,13 +13,22 @@
 
       <div class="flex flex-col justify-end">
         <h2 class="text-xl font-bold">{{ username() }}</h2>
-        <dl class="mt-2 grid gap-4 sm:grid-cols-2 sm:gap-16">
+        <dl class="mt-2 flex flex-wrap gap-x-16 gap-y-4">
           @if (editable()) {
             <div>
               <dt class="text-sm font-semibold text-gray-500">Email</dt>
               <dd class="mt-1 break-all">{{ u.email }}</dd>
             </div>
           }
+          <div>
+            <dt class="text-sm font-semibold text-gray-500">Region</dt>
+            <dd class="mt-1 flex items-center gap-2">
+              {{ locationText() || 'Not set' }}
+              @if (editable()) {
+                <button mat-button type="button" (click)="openLocationDialog()">Edit</button>
+              }
+            </dd>
+          </div>
           <div>
             <dt class="text-sm font-semibold text-gray-500">Published recipes</dt>
             <dd class="mt-1">{{ u.numberOfRecipes }}</dd>
