@@ -1,6 +1,6 @@
 .hero {
   background:
-    url('/hero-pics.svg') right center / auto 112% no-repeat,
+    url('/hero_vegetables.png') right center / auto 112% no-repeat,
     linear-gradient(to right, #14532d, #22c55e);
 
   border-radius: 20px;
@@ -51,7 +51,7 @@
 
 .recipes-section{
   margin-top: 35px;
-  
+
 
 }
 
@@ -62,7 +62,7 @@
 }
 .p-main{
   color: #004E1D;
-  
+
 }
 
 .recipe-carousel {

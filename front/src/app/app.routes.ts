@@ -13,13 +13,13 @@ export const routes: Routes = [
     children: [
       {
         path: 'profile',
-        canActivate: [guestGuard], // should be auth guard
+        canActivate: [authGuard],
         loadChildren: () =>
           import('./features/profile/profile.routes').then((m) => m.PROFILE_ROUTES),
       },
       {
         path: 'home',
-        canActivate: [authGuard], // should be guest guard
+        canActivate: [guestGuard], 
         loadComponent: () => import('./features/home/home').then((m) => m.Home),
       },
       { path: '', pathMatch: 'full', redirectTo: '/home' },
