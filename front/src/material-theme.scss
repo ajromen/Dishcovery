@@ -1,0 +1,71 @@
+@use '@angular/material' as mat;
+
+html {
+  @include mat.theme((
+    color: (primary: mat.$green-palette, theme-type: light),
+    typography: (
+      plain-family: 'Plus Jakarta Sans, sans-serif',
+      brand-family: 'Bricolage Grotesque, sans-serif',
+    ),
+    density: 0,
+  ));
+
+  --mat-sys-primary: #16a34a;
+  --mat-sys-on-primary: #ffffff;
+  --mat-sys-error: #9c0202;
+
+  @include mat.button-overrides((
+    filled-container-height: 48px,
+    filled-container-shape: 12px,
+    filled-container-color: #16a34a,
+    filled-label-text-color: #ffffff,
+    filled-label-text-size: 16px,
+    filled-label-text-weight: 600,
+
+    outlined-container-height: 48px,
+    outlined-container-shape: 12px,
+    outlined-outline-color: #16a34a,
+    outlined-outline-width: 2px,
+    outlined-label-text-color: #16a34a,
+    outlined-label-text-size: 16px,
+    outlined-label-text-weight: 600,
+  ));
+
+  @include mat.form-field-overrides((
+    container-height: 48px,
+    container-vertical-padding: 12px,
+    outlined-container-shape: 12px,
+    outlined-outline-color: #e5e7eb,
+    outlined-hover-outline-color: #d1d5db,
+    outlined-focus-outline-color: #16a34a,
+    outlined-focus-outline-width: 2px,
+    outlined-error-outline-color: #9c0202,
+    outlined-error-hover-outline-color: #9c0202,
+    outlined-error-focus-outline-color: #9c0202,
+  ));
+
+  @include mat.tabs-overrides((
+    container-height: 48px,
+    label-text-size: 16px,
+    label-text-weight: 600,
+
+    active-label-text-color: #16a34a,
+    active-hover-label-text-color: #16a34a,
+    active-focus-label-text-color: #16a34a,
+    inactive-label-text-color: #6b7280,
+    inactive-hover-label-text-color: #111827,
+    inactive-focus-label-text-color: #111827,
+
+    active-indicator-color: #16a34a,
+    active-hover-indicator-color: #16a34a,
+    active-focus-indicator-color: #16a34a,
+    active-indicator-height: 3px,
+    active-indicator-shape: 3px 3px 0 0,
+
+    active-ripple-color: #16a34a,
+    inactive-ripple-color: #16a34a,
+
+    divider-color: transparent,
+    divider-height: 0px,
+  ));
+}

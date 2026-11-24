@@ -1,10 +1,10 @@
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=Plus+Jakarta+Sans:wght@200..800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,1,0');
 @import 'tailwindcss/utilities.css';
-@import '@spartan-ng/brain/hlm-tailwind-preset.css';
 @import 'tailwindcss/theme.css' layer(theme);
 @import 'tailwindcss/preflight.css' layer(base);
 @layer theme, base, components, utilities;
-@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=Plus+Jakarta+Sans:wght@200..800&display=swap');
-@import '@spartan-ng/brain/hlm-tailwind-preset.css';
+
 @theme {
   --font-heading: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
   --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
@@ -17,6 +17,8 @@
   --color-subtitle: #6b7280;
   --color-muted: #6b7280;
   --color-disabled: #e6e6e6;
+  --color-border: #e6e6e6;
+
 
   /* Backgrounds & surfaces */
   --color-background: #f6f8fb;
@@ -49,7 +51,7 @@
   }
 
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border outline-primary/50;
   }
 
   body {
@@ -82,88 +84,4 @@
     opacity: 1;
     transform: none;
   }
-}
-
-:root {
-  color-scheme: light;
-
-  --radius: 0.5rem;
-
-  --background: #f6f8fb;
-  --foreground: #004e1d;
-
-  --card: #ffffff;
-  --card-foreground: #004e1d;
-
-  --popover: #ffffff;
-  --popover-foreground: #004e1d;
-
-  --primary: #16a34a;
-  --primary-foreground: #ffffff;
-
-  --secondary: #e6f7ec;
-  --secondary-foreground: #004e1d;
-
-  --muted: #f6f8fb;
-  --muted-foreground: #6b7280;
-
-  --accent: #e6f7ec;
-  --accent-foreground: #004e1d;
-
-  --destructive: #9c0202;
-
-  --border: #e6e6e6;
-  --input: #e6e6e6;
-  --ring: #16a34a;
-
-  --sidebar: #ffffff;
-  --sidebar-foreground: #004e1d;
-  --sidebar-primary: #16a34a;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #e6f7ec;
-  --sidebar-accent-foreground: #004e1d;
-  --sidebar-border: #e6e6e6;
-  --sidebar-ring: #16a34a;
-
-  --chart-1: #16a34a;
-  --chart-2: #004e1d;
-  --chart-3: #b75912;
-  --chart-4: #1246b7;
-  --chart-5: #9c0202;
-}
-
-
-@layer components {
-  .input {
-    @apply h-12 w-full rounded-xl border border-gray-200 bg-surface px-4 text-sm font-medium text-gray-800
-    outline-none transition placeholder:text-gray-400
-    hover:border-gray-300 focus:border-primary focus:ring-4 focus:ring-primary/15;
-  }
-
-  .input.ng-invalid.ng-touched {
-    @apply border-danger;
-  }
-
-  .btn {
-    @apply h-12 w-full rounded-xl bg-primary text-base font-semibold text-white transition
-    hover:-translate-y-px hover:bg-green-700 hover:shadow-lg
-    disabled:pointer-events-none disabled:opacity-50;
-  }
-
-  .btn-ghost {
-    @apply border-2 border-primary bg-surface text-primary hover:translate-y-0 hover:bg-tag-primary-bg hover:shadow-none;
-  }
-}
-
-
-@theme {
-  --radius-md: var(--radius);
-}
-
-/* Shared horizontal bounds for navigation and page content. */
-.page-layout {
-  box-sizing: border-box;
-  width: calc(100% - 80px);
-  max-width: 1300px;
-  margin-inline: auto;
 }
