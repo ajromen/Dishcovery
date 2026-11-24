@@ -1,10 +1,5 @@
-nav{
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding-inline: 40px;
+nav {
     margin-top: 15px;
-
 }
 
 .logo{
@@ -16,6 +11,7 @@ nav{
     display: flex;
     align-items: center;
     gap: 30px;
+
 }
 
 .navbar-right{
@@ -37,9 +33,7 @@ nav{
     background-color: #e8f5e9;
 }
 
-.container{
-    max-width: 1400px;
-    margin-inline: auto;
+.navbar-container {
     display: flex;
     align-items: center;
     justify-content: space-between;

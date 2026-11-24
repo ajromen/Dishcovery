@@ -1,3 +1,56 @@
-<p>home works!</p>
+<main class="homepage page-layout">
+    <section class="hero">
+        <div class="hero-container">
 
-<button appButton type="button" (click)="auth.logout()" class="max-w-xl">Log out</button>
+            <div class="hero-content">
+                <h1 class="hero-header">What's Cooking?</h1>
+                <p>Discover new recipes, cook with what you already have and share your own twist.</p>
+                <div class="hero-stats">
+                <div class="stat-card">
+
+                    <span class="stat-number">12</span>
+                    <span class="stat-label">Items in pantry</span>
+                </div>
+
+                <div class="stat-card">
+                    <span class="stat-number">32</span>
+                    <span class="stat-label">Saved recipes</span>
+                </div>
+
+                <div class="stat-card">
+                    <span class="stat-number">5</span>
+                    <span class="stat-label">Meal cooked this month</span>
+                </div>
+                </div>
+            </div>
+
+        </div>
+    
+
+    </section>
+    @for (section of recipeSections; track section.id; let index = $index) {
+        <section class="recipes-section" [attr.aria-labelledby]="section.id + '-title'">
+            <div class="recipes-list">
+                <h2 class="h2-main" [id]="section.id + '-title'">{{ section.title }}</h2>
+                <p class="p-main">{{ section.description }}</p>
+            </div>
+
+            <div class="recipe-carousel" role="region" [attr.aria-label]="section.title">
+                <div #recipeTrack [id]="section.id" class="recipe-track"
+                     tabindex="0" aria-label="Recipe cards" (scroll)="updateScrollState(index)">
+                    @for (preview of recipePreviews; track preview) {
+                        <app-recipe-card [recipeId]="'preview-' + preview" />
+                    }
+                </div>
+                <div class="carousel-controls">
+                    <button type="button" class="carousel-arrow" aria-label="Previous recipes"
+                            [attr.aria-controls]="section.id" [disabled]="!scrollStates()[index].back"
+                            (click)="scrollRecipes(index, -1)">←</button>
+                    <button type="button" class="carousel-arrow" aria-label="Next recipes"
+                            [attr.aria-controls]="section.id" [disabled]="!scrollStates()[index].forward"
+                            (click)="scrollRecipes(index, 1)">→</button>
+                </div>
+            </div>
+        </section>
+    }
+</main>
