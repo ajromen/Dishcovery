@@ -23,6 +23,12 @@ export const routes: Routes = [
         loadComponent: () => import('./features/home/home').then((m) => m.Home),
       },
       { path: '', pathMatch: 'full', redirectTo: '/home' },
+
+      {
+        path: 'recipe/:id',
+        loadComponent: () =>
+          import('./features/recipe-details/recipe-details').then((m) => m.RecipeDetails),
+      },
     ],
   },
   { path: '**', redirectTo: '/home' },
