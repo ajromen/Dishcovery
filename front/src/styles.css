@@ -159,3 +159,11 @@
 @theme {
   --radius-md: var(--radius);
 }
+
+/* Shared horizontal bounds for navigation and page content. */
+.page-layout {
+  box-sizing: border-box;
+  width: calc(100% - 80px);
+  max-width: 1300px;
+  margin-inline: auto;
+}
