@@ -7,7 +7,7 @@ import { Navbar } from '../navbar/navbar';
   imports: [RouterOutlet, Navbar],
   template: `
     <app-navbar />
-    <main class="mx-auto w-full max-w-7xl  px-4 py-8 sm:px-6">
+    <main class="mx-auto w-full max-w-7xl p-4 sm:px-6">
       <router-outlet />
     </main>
   `,
