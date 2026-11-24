@@ -1,36 +1,63 @@
-<section class="flex gap-8 items-center px-6">
-  <div class="flex flex-col items-center gap-5">
-    <div
-      class="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-full bg-green-100 text-2xl font-bold text-green-700"
-    >
-      @if (avatarUrl(); as url) {
-        <img [src]="url" alt="Profile" class="size-full object-cover" />
-      } @else {
+@if (loading()) {
+  <div class="flex justify-center p-8"><mat-spinner diameter="40" /></div>
+} @else if (user(); as u) {
+  <section class="flex flex-col gap-6 px-6">
+    <div class="flex gap-8 items-center">
+      <div
+        class="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-full bg-green-100 text-2xl font-bold text-green-700"
+      >
         {{ initials() }}
+      </div>
+
+      <div class="flex flex-col justify-end">
+        <h2 class="text-xl font-bold">{{ username() }}</h2>
+        <dl class="mt-2 grid gap-4 sm:grid-cols-2 sm:gap-16">
+          @if (editable()) {
+            <div>
+              <dt class="text-sm font-semibold text-gray-500">Email</dt>
+              <dd class="mt-1 break-all">{{ u.email }}</dd>
+            </div>
+          }
+          <div>
+            <dt class="text-sm font-semibold text-gray-500">Published recipes</dt>
+            <dd class="mt-1">{{ u.numberOfRecipes }}</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+
+    <div>
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-semibold text-gray-500">About</h3>
+        @if (editable() && !editingBio()) {
+          <button mat-button type="button" (click)="startEditBio()">Edit</button>
+        }
+      </div>
+
+      @if (editingBio()) {
+        <mat-form-field class="w-full">
+          <textarea
+            matInput
+            rows="4"
+            maxlength="1000"
+            [ngModel]="bioDraft()"
+            (ngModelChange)="bioDraft.set($event)"
+          ></textarea>
+          <mat-hint align="end">{{ bioDraft().length }} / 1000</mat-hint>
+        </mat-form-field>
+        <div class="flex gap-2">
+          <button mat-flat-button type="button" [disabled]="savingBio()" (click)="saveBio()">Save</button>
+          <button mat-button type="button" (click)="cancelEditBio()">Cancel</button>
+        </div>
+      } @else {
+        <p class="mt-1 whitespace-pre-line">{{ biography() || 'No description yet.' }}</p>
       }
     </div>
 
-    <div class="flex flex-wrap gap-2">
-      <input #fileInput type="file" accept="image/*" class="hidden" (change)="onFileSelected($event)" />
-      <button mat-stroked-button type="button" (click)="fileInput.click()"> Edit</button>
-      <button mat-button type="button" class="text-[var(--mat-sys-error)]" [disabled]="!avatarUrl()"
-              (click)="deleteAvatar()"> Delete
-      </button>
-    </div>
-  </div>
-
-  <div class="flex flex-col justify-end h-full">
-    <h2 class="text-xl font-bold">{{ name() }}</h2>
-
-    <dl class="grid gap-4 sm:grid-cols-2 sm:gap-16">
-      <div>
-        <dt class="text-sm font-semibold text-gray-500">Email</dt>
-        <dd class="mt-1 break-all">{{ email() }}</dd>
-      </div>
-      <div>
-        <dt class="text-sm font-semibold text-gray-500">Phone number</dt>
-        <dd class="mt-1">{{ phone() }}</dd>
-      </div>
-    </dl>
-  </div>
-</section>
+    @if (error()) {
+      <p class="text-[var(--mat-sys-error)]">{{ error() }}</p>
+    }
+  </section>
+} @else if (error()) {
+  <p class="px-6 text-[var(--mat-sys-error)]">{{ error() }}</p>
+}

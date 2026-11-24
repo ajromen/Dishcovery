@@ -28,7 +28,7 @@
     <div class="hidden items-center gap-3 lg:flex">
 
       <!-- Search -->
-      <div class="flex h-11 w-64 items-center gap-2 rounded-xl border border-border bg-background px-3 text-muted">
+      <div class="flex h-11 w-64 items-center gap-2 rounded-xl border border-border bg-white px-3 text-muted">
         <mat-icon class="shrink-0">search</mat-icon>
         <input
           type="search"
@@ -67,7 +67,7 @@
         <button
           mat-icon-button
           aria-label="Profile"
-          routerLink="/auth/welcome"
+          [routerLink]="auth.isLoggedIn() ? '/profile/info' : '/auth/welcome'"
           class="!text-subtitle hover:!bg-tag-primary-bg hover:!text-primary"
         >
           <mat-icon>person_outline</mat-icon>

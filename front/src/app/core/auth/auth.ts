@@ -21,6 +21,17 @@ export class Auth {
   readonly refreshToken = signal<string | null>(localStorage.getItem(REFRESH_KEY));
   readonly isLoggedIn = computed(() => this.accessToken() !== null);
 
+  readonly currentUserId = computed<string | null>(() => {
+    const token = this.accessToken();
+    if (!token) return null;
+    try {
+      const payload = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+      return JSON.parse(atob(payload)).sub ?? null;
+    } catch {
+      return null;
+    }
+  });
+
   private refreshing$: Observable<AuthResponse> | null = null;
 
   register(data: RegisterRequest) {

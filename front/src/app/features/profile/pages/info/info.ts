@@ -1,42 +1,108 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
-import { MatIconModule } from '@angular/material/icon';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { Auth } from '../../../../core/auth/auth';
+import { User } from '../../../../core/models/user.model';
+import { UserService } from '../../../../core/services/user.service';
 
 @Component({
   selector: 'app-info',
-  imports: [MatButtonModule, MatIconModule],
+  imports: [
+    FormsModule,
+    MatButtonModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatProgressSpinnerModule,
+  ],
   styleUrl: './info.css',
   templateUrl: './info.html',
 })
 export class Info {
-  name = signal('Pera Peric');
-  email = signal('user@example.com');
-  phone = signal('+381 63 000 000');
+  private userService = inject(UserService);
+  private auth = inject(Auth);
 
-  avatarUrl = signal<string | null>(null);
+  id = input<string>();
 
-  initials = computed(() =>
-    this.name()
-      .split(' ')
-      .map((p) => p[0])
-      .join('')
-      .slice(0, 2)
-      .toUpperCase(),
-  );
+  profileId = computed(() => this.id() ?? this.auth.currentUserId());
+  editable = computed(() => {
+    const me = this.auth.currentUserId();
+    return me !== null && me === this.profileId();
+  });
 
-  onFileSelected(event: Event) {
-    const input = event.target as HTMLInputElement;
-    const file = input.files?.[0];
-    if (!file) return;
+  user = signal<User | null>(null);
+  loading = signal(true);
+  error = signal<string | null>(null);
 
-    const reader = new FileReader();
-    reader.onload = () => this.avatarUrl.set(reader.result as string);
-    reader.readAsDataURL(file);
+  editingBio = signal(false);
+  bioDraft = signal('');
+  savingBio = signal(false);
 
-    input.value = '';
+  username = computed(() => this.user()?.username ?? '');
+  biography = computed(() => this.user()?.biography ?? '');
+  initials = computed(() => this.username().slice(0, 2).toUpperCase());
+
+  constructor() {
+    effect(() => {
+      const id = this.profileId();
+      if (id) {
+        this.load(id);
+      } else {
+        this.loading.set(false);
+        this.error.set('Profile not found.');
+      }
+    });
   }
 
-  deleteAvatar() {
-    this.avatarUrl.set(null);
+  private load(id: string) {
+    this.loading.set(true);
+    this.error.set(null);
+    this.userService.getById(id).subscribe({
+      next: (u) => {
+        this.user.set(u);
+        this.loading.set(false);
+      },
+      error: () => {
+        this.error.set('Could not load profile.');
+        this.loading.set(false);
+      },
+    });
+  }
+
+  startEditBio() {
+    this.bioDraft.set(this.biography());
+    this.editingBio.set(true);
+  }
+
+  cancelEditBio() {
+    this.editingBio.set(false);
+  }
+
+  saveBio() {
+    const u = this.user();
+    if (!u) return;
+
+    this.savingBio.set(true);
+    this.error.set(null);
+    this.userService
+      .update(u.id, {
+        username: u.username,
+        biography: this.bioDraft().trim() || null,
+        profilePictureId: u.profilePictureId,
+        locationId: u.locationId,
+      })
+      .subscribe({
+        next: (updated) => {
+          this.user.set(updated);
+          this.editingBio.set(false);
+          this.savingBio.set(false);
+        },
+        error: () => {
+          this.error.set('Could not save biography.');
+          this.savingBio.set(false);
+        },
+      });
   }
 }
