@@ -19,7 +19,6 @@ export const routes: Routes = [
       },
       {
         path: 'home',
-        canActivate: [guestGuard], 
         loadComponent: () => import('./features/home/home').then((m) => m.Home),
       },
       { path: '', pathMatch: 'full', redirectTo: '/home' },
