@@ -134,4 +134,8 @@ export class Info {
         if (updated) this.user.set(updated);
       });
   }
+
+  logout() {
+    this.auth.logout();
+  }
 }

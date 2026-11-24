@@ -68,6 +68,14 @@
     @if (error()) {
       <p class="text-[var(--mat-sys-error)]">{{ error() }}</p>
     }
+
+    @if (editable()) {
+      <div class="flex justify-start border-t border-gray-200 pt-4">
+        <button mat-stroked-button type="button" class="text-[var(--mat-sys-error)]" (click)="logout()">
+          Log out
+        </button>
+      </div>
+    }
   </section>
 } @else if (error()) {
   <p class="px-6 text-[var(--mat-sys-error)]">{{ error() }}</p>

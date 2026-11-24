@@ -28,7 +28,10 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/recipe-details/recipe-details').then((m) => m.RecipeDetails),
       },
+      {
+        path: '**',
+        loadComponent: () => import('./features/not-found/not-found').then((m) => m.NotFound),
+      },
     ],
   },
-  { path: '**', redirectTo: '/home' },
 ];
