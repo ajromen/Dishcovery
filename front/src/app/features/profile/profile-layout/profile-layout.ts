@@ -11,6 +11,7 @@ export class ProfileLayout {
   tabs = [
     { path: 'info', label: 'Personal info' },
     { path: 'recipes', label: 'Recipes' },
+    { path: 'history', label: 'Recipe history' },
     { path: 'liked-recipes', label: 'Liked recipes' },
     { path: 'pantry', label: 'My pantry' },
   ];

@@ -13,9 +13,9 @@ export const PROFILE_ROUTES: Routes = [
         loadComponent: () => import('./pages/info/info').then((m) => m.Info),
       },
       {
-        path: 'settings',
-        title: 'Settings',
-        loadComponent: () => import('./pages/settings/settings').then((m) => m.Settings),
+        path: 'history',
+        title: 'History',
+        loadComponent: () => import('./pages/history/history').then((m) => m.History),
       },
       {
         path: 'recipes',
