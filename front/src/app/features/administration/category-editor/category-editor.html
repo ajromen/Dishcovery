@@ -1,12 +1,16 @@
-<main class="editor-page">
-  <nav class="editor-nav">
-    <a routerLink="/home" class="editor-logo">
-      <app-logo class="editor-logo-symbol" />
-      <span>Dishcovery</span>
-    </a>
-    <a routerLink="/admin" class="editor-back">← All categories</a>
-  </nav>
+<mat-toolbar class="editor-nav">
+  <a mat-button routerLink="/home">
+    <mat-icon>restaurant</mat-icon>
+    Dishcovery
+  </a>
+  <span class="spacer"></span>
+  <a mat-button routerLink="/admin">
+    <mat-icon>arrow_back</mat-icon>
+    All categories
+  </a>
+</mat-toolbar>
 
+<main class="editor-page">
   <section class="editor-content">
     <h1 class="text-4xl font-bold leading-tight tracking-tight text-title">{{ categoryTitle }}</h1>
     <p class="editor-intro">Manage existing items and add new ones.</p>
@@ -16,84 +20,106 @@
     }
 
     @if (isAdditionRequests) {
-      <section class="request-list">
-        <h2>Pending requests</h2>
-
-        @if (isLoading) {
-          <p class="editor-state">Loading requests...</p>
-        } @else if (additionRequests.length === 0) {
-          <p class="editor-state">There are no pending requests.</p>
-        } @else {
-          @for (request of additionRequests; track request.id) {
-            <article class="request-row">
-              <div>
-                <h3>{{ request.proposedName }}</h3>
-                <p>{{ request.requestType }} · {{ request.explanation }}</p>
-              </div>
-              <div class="row-actions">
-                <button type="button" class="text-action approve" (click)="reviewRequest(request, true)">Approve</button>
-                <button type="button" class="text-action reject" (click)="reviewRequest(request, false)">Reject</button>
-              </div>
-            </article>
+      <mat-card class="request-list" appearance="outlined">
+        <mat-card-header>
+          <mat-card-title>Pending requests</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          @if (isLoading) {
+            <mat-spinner diameter="32" />
+          } @else if (additionRequests.length === 0) {
+            <p class="editor-state">There are no pending requests.</p>
+          } @else {
+            <mat-list>
+              @for (request of additionRequests; track request.id) {
+                <mat-list-item lines="2">
+                  <span matListItemTitle>{{ request.proposedName }}</span>
+                  <span matListItemLine>{{ request.requestType }} · {{ request.explanation }}</span>
+                  <span matListItemMeta class="row-actions">
+                    <button mat-button type="button" (click)="reviewRequest(request, true)">
+                      <mat-icon>check</mat-icon>
+                      Approve
+                    </button>
+                    <button mat-button type="button" class="reject" (click)="reviewRequest(request, false)">
+                      <mat-icon>close</mat-icon>
+                      Reject
+                    </button>
+                  </span>
+                </mat-list-item>
+                <mat-divider />
+              }
+            </mat-list>
           }
-        }
-      </section>
+        </mat-card-content>
+      </mat-card>
     } @else {
       <div class="editor-grid">
-        <form class="editor-form" [formGroup]="form" (ngSubmit)="save()">
-          @if (editingId === null) {
-            <h2>Add new item</h2>
-          } @else {
-            <h2>Edit item</h2>
-          }
+        <mat-card class="editor-form" appearance="outlined">
+          <mat-card-header>
+            <mat-card-title>{{ editingId === null ? 'Add new item' : 'Edit item' }}</mat-card-title>
+          </mat-card-header>
+          <mat-card-content>
+            <form [formGroup]="form" (ngSubmit)="save()">
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Name</mat-label>
+                <input matInput formControlName="name" placeholder="Enter a name" />
+                @if (form.controls.name.hasError('required')) {
+                  <mat-error>Name is required.</mat-error>
+                } @else if (form.controls.name.hasError('maxlength')) {
+                  <mat-error>Name can have at most 200 characters.</mat-error>
+                }
+              </mat-form-field>
 
-          <app-form-field label="Name" inputId="item-name" [control]="form.controls.name">
-            <app-text-input inputId="item-name" placeholder="Enter a name" [control]="form.controls.name" />
-          </app-form-field>
+              @if (hasTimeRequired) {
+                <mat-checkbox formControlName="timeRequired">
+                  This preparation type requires a time.
+                </mat-checkbox>
+              }
 
-          @if (hasTimeRequired) {
-            <label class="checkbox-field">
-              <input type="checkbox" [formControl]="form.controls.timeRequired" />
-              <span>This preparation type requires a time.</span>
-            </label>
-          }
+              <div class="form-actions">
+                <button mat-flat-button type="submit">
+                  {{ editingId === null ? 'Add item' : 'Save changes' }}
+                </button>
+                @if (editingId !== null) {
+                  <button mat-button type="button" (click)="cancelEdit()">Cancel</button>
+                }
+              </div>
+            </form>
+          </mat-card-content>
+        </mat-card>
 
-          @if (editingId === null) {
-            <button appButton type="submit">Add item</button>
-          } @else {
-            <button appButton type="submit">Save changes</button>
-          }
-          @if (editingId !== null) {
-            <button appButton variant="ghost" type="button" (click)="cancelEdit()">Cancel</button>
-          }
-        </form>
-
-        <section class="item-list">
-          <h2>Existing items</h2>
-
-          @if (isLoading) {
-            <p class="editor-state">Loading items...</p>
-          } @else if (items.length === 0) {
-            <p class="editor-state">There are no items yet.</p>
-          } @else {
-            @for (item of items; track item.id) {
-              <article class="item-row">
-                <div>
-                  <h3>{{ item.name }}</h3>
-                  @if (hasTimeRequired && item.timeRequired) {
-                    <p>Time required</p>
-                  } @else if (hasTimeRequired) {
-                    <p>No time required</p>
-                  }
-                </div>
-                <div class="row-actions">
-                  <button type="button" class="text-action" (click)="edit(item)">Edit</button>
-                  <button type="button" class="text-action reject" (click)="delete(item)">Delete</button>
-                </div>
-              </article>
+        <mat-card class="item-list" appearance="outlined">
+          <mat-card-header>
+            <mat-card-title>Existing items</mat-card-title>
+          </mat-card-header>
+          <mat-card-content>
+            @if (isLoading) {
+              <mat-spinner diameter="32" />
+            } @else if (items.length === 0) {
+              <p class="editor-state">There are no items yet.</p>
+            } @else {
+              <mat-list>
+                @for (item of items; track item.id) {
+                  <mat-list-item [lines]="hasTimeRequired ? 2 : 1">
+                    <span matListItemTitle>{{ item.name }}</span>
+                    @if (hasTimeRequired) {
+                      <span matListItemLine>{{ item.timeRequired ? 'Time required' : 'No time required' }}</span>
+                    }
+                    <span matListItemMeta class="row-actions">
+                      <button mat-icon-button type="button" aria-label="Edit" (click)="edit(item)">
+                        <mat-icon>edit</mat-icon>
+                      </button>
+                      <button mat-icon-button type="button" aria-label="Delete" class="reject" (click)="delete(item)">
+                        <mat-icon>delete</mat-icon>
+                      </button>
+                    </span>
+                  </mat-list-item>
+                  <mat-divider />
+                }
+              </mat-list>
             }
-          }
-        </section>
+          </mat-card-content>
+        </mat-card>
       </div>
     }
   </section>

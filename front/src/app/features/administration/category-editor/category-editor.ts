@@ -1,11 +1,22 @@
 import { ChangeDetectorRef, Component, inject } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { AdministrationApi, AdditionRequest, AdminItem, AdminItemData } from '../../../core/administration/administration-api';
-import { Button } from '../../../shared/ui/button/button';
-import { FormField } from '../../../shared/ui/form-field/form-field';
-import { TextInput } from '../../../shared/ui/text-input/text-input';
-import { Logo } from '../../../shared/ui/logo/logo';
+import { MatButtonModule } from '@angular/material/button';
+import { MatCardModule } from '@angular/material/card';
+import { MatCheckboxModule } from '@angular/material/checkbox';
+import { MatDividerModule } from '@angular/material/divider';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
+import { MatListModule } from '@angular/material/list';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatToolbarModule } from '@angular/material/toolbar';
+import {
+  AdministrationApi,
+  AdditionRequest,
+  AdminItem,
+  AdminItemData,
+} from '../../../core/administration/administration-api';
 
 interface CategorySettings {
   title: string;
@@ -15,18 +26,61 @@ interface CategorySettings {
 }
 
 const CATEGORY_SETTINGS: Record<string, CategorySettings> = {
-  'allergens': { title: 'Allergens', endpoint: 'allergens', hasTimeRequired: false, isAdditionRequests: false },
-  'diets': { title: 'Diets', endpoint: 'diets', hasTimeRequired: false, isAdditionRequests: false },
-  'dish-types': { title: 'Dish types', endpoint: 'dish-types', hasTimeRequired: false, isAdditionRequests: false },
-  'ingredient-categories': { title: 'Ingredient categories', endpoint: 'ingredient-categories', hasTimeRequired: false, isAdditionRequests: false },
-  'meal-types': { title: 'Meal types', endpoint: 'meal-types', hasTimeRequired: false, isAdditionRequests: false },
-  'preparation-types': { title: 'Preparation types', endpoint: 'preparation-types', hasTimeRequired: true, isAdditionRequests: false },
-  'addition-requests': { title: 'Addition requests', endpoint: 'addition-requests', hasTimeRequired: false, isAdditionRequests: true },
+  allergens: {
+    title: 'Allergens',
+    endpoint: 'allergens',
+    hasTimeRequired: false,
+    isAdditionRequests: false,
+  },
+  diets: { title: 'Diets', endpoint: 'diets', hasTimeRequired: false, isAdditionRequests: false },
+  'dish-types': {
+    title: 'Dish types',
+    endpoint: 'dish-types',
+    hasTimeRequired: false,
+    isAdditionRequests: false,
+  },
+  'ingredient-categories': {
+    title: 'Ingredient categories',
+    endpoint: 'ingredient-categories',
+    hasTimeRequired: false,
+    isAdditionRequests: false,
+  },
+  'meal-types': {
+    title: 'Meal types',
+    endpoint: 'meal-types',
+    hasTimeRequired: false,
+    isAdditionRequests: false,
+  },
+  'preparation-types': {
+    title: 'Preparation types',
+    endpoint: 'preparation-types',
+    hasTimeRequired: true,
+    isAdditionRequests: false,
+  },
+  'addition-requests': {
+    title: 'Addition requests',
+    endpoint: 'addition-requests',
+    hasTimeRequired: false,
+    isAdditionRequests: true,
+  },
 };
 
 @Component({
   selector: 'app-category-editor',
-  imports: [RouterLink, ReactiveFormsModule, Button, FormField, TextInput, Logo],
+  imports: [
+    RouterLink,
+    ReactiveFormsModule,
+    MatButtonModule,
+    MatCardModule,
+    MatCheckboxModule,
+    MatDividerModule,
+    MatFormFieldModule,
+    MatIconModule,
+    MatInputModule,
+    MatListModule,
+    MatProgressSpinnerModule,
+    MatToolbarModule,
+  ],
   templateUrl: './category-editor.html',
   styleUrl: './category-editor.css',
 })
@@ -47,7 +101,10 @@ export class CategoryEditor {
   additionRequests: AdditionRequest[] = [];
 
   readonly form = new FormGroup({
-    name: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.maxLength(200)] }),
+    name: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required, Validators.maxLength(200)],
+    }),
     timeRequired: new FormControl(false, { nonNullable: true }),
   });
 
