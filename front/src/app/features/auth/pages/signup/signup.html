@@ -14,24 +14,17 @@
 <h2 class="text-4xl font-bold leading-tight tracking-tight text-title">Create your account.</h2>
 <p class="mt-2.5 text-base font-medium text-muted">Discover, cook and share your own twist.</p>
 
-<form [formGroup]="form" (ngSubmit)="submit()" novalidate class="mt-8">
-  <app-form-field label="Username" inputId="su" [control]="form.controls.username">
-    <app-text-input inputId="su" [control]="form.controls.username"
+<form [formGroup]="form" (ngSubmit)="submit()" novalidate class="mt-8 flex flex-col gap-3">
+    <app-text-input label="Username" inputId="su" [control]="form.controls.username"
                     placeholder="Choose a username" autocomplete="username" />
-  </app-form-field>
 
-  <app-form-field label="Email" inputId="se" [control]="form.controls.email">
-    <app-text-input inputId="se" type="email" [control]="form.controls.email"
+    <app-text-input label="Email" inputId="se" type="email" [control]="form.controls.email"
                     placeholder="Enter your email" autocomplete="email" />
-  </app-form-field>
 
-  <app-form-field label="Password" inputId="sp" hint="Use at least 8 characters."
-                  [control]="form.controls.password">
-    <app-password-input inputId="sp" [control]="form.controls.password"
+    <app-password-input label="Password" inputId="sp" [control]="form.controls.password"
                         placeholder="Create a password" autocomplete="new-password" />
-  </app-form-field>
 
-  <button appButton type="submit" class="mt-2">Continue</button>
+  <button mat-flat-button type="submit" class="mt-2 w-full">Continue</button>
 
   <p class="mt-5 text-center text-sm text-muted">
     Already have an account?

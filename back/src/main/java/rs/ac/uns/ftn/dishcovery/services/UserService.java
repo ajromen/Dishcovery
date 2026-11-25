@@ -4,9 +4,13 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
+import rs.ac.uns.ftn.dishcovery.dto.user.LocationResponse;
+import rs.ac.uns.ftn.dishcovery.dto.user.UpdateLocationRequest;
 import rs.ac.uns.ftn.dishcovery.dto.user.UpdateUserRequest;
 import rs.ac.uns.ftn.dishcovery.dto.user.UserResponse;
+import rs.ac.uns.ftn.dishcovery.models.Location;
 import rs.ac.uns.ftn.dishcovery.models.User;
 import rs.ac.uns.ftn.dishcovery.repositories.*;
 
@@ -21,8 +25,10 @@ public class UserService {
     private final UserRepository userRepository;
     private final ImageRepository imageRepository;
     private final LocationRepository locationRepository;
+    private final LocationService locationService;
     private final RefreshTokenRepository refreshTokenRepository;
     private final EmailTokenRepository emailTokenRepository;
+    private final ImageService imageService;
 
     @Transactional(readOnly = true)
     public List<UserResponse> findAll() {
@@ -60,6 +66,13 @@ public class UserService {
         return toResponse(userRepository.save(user));
     }
 
+    public UserResponse updateLocation(UUID id, UpdateLocationRequest request) {
+        User user = getUser(id);
+        user.setLocation(locationService.resolveOrCreate(
+                request.country(), request.region(), request.city()));
+        return toResponse(userRepository.save(user));
+    }
+
     public void delete(UUID id) {
         User user = getUser(id);
 
@@ -74,6 +87,7 @@ public class UserService {
     }
 
     private UserResponse toResponse(User user) {
+        Location location = user.getLocation();
         return new UserResponse(
                 user.getId(),
                 user.getUsername(),
@@ -83,7 +97,30 @@ public class UserService {
                 user.getNumberOfRecipes(),
                 user.getRole(),
                 user.getProfilePicture() != null ? user.getProfilePicture().getId() : null,
-                user.getLocation() != null ? user.getLocation().getId() : null
+                location != null ? location.getId() : null,
+                toLocationResponse(location)
         );
+    }
+
+    private LocationResponse toLocationResponse(Location location) {
+        if (location == null) return null;
+        return new LocationResponse(
+                location.getId(),
+                location.getCountry().getName(),
+                location.getRegion() != null ? location.getRegion().getName() : null,
+                location.getCity() != null ? location.getCity().getName() : null
+        );
+    }
+
+    public UserResponse setProfilePicture(UUID id, MultipartFile file) {
+        User user = getUser(id);
+        user.setProfilePicture(imageService.store(file));
+        return toResponse(userRepository.save(user));
+    }
+
+    public UserResponse deleteProfilePicture(UUID id) {
+        User user = getUser(id);
+        user.setProfilePicture(null);
+        return toResponse(userRepository.save(user));
     }
 }

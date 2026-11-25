@@ -1,0 +1,129 @@
+@if (loading()) {
+  <div class="flex justify-center p-8">
+    <mat-spinner diameter="40" />
+  </div>
+} @else if (user(); as u) {
+  <section class="flex flex-col gap-6 px-6">
+    <div class="flex gap-8 items-center">
+      <div class="relative shrink-0">
+        <div
+          class="flex size-20 items-center justify-center overflow-hidden rounded-full bg-green-100 text-2xl font-bold text-green-700"
+        >
+          @if (pictureUrl(); as url) {
+            <img [src]="url" alt="" class="size-full object-cover" />
+          } @else {
+            {{ initials() }}
+          }
+        </div>
+
+        @if (uploadingPicture()) {
+          <div class="absolute inset-0 flex items-center justify-center rounded-full bg-white/70">
+            <mat-spinner diameter="28" />
+          </div>
+        }
+
+        @if (editable()) {
+          <button
+            type="button"
+            class="absolute -bottom-1 -right-1 flex size-8 cursor-pointer items-center justify-center rounded-md border border-gray-200 bg-white shadow"
+            aria-label="Edit profile picture"
+            [matMenuTriggerFor]="pictureMenu"
+            [disabled]="uploadingPicture()"
+          >
+            <mat-icon class="!size-[18px] !text-[18px]">edit</mat-icon>
+          </button>
+
+          <mat-menu #pictureMenu="matMenu">
+            <button mat-menu-item type="button" (click)="fileInput.click()">
+              <mat-icon>upload</mat-icon>
+              <span>Set picture</span>
+            </button>
+            @if (user()?.profilePictureId) {
+              <button mat-menu-item type="button" (click)="deletePicture()">
+                <mat-icon>delete</mat-icon>
+                <span>Delete picture</span>
+              </button>
+            }
+          </mat-menu>
+
+          <input #fileInput type="file" class="hidden" [accept]="pictureAccept" (change)="onPictureSelected($event)" />
+        }
+      </div>
+
+      <div class="flex flex-col justify-end w-full">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-xl font-bold">{{ username() }}</h2>
+
+          <button mat-icon-button type="button" class="" (click)="share()">
+            <mat-icon>share</mat-icon>
+          </button>
+
+
+        </div>
+        <dl class="mt-2 flex flex-wrap gap-x-16 gap-y-4">
+          @if (editable()) {
+            <div>
+              <dt class="text-sm font-semibold text-gray-500">Email</dt>
+              <dd class="mt-1 break-all">{{ u.email }}</dd>
+            </div>
+          }
+          <div>
+            <dt class="text-sm font-semibold text-gray-500">Region</dt>
+            <dd class="mt-1 flex items-center gap-2">
+              {{ locationText() || 'Not set' }}
+              @if (editable()) {
+                <button mat-button type="button" (click)="openLocationDialog()">Edit</button>
+              }
+            </dd>
+          </div>
+          <div>
+            <dt class="text-sm font-semibold text-gray-500">Published recipes</dt>
+            <dd class="mt-1">{{ u.numberOfRecipes }}</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+
+    <div>
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-semibold text-gray-500">About</h3>
+        @if (editable() && !editingBio()) {
+          <button mat-button type="button" (click)="startEditBio()">Edit</button>
+        }
+      </div>
+
+      @if (editingBio()) {
+        <mat-form-field class="w-full">
+          <textarea
+            matInput
+            rows="4"
+            maxlength="1000"
+            [ngModel]="bioDraft()"
+            (ngModelChange)="bioDraft.set($event)"
+          ></textarea>
+          <mat-hint align="end">{{ bioDraft().length }} / 1000</mat-hint>
+        </mat-form-field>
+        <div class="flex gap-2">
+          <button mat-flat-button type="button" [disabled]="savingBio()" (click)="saveBio()">Save</button>
+          <button mat-button type="button" (click)="cancelEditBio()">Cancel</button>
+        </div>
+      } @else {
+        <p class="mt-1 whitespace-pre-line">{{ biography() || 'No description yet.' }}</p>
+      }
+    </div>
+
+    @if (error()) {
+      <p class="text-[var(--mat-sys-error)]">{{ error() }}</p>
+    }
+
+    @if (editable()) {
+      <div class="flex justify-start border-t border-gray-200 pt-4">
+        <button mat-stroked-button type="button" class="text-[var(--mat-sys-error)]" (click)="logout()">
+          Log out
+        </button>
+      </div>
+    }
+  </section>
+} @else if (error()) {
+  <p class="px-6 text-[var(--mat-sys-error)]">{{ error() }}</p>
+}

@@ -1,11 +1,11 @@
 import { Component, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Auth } from '../../../../core/auth/auth';
-import { Button } from '../../../../shared/ui/button/button';
+import { MatButton } from '@angular/material/button';
 
 @Component({
   selector: 'app-verify-email',
-  imports: [RouterLink, Button],
+  imports: [RouterLink, MatButton],
   templateUrl: './verify-email.html',
   host: { class: 'block w-full max-w-md animate-fade' },
 })

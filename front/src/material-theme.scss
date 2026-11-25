@@ -1,0 +1,120 @@
+@use '@angular/material' as mat;
+
+html {
+  @include mat.theme((
+    color: (primary: mat.$green-palette, theme-type: light),
+    typography: (
+      plain-family: 'Plus Jakarta Sans, sans-serif',
+      brand-family: 'Bricolage Grotesque, sans-serif',
+    ),
+    density: 0,
+  ));
+
+  --mat-sys-primary: #16a34a;
+  --mat-sys-on-primary: #ffffff;
+  --mat-sys-error: #9c0202;
+
+  @include mat.button-overrides((
+    filled-container-height: 48px,
+    filled-container-shape: 12px,
+    filled-container-color: #16a34a,
+    filled-label-text-color: #ffffff,
+    filled-label-text-size: 16px,
+    filled-label-text-weight: 600,
+
+    outlined-container-height: 48px,
+    outlined-container-shape: 12px,
+    outlined-outline-color: #16a34a,
+    outlined-outline-width: 2px,
+    outlined-label-text-color: #16a34a,
+    outlined-label-text-size: 16px,
+    outlined-label-text-weight: 600,
+  ));
+
+  @include mat.icon-button-overrides((
+    state-layer-size: 40px,
+    icon-size: 24px,
+    icon-color: #6b7280,
+    state-layer-color: #16a34a,
+    hover-state-layer-opacity: 0.1,
+    focus-state-layer-opacity: 0.12,
+    pressed-state-layer-opacity: 0.16,
+  ));
+
+  @include mat.form-field-overrides((
+    container-height: 48px,
+    container-vertical-padding: 12px,
+    outlined-container-shape: 12px,
+    outlined-outline-color: #e5e7eb,
+    outlined-hover-outline-color: #d1d5db,
+    outlined-focus-outline-color: #16a34a,
+    outlined-focus-outline-width: 2px,
+    outlined-error-outline-color: #9c0202,
+    outlined-error-hover-outline-color: #9c0202,
+    outlined-error-focus-outline-color: #9c0202,
+  ));
+
+  .mat-mdc-menu-panel {
+    border: 1px solid #e5e7eb !important;
+    border-radius: 12px !important;
+    box-shadow:
+      0 4px 6px -1px rgb(0 0 0 / 0.06),
+      0 2px 4px -2px rgb(0 0 0 / 0.06) !important;
+    min-width: 180px !important;
+  }
+
+  .mat-mdc-menu-content {
+    padding: 6px !important;
+  }
+
+  .mat-mdc-menu-item {
+    min-height: 44px !important;
+    border-radius: 8px !important;
+    font-family: 'Plus Jakarta Sans', sans-serif !important;
+    font-size: 14px !important;
+    font-weight: 500 !important;
+  }
+
+  .mat-mdc-menu-item .mat-icon {
+    color: #6b7280 !important;
+    margin-right: 12px !important;
+  }
+
+  .mat-mdc-menu-item:hover:not([disabled]) {
+    background-color: #e6f7ec !important;
+  }
+
+  .mat-mdc-menu-item:hover:not([disabled]) .mat-icon {
+    color: #16a34a !important;
+  }
+
+  .mat-mdc-menu-item:focus-visible {
+    outline: 2px solid #16a34a;
+    outline-offset: -2px;
+  }
+
+  @include mat.tabs-overrides((
+    container-height: 48px,
+    label-text-size: 16px,
+    label-text-weight: 600,
+
+    active-label-text-color: #16a34a,
+    active-hover-label-text-color: #16a34a,
+    active-focus-label-text-color: #16a34a,
+    inactive-label-text-color: #6b7280,
+    inactive-hover-label-text-color: #111827,
+    inactive-focus-label-text-color: #111827,
+
+    active-indicator-color: #16a34a,
+    active-hover-indicator-color: #16a34a,
+    active-focus-indicator-color: #16a34a,
+    active-indicator-height: 3px,
+    active-indicator-shape: 3px 3px 0 0,
+
+    active-ripple-color: #16a34a,
+    inactive-ripple-color: #16a34a,
+
+    divider-color: transparent,
+    divider-height: 0px,
+  ));
+}

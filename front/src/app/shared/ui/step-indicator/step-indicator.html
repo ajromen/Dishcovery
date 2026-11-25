@@ -1,7 +1,9 @@
 <div class="flex w-full gap-2">
   @for (s of steps(); track s) {
-    <hlm-progress [value]="step() >= s ? 100 : 0" class="h-1 flex-1">
-      <hlm-progress-indicator />
-    </hlm-progress>
+    @if (step() >= s) {
+      <div class="h-1 flex-1 rounded-full bg-primary"></div>
+    } @else {
+      <div class="h-1 flex-1 rounded-full bg-border"></div>
+    }
   }
 </div>

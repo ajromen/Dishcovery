@@ -1,0 +1,37 @@
+<section class="map-banner" aria-labelledby="map-title">
+  <div class="map-panel">
+    <div
+      #mapElement
+      class="recipe-map"
+      aria-label="Recipe locations in Novi Sad">
+    </div>
+  </div>
+
+  <div class="map-content">
+    <h2 id="map-title">Explore the world</h2>
+
+    <p class="map-description">
+      Discover recipes and flavors around you.
+    </p>
+
+    <div class="map-stats">
+      <div class="map-stat">
+        <strong>{{ nearbyCount() ?? locations().length }}</strong>
+        <span>Recipes nearby</span>
+      </div>
+
+      <div class="map-stat">
+        <strong>1</strong>
+        <span>Ready to cook</span>
+      </div>
+    </div>
+
+    <button
+      type="button"
+      class="explore-button"
+      (click)="exploreMap()">
+      Explore the map
+      <span aria-hidden="true">↗</span>
+    </button>
+  </div>
+</section>

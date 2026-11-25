@@ -1,0 +1,40 @@
+<footer class="footer">
+  <div class="mx-auto w-full max-w-7xl px-4 sm:px-6">
+    <div class="footer-content">
+      <div class="footer-brand">
+        <a routerLink="/home" class="brand-link">
+          <img src="/favicon.svg" alt="Dishcovery logo">
+          <span>Dishcovery</span>
+        </a>
+
+        <p>
+          Discover new flavors.<br>
+          Make the most of your kitchen.
+        </p>
+      </div>
+
+      <nav class="footer-column" aria-label="Explore">
+        <h2>Explore</h2>
+        <a routerLink="/home">Home</a>
+        <a routerLink="/profile/recipes">My recipes</a>
+      </nav>
+
+      <nav class="footer-column" aria-label="Your kitchen">
+        <h2>Your kitchen</h2>
+        <a routerLink="/profile/pantry">My pantry</a>
+        <a routerLink="/profile/liked-recipes">Saved recipes</a>
+      </nav>
+
+      <nav class="footer-column" aria-label="Account">
+        <h2>Account</h2>
+        <a routerLink="/profile/info">My profile</a>
+        <a routerLink="/profile/settings">Settings</a>
+      </nav>
+    </div>
+
+    <div class="footer-bottom">
+      <p>© {{ year }} Dishcovery. All rights reserved.</p>
+      <p>Discover. Cook. Share.</p>
+    </div>
+  </div>
+</footer>

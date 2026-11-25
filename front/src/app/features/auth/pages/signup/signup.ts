@@ -1,16 +1,22 @@
 import { Component, inject } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { FormField } from '../../../../shared/ui/form-field/form-field';
 import { PasswordInput } from '../../../../shared/ui/password-input/password-input';
 import { StepIndicator } from '../../../../shared/ui/step-indicator/step-indicator';
 import { SignupStore } from '../../signup-store';
 import { TextInput } from '../../../../shared/ui/text-input/text-input';
-import { Button } from '../../../../shared/ui/button/button';
+import { MatButton } from '@angular/material/button';
 
 @Component({
   selector: 'app-signup',
-  imports: [ReactiveFormsModule, RouterLink, FormField, PasswordInput, StepIndicator, TextInput, Button],
+  imports: [
+    ReactiveFormsModule,
+    RouterLink,
+    PasswordInput,
+    StepIndicator,
+    TextInput,
+    MatButton,
+  ],
   templateUrl: './signup.html',
   host: { class: 'block w-full max-w-md animate-fade' },
 })

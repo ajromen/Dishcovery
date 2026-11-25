@@ -7,21 +7,47 @@ export const routes: Routes = [
     canActivate: [guestGuard],
     loadChildren: () => import('./features/auth/auth.routes').then((m) => m.AUTH_ROUTES),
   },
+
   {
-    path: 'home',
-    canActivate: [authGuard], // shouldn't be guarded remove when home is not test only
-    loadComponent: () => import('./features/home/home').then((m) => m.Home),
+    path: '',
+    loadComponent: () => import('./layout/main-layout/main-layout').then((m) => m.MainLayout),
+    children: [
+      {
+        path: 'admin/:category',
+        canActivate: [authGuard],
+        loadComponent: () => import('./features/administration/category-editor/category-editor').then((m) => m.CategoryEditor),
+      },
+      {
+        path: 'admin',
+        canActivate: [authGuard],
+        loadComponent: () => import('./features/administration/administration').then((m) => m.Administration),
+      },
+      {
+        path: 'profile',
+        canActivate: [authGuard],
+        loadChildren: () =>
+          import('./features/profile/profile.routes').then((m) => m.PROFILE_ROUTES),
+      },
+      {
+        path: 'users/:id',
+        loadChildren: () =>
+          import('./features/profile/profile.routes').then((m) => m.PROFILE_ROUTES),
+      },
+      {
+        path: 'home',
+        loadComponent: () => import('./features/home/home').then((m) => m.Home),
+      },
+      { path: '', pathMatch: 'full', redirectTo: '/home' },
+
+      {
+        path: 'recipe/:id',
+        loadComponent: () =>
+          import('./features/recipe-details/recipe-details').then((m) => m.RecipeDetails),
+      },
+      {
+        path: '**',
+        loadComponent: () => import('./features/not-found/not-found').then((m) => m.NotFound),
+      },
+    ],
   },
-  {
-    path: 'admin/:category',
-    canActivate: [authGuard],
-    loadComponent: () => import('./features/administration/category-editor/category-editor').then((m) => m.CategoryEditor),
-  },
-  {
-    path: 'admin',
-    canActivate: [authGuard],
-    loadComponent: () => import('./features/administration/administration').then((m) => m.Administration),
-  },
-  { path: '', pathMatch: 'full', redirectTo: 'home' },
-  { path: '**', redirectTo: 'home' },
 ];

@@ -1,0 +1,144 @@
+.hero {
+  background:
+    url('/hero_vegetables.png') right center / auto 112% no-repeat,
+    linear-gradient(to right, var(--color-primary), #22c55e);
+
+  border-radius: 20px;
+  box-sizing: border-box;
+  width: 100%;
+  overflow: hidden;
+  padding: 40px;
+  min-height: 280px;
+  color: white;
+}
+
+.homepage {
+    margin-top: 20px;
+}
+
+.hero-header{
+  font-size:64px ;
+  font-weight: 500;
+
+}
+
+.hero-stats {
+    margin-top: 35px;
+    display: flex;
+    gap: 16px;
+}
+
+.stat-card {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    background-color: #f9f8f2;
+    border-radius: 8px;
+    padding: 10px 16px;
+}
+
+.stat-number {
+    font-size: 22px;
+    font-weight: 700;
+    color: #14532d;
+}
+
+.stat-label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #486052;
+}
+
+.recipes-section{
+  margin-top: 35px;
+
+
+}
+
+.h2-main{
+  font-size: 40px;
+  color: #004E1D;
+  font-weight: 500;
+}
+.p-main{
+  color: #004E1D;
+
+}
+
+.recipe-carousel {
+  container-type: inline-size;
+  margin-top: 16px;
+}
+
+.carousel-controls {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.carousel-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid #d1e7d8;
+  border-radius: 50%;
+  background: #fff;
+  color: #14532d;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.carousel-arrow:hover:not(:disabled) {
+  background: #e6f7ec;
+}
+
+.carousel-arrow:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.carousel-arrow:focus-visible,
+.recipe-track:focus-visible {
+  outline: 2px solid #16a34a;
+  outline-offset: 3px;
+}
+
+.recipe-track {
+  --visible-cards: 1;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - (var(--visible-cards) - 1) * 20px) / var(--visible-cards));
+  gap: 20px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.recipe-track::-webkit-scrollbar {
+  display: none;
+}
+
+.recipe-track > app-recipe-card {
+  width: 100%;
+  max-width: none;
+  scroll-snap-align: start;
+}
+
+@container (min-width: 520px) {
+  .recipe-track { --visible-cards: 2; }
+}
+
+@container (min-width: 790px) {
+  .recipe-track { --visible-cards: 3; }
+}
+
+@container (min-width: 1060px) {
+  .recipe-track { --visible-cards: 4; }
+}
+
+@container (min-width: 1330px) {
+  .recipe-track { --visible-cards: 5; }
+}
