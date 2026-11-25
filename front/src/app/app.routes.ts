@@ -14,4 +14,8 @@ export const routes: Routes = [
   },
   { path: '', pathMatch: 'full', redirectTo: 'home' },
   { path: '**', redirectTo: 'home' },
+  {
+    path: 'admin',
+    loadComponent: () => import('./features/administration/administration').then((m) => m.Administration),
+},
 ];
