@@ -85,3 +85,9 @@
     transform: none;
   }
 }
+
+.mat-mdc-icon-button:hover:not(:disabled) {
+  color: #16a34a;
+}
+
+

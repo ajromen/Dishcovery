@@ -50,13 +50,8 @@
       <div class="flex items-center gap-1">
 
         @if (auth.isLoggedIn()) {
-          <button
-            mat-icon-button
-            aria-label="Favorites"
-            routerLink="/profile/liked-recipes"
-            class="!text-subtitle hover:!bg-tag-primary-bg hover:!text-primary"
-          >
 
+          <button mat-icon-button aria-label="Favorites" routerLink="/profile/liked-recipes">
             <mat-icon>favorite_border</mat-icon>
           </button>
 
@@ -64,7 +59,6 @@
             mat-icon-button
             aria-label="Pantry"
             routerLink="/profile/pantry"
-            class="!text-subtitle hover:!bg-tag-primary-bg hover:!text-primary"
           >
             <mat-icon>shopping_bag</mat-icon>
           </button>
@@ -73,7 +67,6 @@
           mat-icon-button
           aria-label="Profile"
           [routerLink]="auth.isLoggedIn() ? '/profile/info' : '/auth/welcome'"
-          class="!text-subtitle hover:!bg-tag-primary-bg hover:!text-primary"
         >
           <mat-icon>person_outline</mat-icon>
         </button>

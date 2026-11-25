@@ -31,6 +31,16 @@ html {
     outlined-label-text-weight: 600,
   ));
 
+  @include mat.icon-button-overrides((
+    state-layer-size: 40px,
+    icon-size: 24px,
+    icon-color: #6b7280,
+    state-layer-color: #16a34a,
+    hover-state-layer-opacity: 0.1,
+    focus-state-layer-opacity: 0.12,
+    pressed-state-layer-opacity: 0.16,
+  ));
+
   @include mat.form-field-overrides((
     container-height: 48px,
     container-vertical-padding: 12px,

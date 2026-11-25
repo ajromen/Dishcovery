@@ -9,6 +9,9 @@ import { Auth } from '../../../../core/auth/auth';
 import { User } from '../../../../core/models/user.model';
 import { UserService } from '../../../../core/services/user.service';
 import { EditLocationDialog } from '../../components/edit-location-dialog/edit-location-dialog';
+import { Router } from '@angular/router';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { MatIcon } from '@angular/material/icon';
 
 @Component({
   selector: 'app-info',
@@ -18,6 +21,7 @@ import { EditLocationDialog } from '../../components/edit-location-dialog/edit-l
     MatFormFieldModule,
     MatInputModule,
     MatProgressSpinnerModule,
+    MatIcon,
   ],
   styleUrl: './info.css',
   templateUrl: './info.html',
@@ -52,6 +56,24 @@ export class Info {
     if (!l) return '';
     return [l.city, l.region, l.country].filter(Boolean).join(', ');
   });
+
+  private router = inject(Router);
+  private snackBar = inject(MatSnackBar);
+
+  async share() {
+    const id = this.profileId();
+    if (!id) return;
+
+    const path = this.router.serializeUrl(this.router.createUrlTree(['/users', id, 'info']));
+    const url = window.location.origin + path;
+
+    try {
+      await navigator.clipboard.writeText(url);
+      this.snackBar.open('Profile link copied', undefined, { duration: 2000 });
+    } catch {
+      this.snackBar.open('Could not copy the link', undefined, { duration: 2000 });
+    }
+  }
 
   constructor() {
     effect(() => {
