@@ -1,4 +1,3 @@
-
 <mat-toolbar class="sticky top-0 z-50 h-[76px]! border-b border-border bg-surface! text-title!">
   <div class="mx-auto flex w-full max-w-7xl items-center justify-between gap-8 px-4 sm:px-6">
 
@@ -38,37 +37,36 @@
       </div>
 
       <!-- Add recipe -->
-      <button
-        mat-flat-button
-        class="!h-11 !rounded-xl !bg-primary !px-4 !font-semibold !text-white"
-      >
-        <mat-icon>add</mat-icon>
-        Add Recipe
-      </button>
-
+      @if (auth.isLoggedIn()) {
+        <button
+          mat-flat-button
+          class="!h-11 !rounded-xl !bg-primary !px-4 !font-semibold !text-white"
+        >
+          <mat-icon>add</mat-icon>
+          Add Recipe
+        </button>
+      }
       <!-- Actions -->
       <div class="flex items-center gap-1">
-        <button
-          mat-icon-button
-          aria-label="Favorites"
-          class="!text-subtitle hover:!bg-tag-primary-bg hover:!text-primary"
-        >
-          <mat-icon>favorite_border</mat-icon>
-        </button>
 
-        <button
-          mat-icon-button
-          aria-label="Pantry"
-          class="!text-subtitle hover:!bg-tag-primary-bg hover:!text-primary"
-        >
-          <mat-icon>shopping_bag</mat-icon>
-        </button>
+        @if (auth.isLoggedIn()) {
 
+          <button mat-icon-button aria-label="Favorites" routerLink="/profile/liked-recipes">
+            <mat-icon>favorite_border</mat-icon>
+          </button>
+
+          <button
+            mat-icon-button
+            aria-label="Pantry"
+            routerLink="/profile/pantry"
+          >
+            <mat-icon>shopping_bag</mat-icon>
+          </button>
+        }
         <button
           mat-icon-button
           aria-label="Profile"
           [routerLink]="auth.isLoggedIn() ? '/profile/info' : '/auth/welcome'"
-          class="!text-subtitle hover:!bg-tag-primary-bg hover:!text-primary"
         >
           <mat-icon>person_outline</mat-icon>
         </button>

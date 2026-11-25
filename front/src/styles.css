@@ -85,3 +85,16 @@
     transform: none;
   }
 }
+
+.mat-mdc-icon-button:hover:not(:disabled) {
+  color: #16a34a;
+}
+
+.mat-mdc-menu-panel {
+  --mat-menu-container-color: #ffffff !important;
+  background-color: #ffffff !important;
+}
+
+.mat-mdc-menu-content {
+  background-color: #ffffff !important;
+}

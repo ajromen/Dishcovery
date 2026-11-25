@@ -20,4 +20,15 @@ export class UserService {
   updateLocation(id: string, body: UpdateLocationRequest): Observable<User> {
     return this.http.put<User>(`${this.baseUrl}/${id}/location`, body);
   }
+
+  setProfilePicture(id: string, file: File): Observable<User> {
+    const body = new FormData();
+    body.append('file', file);
+
+    return this.http.put<User>(`${this.baseUrl}/${id}/profile-picture`, body);
+  }
+
+  deleteProfilePicture(id: string): Observable<User> {
+    return this.http.delete<User>(`${this.baseUrl}/${id}/profile-picture`);
+  }
 }

@@ -24,6 +24,5 @@ export class Navbar {
     { label: 'Home', path: '/home' },
     { label: 'Maps', path: '/profile/settings' },
     { label: 'My recipes', path: '/profile/recipes' },
-    { label: 'Pantry', path: '/profile/pantry' },
   ];
 }
