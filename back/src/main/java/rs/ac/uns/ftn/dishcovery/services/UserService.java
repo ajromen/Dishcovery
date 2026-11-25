@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 import rs.ac.uns.ftn.dishcovery.dto.user.LocationResponse;
 import rs.ac.uns.ftn.dishcovery.dto.user.UpdateLocationRequest;
@@ -27,6 +28,7 @@ public class UserService {
     private final LocationService locationService;
     private final RefreshTokenRepository refreshTokenRepository;
     private final EmailTokenRepository emailTokenRepository;
+    private final ImageService imageService;
 
     @Transactional(readOnly = true)
     public List<UserResponse> findAll() {
@@ -108,5 +110,17 @@ public class UserService {
                 location.getRegion() != null ? location.getRegion().getName() : null,
                 location.getCity() != null ? location.getCity().getName() : null
         );
+    }
+
+    public UserResponse setProfilePicture(UUID id, MultipartFile file) {
+        User user = getUser(id);
+        user.setProfilePicture(imageService.store(file));
+        return toResponse(userRepository.save(user));
+    }
+
+    public UserResponse deleteProfilePicture(UUID id) {
+        User user = getUser(id);
+        user.setProfilePicture(null);
+        return toResponse(userRepository.save(user));
     }
 }

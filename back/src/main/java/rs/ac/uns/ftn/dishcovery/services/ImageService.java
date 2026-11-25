@@ -23,7 +23,12 @@ public class ImageService {
 
     private final ImageRepository imageRepository;
 
+
     public ImageResponse upload(MultipartFile file) {
+        return toResponse(store(file));
+    }
+
+    public Image store(MultipartFile file) {
         if (file.isEmpty())
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "File is empty");
 
@@ -33,8 +38,8 @@ public class ImageService {
                     "Only JPEG, PNG and WebP images are allowed");
 
         try {
-            Image image = new Image(file.getOriginalFilename(), contentType, file.getBytes());
-            return toResponse(imageRepository.save(image));
+            return imageRepository.save(
+                    new Image(file.getOriginalFilename(), contentType, file.getBytes()));
         } catch (IOException e) {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Could not read file");
         }
