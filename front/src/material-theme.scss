@@ -54,6 +54,45 @@ html {
     outlined-error-focus-outline-color: #9c0202,
   ));
 
+  .mat-mdc-menu-panel {
+    border: 1px solid #e5e7eb !important;
+    border-radius: 12px !important;
+    box-shadow:
+      0 4px 6px -1px rgb(0 0 0 / 0.06),
+      0 2px 4px -2px rgb(0 0 0 / 0.06) !important;
+    min-width: 180px !important;
+  }
+
+  .mat-mdc-menu-content {
+    padding: 6px !important;
+  }
+
+  .mat-mdc-menu-item {
+    min-height: 44px !important;
+    border-radius: 8px !important;
+    font-family: 'Plus Jakarta Sans', sans-serif !important;
+    font-size: 14px !important;
+    font-weight: 500 !important;
+  }
+
+  .mat-mdc-menu-item .mat-icon {
+    color: #6b7280 !important;
+    margin-right: 12px !important;
+  }
+
+  .mat-mdc-menu-item:hover:not([disabled]) {
+    background-color: #e6f7ec !important;
+  }
+
+  .mat-mdc-menu-item:hover:not([disabled]) .mat-icon {
+    color: #16a34a !important;
+  }
+
+  .mat-mdc-menu-item:focus-visible {
+    outline: 2px solid #16a34a;
+    outline-offset: -2px;
+  }
+
   @include mat.tabs-overrides((
     container-height: 48px,
     label-text-size: 16px,
