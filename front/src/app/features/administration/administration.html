@@ -1,1 +1,42 @@
-<h1>Administration</h1>
+<main class="admin-page">
+  <nav class="admin-nav">
+    <a routerLink="/home" class="logo">
+      <app-logo class="logo-symbol" />
+      <span>Dishcovery</span>
+    </a>
+    <a routerLink="/home" class="back-link">← Back to app</a>
+  </nav>
+
+  <section class="admin-content">
+    <header class="heading">
+      <div>
+        <p class="eyebrow">ADMINISTRACIJA</p>
+        <h1 class="text-4xl font-bold leading-tight tracking-tight text-title">Manage categories</h1>
+        <p class="intro">Choose the data you want to manage.</p>
+      </div>
+      <div class="total"><strong>7</strong><span>categories</span></div>
+    </header>
+
+    <div class="cards">
+      @for (category of categories; track category.key) {
+        <button type="button" class="category-card" [class.is-selected]="selectedCategory === category.key" (click)="selectCategory(category.key)">
+          <span class="card-icon" [class]="'card-icon ' + category.tone">{{ category.icon }}</span>
+          <span class="card-main">
+            <span class="card-title">{{ category.name }}</span>
+            <span class="card-description">{{ category.description }}</span>
+          </span>
+          <span class="card-action">Manage <b>→</b></span>
+          <span class="entity">{{ category.entity }}</span>
+        </button>
+      }
+    </div>
+
+    @if (selectedCategory) {
+      <div class="selected-info">
+        <span class="selected-check">✓</span>
+        <span><strong>{{ selectedCategoryName }}</strong> is selected. The CRUD view will be added in the next step.</span>
+        <button type="button" (click)="selectedCategory = null">×</button>
+      </div>
+    }
+  </section>
+</main>

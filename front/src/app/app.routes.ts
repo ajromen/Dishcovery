@@ -12,10 +12,10 @@ export const routes: Routes = [
     canActivate: [authGuard], // shouldn't be guarded remove when home is not test only
     loadComponent: () => import('./features/home/home').then((m) => m.Home),
   },
-  { path: '', pathMatch: 'full', redirectTo: 'home' },
-  { path: '**', redirectTo: 'home' },
   {
     path: 'admin',
     loadComponent: () => import('./features/administration/administration').then((m) => m.Administration),
-},
+  },
+  { path: '', pathMatch: 'full', redirectTo: 'home' },
+  { path: '**', redirectTo: 'home' },
 ];
