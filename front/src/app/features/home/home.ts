@@ -1,14 +1,13 @@
 import { afterNextRender, Component, DestroyRef, ElementRef, inject, signal, viewChildren } from '@angular/core';
 import { RecipeCard } from '../../shared/ui/recipe-card/recipe-card';
-
+import { RecipeMap } from '../../shared/recipe-map/recipe-map';
 @Component({
   selector: 'app-home',
-  imports: [RecipeCard],
+  imports: [RecipeCard,RecipeMap],
   templateUrl: './home.html',
   styleUrl: './home.css'
 })
 export class Home {
-  // Preview cards until recipe data is connected to the backend.
   protected readonly recipePreviews = Array.from({ length: 8 }, (_, index) => index);
   protected readonly recipeSections = [
     {

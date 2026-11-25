@@ -3,6 +3,7 @@
 @import 'tailwindcss/utilities.css';
 @import 'tailwindcss/theme.css' layer(theme);
 @import 'tailwindcss/preflight.css' layer(base);
+@import 'leaflet/dist/leaflet.css';
 @layer theme, base, components, utilities;
 
 @theme {
