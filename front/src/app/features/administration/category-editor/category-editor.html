@@ -1,0 +1,100 @@
+<main class="editor-page">
+  <nav class="editor-nav">
+    <a routerLink="/home" class="editor-logo">
+      <app-logo class="editor-logo-symbol" />
+      <span>Dishcovery</span>
+    </a>
+    <a routerLink="/admin" class="editor-back">← All categories</a>
+  </nav>
+
+  <section class="editor-content">
+    <h1 class="text-4xl font-bold leading-tight tracking-tight text-title">{{ categoryTitle }}</h1>
+    <p class="editor-intro">Manage existing items and add new ones.</p>
+
+    @if (errorMessage) {
+      <p class="editor-error">{{ errorMessage }}</p>
+    }
+
+    @if (isAdditionRequests) {
+      <section class="request-list">
+        <h2>Pending requests</h2>
+
+        @if (isLoading) {
+          <p class="editor-state">Loading requests...</p>
+        } @else if (additionRequests.length === 0) {
+          <p class="editor-state">There are no pending requests.</p>
+        } @else {
+          @for (request of additionRequests; track request.id) {
+            <article class="request-row">
+              <div>
+                <h3>{{ request.proposedName }}</h3>
+                <p>{{ request.requestType }} · {{ request.explanation }}</p>
+              </div>
+              <div class="row-actions">
+                <button type="button" class="text-action approve" (click)="reviewRequest(request, true)">Approve</button>
+                <button type="button" class="text-action reject" (click)="reviewRequest(request, false)">Reject</button>
+              </div>
+            </article>
+          }
+        }
+      </section>
+    } @else {
+      <div class="editor-grid">
+        <form class="editor-form" [formGroup]="form" (ngSubmit)="save()">
+          @if (editingId === null) {
+            <h2>Add new item</h2>
+          } @else {
+            <h2>Edit item</h2>
+          }
+
+          <app-form-field label="Name" inputId="item-name" [control]="form.controls.name">
+            <app-text-input inputId="item-name" placeholder="Enter a name" [control]="form.controls.name" />
+          </app-form-field>
+
+          @if (hasTimeRequired) {
+            <label class="checkbox-field">
+              <input type="checkbox" [formControl]="form.controls.timeRequired" />
+              <span>This preparation type requires a time.</span>
+            </label>
+          }
+
+          @if (editingId === null) {
+            <button appButton type="submit">Add item</button>
+          } @else {
+            <button appButton type="submit">Save changes</button>
+          }
+          @if (editingId !== null) {
+            <button appButton variant="ghost" type="button" (click)="cancelEdit()">Cancel</button>
+          }
+        </form>
+
+        <section class="item-list">
+          <h2>Existing items</h2>
+
+          @if (isLoading) {
+            <p class="editor-state">Loading items...</p>
+          } @else if (items.length === 0) {
+            <p class="editor-state">There are no items yet.</p>
+          } @else {
+            @for (item of items; track item.id) {
+              <article class="item-row">
+                <div>
+                  <h3>{{ item.name }}</h3>
+                  @if (hasTimeRequired && item.timeRequired) {
+                    <p>Time required</p>
+                  } @else if (hasTimeRequired) {
+                    <p>No time required</p>
+                  }
+                </div>
+                <div class="row-actions">
+                  <button type="button" class="text-action" (click)="edit(item)">Edit</button>
+                  <button type="button" class="text-action reject" (click)="delete(item)">Delete</button>
+                </div>
+              </article>
+            }
+          }
+        </section>
+      </div>
+    }
+  </section>
+</main>

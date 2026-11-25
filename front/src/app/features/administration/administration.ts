@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { Logo } from '../../shared/ui/logo/logo';
 
 type CategoryKey = 'allergens' | 'addition-requests' | 'diets' | 'dish-types' | 'ingredient-categories' | 'meal-types' | 'preparation-types';
@@ -11,7 +11,7 @@ type CategoryKey = 'allergens' | 'addition-requests' | 'diets' | 'dish-types' | 
   styleUrl: './administration.css',
 })
 export class Administration {
-  selectedCategory: CategoryKey | null = null;
+  private router: Router;
 
   readonly categories: { key: CategoryKey; name: string; entity: string; description: string; icon: string; tone: string }[] = [
     { key: 'allergens', name: 'Allergens', entity: 'Allergen', description: 'Mark ingredients that may cause allergies.', icon: 'AL', tone: 'coral' },
@@ -23,19 +23,11 @@ export class Administration {
     { key: 'preparation-types', name: 'Preparation types', entity: 'PreparationType', description: 'Cooking, baking, frying, and more.', icon: 'PT', tone: 'coral' },
   ];
 
-  selectCategory(key: CategoryKey): void {
-    this.selectedCategory = key;
+  constructor(router: Router) {
+    this.router = router;
   }
 
-  get selectedCategoryName(): string {
-    const foundCategory = this.categories.find(
-      (category) => category.key === this.selectedCategory
-    );
-
-    if (foundCategory) {
-      return foundCategory.name;
-    }
-
-    return '';
+  selectCategory(key: CategoryKey): void {
+    this.router.navigate(['/admin', key]);
   }
 }

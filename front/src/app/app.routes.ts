@@ -13,7 +13,13 @@ export const routes: Routes = [
     loadComponent: () => import('./features/home/home').then((m) => m.Home),
   },
   {
+    path: 'admin/:category',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/administration/category-editor/category-editor').then((m) => m.CategoryEditor),
+  },
+  {
     path: 'admin',
+    canActivate: [authGuard],
     loadComponent: () => import('./features/administration/administration').then((m) => m.Administration),
   },
   { path: '', pathMatch: 'full', redirectTo: 'home' },

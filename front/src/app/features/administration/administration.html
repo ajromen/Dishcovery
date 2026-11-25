@@ -19,7 +19,7 @@
 
     <div class="cards">
       @for (category of categories; track category.key) {
-        <button type="button" class="category-card" [class.is-selected]="selectedCategory === category.key" (click)="selectCategory(category.key)">
+        <button type="button" class="category-card" (click)="selectCategory(category.key)">
           <span class="card-icon" [class]="'card-icon ' + category.tone">{{ category.icon }}</span>
           <span class="card-main">
             <span class="card-title">{{ category.name }}</span>
@@ -31,12 +31,5 @@
       }
     </div>
 
-    @if (selectedCategory) {
-      <div class="selected-info">
-        <span class="selected-check">✓</span>
-        <span><strong>{{ selectedCategoryName }}</strong> is selected. The CRUD view will be added in the next step.</span>
-        <button type="button" (click)="selectedCategory = null">×</button>
-      </div>
-    }
   </section>
 </main>
