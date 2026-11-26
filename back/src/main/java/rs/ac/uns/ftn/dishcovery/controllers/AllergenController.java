@@ -14,7 +14,7 @@ import rs.ac.uns.ftn.dishcovery.models.Allergen;
 import rs.ac.uns.ftn.dishcovery.services.AllergenService;
 
 import java.util.List;
-import java.util.Optional;
+import java.util.NoSuchElementException;
 
 @RestController
 @RequestMapping("/api/admin/allergens")
@@ -33,17 +33,21 @@ public class AllergenController {
 
     @GetMapping("/{id}")
     public ResponseEntity<Allergen> getAllergenById(@PathVariable("id") Long id) {
-        Optional<Allergen> allergen = allergenService.getAllergenById(id);
-        if (allergen.isEmpty()) {
-            return ResponseEntity.notFound().build();
+        Allergen allergen = allergenService.getAllergenById(id);
+        if (allergen == null) {
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
         }
-        return ResponseEntity.ok(allergen.get());
+        return new ResponseEntity<>(allergen, HttpStatus.OK);
     }
 
     @PostMapping
     public ResponseEntity<Allergen> createAllergen(@RequestBody Allergen allergen) {
-        Allergen createdAllergen = allergenService.createAllergen(allergen);
-        return ResponseEntity.status(HttpStatus.CREATED).body(createdAllergen);
+        try {
+            Allergen createdAllergen = allergenService.createAllergen(allergen);
+            return new ResponseEntity<>(createdAllergen, HttpStatus.CREATED);
+        } catch (IllegalArgumentException e) {
+            return new ResponseEntity(e.getMessage(), HttpStatus.BAD_REQUEST);
+        }
     }
 
     @PutMapping("/{id}")
@@ -51,16 +55,23 @@ public class AllergenController {
             @PathVariable("id") Long id,
             @RequestBody Allergen allergen
     ) {
-        Optional<Allergen> updatedAllergen = allergenService.updateAllergen(id, allergen);
-        if (updatedAllergen.isEmpty()) {
-            return ResponseEntity.notFound().build();
+        try {
+            Allergen updated = allergenService.updateAllergen(id, allergen);
+            return new ResponseEntity<>(updated, HttpStatus.OK);
+        } catch (IllegalArgumentException e) {
+            return new ResponseEntity(e.getMessage(), HttpStatus.BAD_REQUEST);
+        } catch (NoSuchElementException e) {
+            return new ResponseEntity(e.getMessage(), HttpStatus.NOT_FOUND);
         }
-        return ResponseEntity.ok(updatedAllergen.get());
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteAllergen(@PathVariable("id") Long id) {
-        allergenService.deleteAllergen(id);
-        return ResponseEntity.noContent().build();
+        try {
+            allergenService.deleteAllergen(id);
+            return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+        } catch (NoSuchElementException e) {
+            return new ResponseEntity(e.getMessage(), HttpStatus.NOT_FOUND);
+        }
     }
 }

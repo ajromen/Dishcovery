@@ -7,10 +7,21 @@ export const routes: Routes = [
     canActivate: [guestGuard],
     loadChildren: () => import('./features/auth/auth.routes').then((m) => m.AUTH_ROUTES),
   },
+
   {
     path: '',
     loadComponent: () => import('./layout/main-layout/main-layout').then((m) => m.MainLayout),
     children: [
+      {
+        path: 'admin/:category',
+        canActivate: [authGuard],
+        loadComponent: () => import('./features/administration/category-editor/category-editor').then((m) => m.CategoryEditor),
+      },
+      {
+        path: 'admin',
+        canActivate: [authGuard],
+        loadComponent: () => import('./features/administration/administration').then((m) => m.Administration),
+      },
       {
         path: 'profile',
         canActivate: [authGuard],

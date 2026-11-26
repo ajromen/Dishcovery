@@ -14,7 +14,7 @@ import rs.ac.uns.ftn.dishcovery.models.PreparationType;
 import rs.ac.uns.ftn.dishcovery.services.PreparationTypeService;
 
 import java.util.List;
-import java.util.Optional;
+import java.util.NoSuchElementException;
 
 @RestController
 @RequestMapping("/api/admin/preparation-types")
@@ -33,19 +33,23 @@ public class PreparationTypeController {
 
     @GetMapping("/{id}")
     public ResponseEntity<PreparationType> getPreparationTypeById(@PathVariable("id") Long id) {
-        Optional<PreparationType> preparationType = preparationTypeService.getPreparationTypeById(id);
-        if (preparationType.isEmpty()) {
-            return ResponseEntity.notFound().build();
+        PreparationType preparationType = preparationTypeService.getPreparationTypeById(id);
+        if (preparationType == null) {
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
         }
-        return ResponseEntity.ok(preparationType.get());
+        return new ResponseEntity<>(preparationType, HttpStatus.OK);
     }
 
     @PostMapping
     public ResponseEntity<PreparationType> createPreparationType(
             @RequestBody PreparationType preparationType
     ) {
-        PreparationType createdPreparationType = preparationTypeService.createPreparationType(preparationType);
-        return ResponseEntity.status(HttpStatus.CREATED).body(createdPreparationType);
+        try {
+            PreparationType createdPreparationType = preparationTypeService.createPreparationType(preparationType);
+            return new ResponseEntity<>(createdPreparationType, HttpStatus.CREATED);
+        } catch (IllegalArgumentException e) {
+            return new ResponseEntity(e.getMessage(), HttpStatus.BAD_REQUEST);
+        }
     }
 
     @PutMapping("/{id}")
@@ -53,17 +57,23 @@ public class PreparationTypeController {
             @PathVariable("id") Long id,
             @RequestBody PreparationType preparationType
     ) {
-        Optional<PreparationType> updatedPreparationType =
-                preparationTypeService.updatePreparationType(id, preparationType);
-        if (updatedPreparationType.isEmpty()) {
-            return ResponseEntity.notFound().build();
+        try {
+            PreparationType updated = preparationTypeService.updatePreparationType(id, preparationType);
+            return new ResponseEntity<>(updated, HttpStatus.OK);
+        } catch (IllegalArgumentException e) {
+            return new ResponseEntity(e.getMessage(), HttpStatus.BAD_REQUEST);
+        } catch (NoSuchElementException e) {
+            return new ResponseEntity(e.getMessage(), HttpStatus.NOT_FOUND);
         }
-        return ResponseEntity.ok(updatedPreparationType.get());
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deletePreparationType(@PathVariable("id") Long id) {
-        preparationTypeService.deletePreparationType(id);
-        return ResponseEntity.noContent().build();
+        try {
+            preparationTypeService.deletePreparationType(id);
+            return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+        } catch (NoSuchElementException e) {
+            return new ResponseEntity(e.getMessage(), HttpStatus.NOT_FOUND);
+        }
     }
 }

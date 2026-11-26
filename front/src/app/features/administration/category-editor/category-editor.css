@@ -1,0 +1,189 @@
+:host {
+  display: block;
+}
+
+.editor-page {
+  min-height: 100vh;
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.spacer { flex: 1 1 auto; }
+.full-width { width: 100%; }
+.form-actions { display: flex; gap: 8px; margin-top: 12px; }
+.row-actions { display: flex; gap: 4px; }
+.reject { --mat-button-text-label-text-color: var(--mat-sys-error); color: var(--mat-sys-error); }
+mat-list-item { height: auto; min-height: 64px; }
+
+.editor-nav {
+  height: 72px;
+  padding: 0 clamp(24px, 5vw, 84px);
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--border);
+  background: var(--color-surface);
+}
+
+.editor-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  font-family: var(--font-heading);
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.editor-logo-symbol {
+  display: block;
+  width: 25px;
+  color: var(--primary);
+}
+
+.editor-back {
+  margin-left: auto;
+  color: var(--primary);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.editor-content {
+  width: min(1000px, calc(100% - 48px));
+  margin: 0 auto;
+  padding: 64px 0 80px;
+}
+
+.editor-intro {
+  margin: 12px 0 34px;
+  color: var(--muted-foreground);
+  font-size: 15px;
+}
+
+.editor-grid {
+  display: grid;
+  grid-template-columns: minmax(280px, 360px) 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.editor-form, .item-list, .request-list {
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--color-surface);
+}
+
+.editor-form {
+  padding: 24px;
+}
+
+.item-list, .request-list {
+  overflow: hidden;
+}
+
+.editor-form h2, .item-list h2, .request-list h2 {
+  margin: 0;
+  padding: 22px 24px;
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-heading);
+  font-size: 20px;
+}
+
+.editor-form app-form-field {
+  margin-top: 22px;
+}
+
+.editor-form button + button {
+  margin-top: 12px;
+}
+
+.checkbox-field {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 20px;
+  color: var(--muted-foreground);
+  font-size: 13px;
+}
+
+.checkbox-field input {
+  accent-color: var(--primary);
+}
+
+.item-row, .request-row {
+  min-height: 76px;
+  padding: 17px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  border-bottom: 1px solid var(--border);
+}
+
+.item-row:last-child, .request-row:last-child {
+  border-bottom: 0;
+}
+
+.item-row h3, .request-row h3 {
+  margin: 0;
+  font-size: 15px;
+}
+
+.item-row p, .request-row p {
+  margin: 5px 0 0;
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+
+.row-actions {
+  display: flex;
+  gap: 14px;
+  flex-shrink: 0;
+}
+
+.text-action {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--primary);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.reject {
+  color: var(--destructive);
+}
+
+.editor-state {
+  margin: 0;
+  padding: 26px 24px;
+  color: var(--muted-foreground);
+  font-size: 14px;
+}
+
+.editor-error {
+  margin: 0 0 22px;
+  padding: 13px 16px;
+  border: 1px solid var(--destructive);
+  border-radius: 12px;
+  background: var(--color-tag-danger-bg);
+  color: var(--color-tag-danger-fg);
+  font-size: 13px;
+}
+
+@media (max-width: 700px) {
+  .editor-content {
+    width: min(100% - 32px, 1000px);
+    padding-top: 46px;
+  }
+
+  .editor-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .editor-nav {
+    height: 62px;
+    padding: 0 20px;
+  }
+}

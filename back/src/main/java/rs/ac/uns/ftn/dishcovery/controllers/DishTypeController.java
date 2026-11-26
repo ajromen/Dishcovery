@@ -14,7 +14,7 @@ import rs.ac.uns.ftn.dishcovery.models.DishType;
 import rs.ac.uns.ftn.dishcovery.services.DishTypeService;
 
 import java.util.List;
-import java.util.Optional;
+import java.util.NoSuchElementException;
 
 @RestController
 @RequestMapping("/api/admin/dish-types")
@@ -33,17 +33,21 @@ public class DishTypeController {
 
     @GetMapping("/{id}")
     public ResponseEntity<DishType> getDishTypeById(@PathVariable("id") Long id) {
-        Optional<DishType> dishType = dishTypeService.getDishTypeById(id);
-        if (dishType.isEmpty()) {
-            return ResponseEntity.notFound().build();
+        DishType dishType = dishTypeService.getDishTypeById(id);
+        if (dishType == null) {
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
         }
-        return ResponseEntity.ok(dishType.get());
+        return new ResponseEntity<>(dishType, HttpStatus.OK);
     }
 
     @PostMapping
     public ResponseEntity<DishType> createDishType(@RequestBody DishType dishType) {
-        DishType createdDishType = dishTypeService.createDishType(dishType);
-        return ResponseEntity.status(HttpStatus.CREATED).body(createdDishType);
+        try {
+            DishType createdDishType = dishTypeService.createDishType(dishType);
+            return new ResponseEntity<>(createdDishType, HttpStatus.CREATED);
+        } catch (IllegalArgumentException e) {
+            return new ResponseEntity(e.getMessage(), HttpStatus.BAD_REQUEST);
+        }
     }
 
     @PutMapping("/{id}")
@@ -51,16 +55,23 @@ public class DishTypeController {
             @PathVariable("id") Long id,
             @RequestBody DishType dishType
     ) {
-        Optional<DishType> updatedDishType = dishTypeService.updateDishType(id, dishType);
-        if (updatedDishType.isEmpty()) {
-            return ResponseEntity.notFound().build();
+        try {
+            DishType updated = dishTypeService.updateDishType(id, dishType);
+            return new ResponseEntity<>(updated, HttpStatus.OK);
+        } catch (IllegalArgumentException e) {
+            return new ResponseEntity(e.getMessage(), HttpStatus.BAD_REQUEST);
+        } catch (NoSuchElementException e) {
+            return new ResponseEntity(e.getMessage(), HttpStatus.NOT_FOUND);
         }
-        return ResponseEntity.ok(updatedDishType.get());
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteDishType(@PathVariable("id") Long id) {
-        dishTypeService.deleteDishType(id);
-        return ResponseEntity.noContent().build();
+        try {
+            dishTypeService.deleteDishType(id);
+            return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+        } catch (NoSuchElementException e) {
+            return new ResponseEntity(e.getMessage(), HttpStatus.NOT_FOUND);
+        }
     }
 }

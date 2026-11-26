@@ -5,7 +5,7 @@ import rs.ac.uns.ftn.dishcovery.models.Diet;
 import rs.ac.uns.ftn.dishcovery.repositories.DietRepository;
 
 import java.util.List;
-import java.util.Optional;
+import java.util.NoSuchElementException;
 
 @Service
 public class DietService {
@@ -20,22 +20,31 @@ public class DietService {
         return dietRepository.findAll();
     }
 
-    public Optional<Diet> getDietById(Long id) {
-        return dietRepository.findById(id);
+    public Diet getDietById(Long id) {
+        return dietRepository.findById(id).orElse(null);
     }
 
     public Diet createDiet(Diet diet) {
+        if (diet == null) throw new IllegalArgumentException("Diet ne sme biti null.");
+        if (diet.getId() != null) throw new IllegalArgumentException("Id mora biti null pri kreiranju.");
         return dietRepository.save(diet);
     }
 
-    public Optional<Diet> updateDiet(Long id, Diet diet) {
-        return dietRepository.findById(id).map(existingDiet -> {
-            existingDiet.setName(diet.getName());
-            return dietRepository.save(existingDiet);
-        });
+    public Diet updateDiet(Long id, Diet diet) {
+        if (diet == null) throw new IllegalArgumentException("Diet ne sme biti null.");
+        Diet existing = dietRepository.findById(id).orElse(null);
+        if (existing == null) {
+            throw new NoSuchElementException("Trazeni entitet nije pronadjen.");
+        }
+        existing.setName(diet.getName());
+        return dietRepository.save(existing);
     }
 
     public void deleteDiet(Long id) {
+        Diet entity = dietRepository.findById(id).orElse(null);
+        if (entity == null) {
+            throw new NoSuchElementException("Trazeni entitet nije pronadjen.");
+        }
         dietRepository.deleteById(id);
     }
 }
