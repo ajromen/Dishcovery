@@ -1,44 +1,53 @@
-<div class="recipe-card">
-    <div class="recipe-card-content">
-        <div class="recipe-image-wrapper">
-            <img src="/stakeReal.png" alt="Steak with vegetables" class="recipe-image">
-            <span class="prep-time">15 min</span>
-        </div>
+<a
+  [routerLink]="['/recipe', recipeId()]"
+  class=" flex w-full flex-col gap-2 rounded-xl border border-border bg-white p-3
+         hover:border-primary hover:shadow-md"
+>
+  <div
+    class="flex aspect-[3/2] w-full items-end  justify-end rounded-md bg-cover bg-center p-2"
+    style="background-image: url('/stakeReal.png')"
+    role="img"
+    aria-label="Steak with vegetables"
+  >
+    <span class="rounded-md bg-white px-2 py-1 text-sm font-semibold text-stone-700">15 min</span>
+  </div>
 
-        <h3 class="recipe-title">
-            <a class="recipe-link" [routerLink]="['/recipe', recipeId()]">Stake</a>
-        </h3>
+  <h3 class="text-2xl font-medium leading-tight text-title">Stake</h3>
 
-        <div class="grade-wrapper">
-            <div class="rating" aria-label="Rating: 5 out of 5">
-                <span class="stars" aria-hidden="true">★★★★★</span>
-                <span class="rating-value">5.0</span>
-            </div>
-            <div class="likes">
-                <span class="heart" aria-hidden="true">♥</span>
-                <span>1.2k</span>
-            </div>
-        </div>
-
-        <div class="tags-wrapper" aria-label="Recipe tags">
-            <span class="recipe-tag">Pasta</span>
-            <span class="recipe-tag">Pasta</span>
-            <span class="recipe-tag">Pasta</span>
-        </div>
-
-        <div class="ingredients-wrapper">
-            <div class="ingredients-summary">
-                <span>You have 5/6 ingredients</span>
-                <span>83%</span>
-            </div>
-            <div class="ingredients-progress" role="progressbar"
-                 aria-label="Available ingredients" aria-valuemin="0"
-                 aria-valuemax="6" aria-valuenow="5">
-                <div class="ingredients-progress-fill"></div>
-            </div>
-            <p class="missing-ingredients">
-                Missing: <span>Spinach</span>
-            </p>
-        </div>
+  <div class="flex items-center justify-between text text-[#111]">
+    <div class="flex items-center gap-1">
+  <span
+    class="bg-clip-text leading-none text-transparent"
+    [style.background-image]="starsFill()"
+  >
+    <mat-icon>star</mat-icon>
+    <mat-icon>star</mat-icon>
+    <mat-icon>star</mat-icon>
+    <mat-icon>star</mat-icon>
+    <mat-icon>star</mat-icon>
+  </span>
+      <span>{{ rating() | number: '1.1-1' }}</span>
     </div>
-</div>
+    <div class="flex items-center gap-1">
+      <mat-icon class="text-danger">favorite</mat-icon>
+      <span>1.2k</span>
+    </div>
+  </div>
+
+  <div class="flex flex-wrap gap-1.5">
+    <span class="rounded-full border border-border px-2 py-1  font-semibold text-stone-600">15 min</span>
+    <a class="rounded-md bg-tag-primary-bg px-2 py-1 font-medium text-tag-primary-fg hover:underline">Pasta</a>
+    <a class="rounded-md bg-tag-primary-bg px-2 py-1 font-medium text-tag-primary-fg hover:underline">Pasta</a>
+  </div>
+
+  <div class="flex flex-col gap-2 border-t border-border pt-2">
+    <div class="flex justify-between text-sm text-title">
+      <span>You have 5/6 ingredients</span>
+      <span>83%</span>
+    </div>
+    <div class="h-[3px] rounded-full bg-border">
+      <div class="h-full w-[83%] rounded-full bg-primary"></div>
+    </div>
+    <p class="text-sm text-subtitle">Missing: <span class="text-danger font-medium3">Spinach</span></p>
+  </div>
+</a>

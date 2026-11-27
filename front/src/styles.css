@@ -39,8 +39,10 @@
   --color-tag-danger-bg: #fec7c7;
   --color-tag-danger-fg: #b71212;
 
+  --color-stars: #ff9800;
+
   /* Danger */
-  --color-danger: #9c0202;
+  --color-danger: #df433c;
 
   --animate-float: float 6s ease-in-out infinite;
   --animate-fade: fade 0.35s ease both;
@@ -99,3 +101,4 @@
 .mat-mdc-menu-content {
   background-color: #ffffff !important;
 }
+
