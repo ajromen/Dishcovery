@@ -1,4 +1,4 @@
-package rs.ac.uns.ftn.dishcovery.dto;
+package rs.ac.uns.ftn.dishcovery.dto.recipe;
 
 import java.util.List;
 

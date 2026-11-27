@@ -5,10 +5,9 @@ import rs.ac.uns.ftn.dishcovery.services.CurrentUserService;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import rs.ac.uns.ftn.dishcovery.dto.IngredientSearchRequest;
-import rs.ac.uns.ftn.dishcovery.dto.RecipeSearchPage;
-import rs.ac.uns.ftn.dishcovery.dto.RecipeSearchRequest;
-import rs.ac.uns.ftn.dishcovery.models.Recipe;
+import rs.ac.uns.ftn.dishcovery.dto.pantry.IngredientSearchRequest;
+import rs.ac.uns.ftn.dishcovery.dto.recipe.RecipeSearchPage;
+import rs.ac.uns.ftn.dishcovery.dto.recipe.RecipeSearchRequest;
 import rs.ac.uns.ftn.dishcovery.services.RecipeService;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;

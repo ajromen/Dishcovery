@@ -1,11 +1,9 @@
 package rs.ac.uns.ftn.dishcovery.repositories;
 
-import java.util.List;
 import java.util.Set;
 import java.util.UUID;
-import rs.ac.uns.ftn.dishcovery.dto.RecipeSearchRequest;
-import rs.ac.uns.ftn.dishcovery.dto.RecipeSearchPage;
-import rs.ac.uns.ftn.dishcovery.models.Recipe;
+import rs.ac.uns.ftn.dishcovery.dto.recipe.RecipeSearchRequest;
+import rs.ac.uns.ftn.dishcovery.dto.recipe.RecipeSearchPage;
 
 public interface RecipeRepository {
     RecipeSearchPage search(RecipeSearchRequest filters, UUID currentUserId);

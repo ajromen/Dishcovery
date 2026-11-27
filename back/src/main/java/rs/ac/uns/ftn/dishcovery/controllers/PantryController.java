@@ -5,8 +5,8 @@ import java.util.List;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
-import rs.ac.uns.ftn.dishcovery.dto.PantryEntryRequest;
-import rs.ac.uns.ftn.dishcovery.dto.PantryEntryResponse;
+import rs.ac.uns.ftn.dishcovery.dto.pantry.PantryEntryRequest;
+import rs.ac.uns.ftn.dishcovery.dto.pantry.PantryEntryResponse;
 import rs.ac.uns.ftn.dishcovery.services.CurrentUserService;
 import rs.ac.uns.ftn.dishcovery.services.PantryService;
 

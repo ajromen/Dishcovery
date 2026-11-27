@@ -2,24 +2,8 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, from, switchMap, throwError } from 'rxjs';
 import { API_URL } from '../api/api-config';
+import { ImageConstraints, ImageResponse } from './user.model';
 
-export interface ImageResponse {
-  id: string;
-  fileName: string | null;
-  contentType: string;
-  sizeBytes: number;
-  uploadedAt: string;
-}
-
-export interface ImageConstraints {
-  maxSizeBytes?: number;
-  allowedTypes?: string[];
-  minWidth?: number;
-  minHeight?: number;
-  maxWidth?: number;
-  maxHeight?: number;
-  square?: boolean;
-}
 
 const MB = 1024 * 1024;
 

@@ -13,11 +13,11 @@ import jakarta.persistence.EntityManager;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.HashSet;
 import java.util.Locale;
-import rs.ac.uns.ftn.dishcovery.dto.PreparationTimeUnit;
-import rs.ac.uns.ftn.dishcovery.dto.RecipeSearchRequest;
-import rs.ac.uns.ftn.dishcovery.dto.RecipeSearchPage;
-import rs.ac.uns.ftn.dishcovery.dto.RecipeSearchResult;
-import rs.ac.uns.ftn.dishcovery.dto.RecipeSearchResult.MissingIngredient;
+import rs.ac.uns.ftn.dishcovery.enums.PreparationTimeUnit;
+import rs.ac.uns.ftn.dishcovery.dto.recipe.RecipeSearchRequest;
+import rs.ac.uns.ftn.dishcovery.dto.recipe.RecipeSearchPage;
+import rs.ac.uns.ftn.dishcovery.dto.recipe.RecipeSearchResult;
+import rs.ac.uns.ftn.dishcovery.dto.recipe.RecipeSearchResult.MissingIngredient;
 import rs.ac.uns.ftn.dishcovery.models.Ingredient;
 import rs.ac.uns.ftn.dishcovery.models.Recipe;
 

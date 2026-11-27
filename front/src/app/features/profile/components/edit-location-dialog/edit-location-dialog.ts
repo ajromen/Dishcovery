@@ -18,8 +18,8 @@ import {
 } from '@angular/material/dialog';
 import { filter, of, switchMap, tap } from 'rxjs';
 import { LocationApi } from '../../../../core/location/location-api';
-import { User } from '../../../../core/models/user.model';
-import { UserService } from '../../../../core/services/user.service';
+import { User } from '../../../../core/user/user.model';
+import { UserService } from '../../../../core/user/user.service';
 import { SelectInput } from '../../../../shared/ui/select-input/select-input';
 
 export interface EditLocationDialogData {
