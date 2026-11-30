@@ -6,6 +6,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import rs.ac.uns.ftn.dishcovery.dto.IngredientSearchRequest;
+import rs.ac.uns.ftn.dishcovery.dto.RecipeCardPage;
 import rs.ac.uns.ftn.dishcovery.dto.RecipeSearchPage;
 import rs.ac.uns.ftn.dishcovery.dto.RecipeSearchRequest;
 import rs.ac.uns.ftn.dishcovery.models.Recipe;
@@ -45,6 +46,11 @@ public class RecipeController {
     public RecipeSearchPage searchByOwnIngredients(@RequestParam(defaultValue = "0") int maxMissing,@RequestParam (defaultValue = "0"
         )int page, @RequestParam(defaultValue = "10") int size, Principal principal ) {
         return recipeService.searchByOwnIngredients(currentUserService.requireUserId(principal), maxMissing, page, size);
+    }
+
+    @GetMapping("/newest")
+    public RecipeCardPage findNewest(@RequestParam (defaultValue = "0") int page, @RequestParam (defaultValue = "8") int size){
+        return recipeService.findNewest(page, size);
     }
     
     

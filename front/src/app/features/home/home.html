@@ -38,9 +38,23 @@
             <div class="recipe-carousel" role="region" [attr.aria-label]="section.title">
                 <div #recipeTrack [id]="section.id" class="recipe-track"
                      tabindex="0" aria-label="Recipe cards" (scroll)="updateScrollState(index)">
-                    @for (preview of recipePreviews; track preview) {
-                        <app-recipe-card [recipeId]="'preview-' + preview" />
-                    }
+                    @if (section.id === 'newest-recipes') {
+                            @if (newestLoading()) {
+                                <p>Loading recipes...</p>
+                            } @else if (newestError()) {
+                                <p role="alert">{{ newestError() }}</p>
+                            } @else {
+                                @for (recipe of newestRecipes(); track recipe.id) {
+                                <app-recipe-card [recipe]="recipe" />
+                                } @empty {
+                                <p>No recipes yet.</p>
+                                }
+                            }
+                            } @else {
+                            @for (preview of recipePreviews; track preview) {
+                                <app-recipe-card [recipeId]="'preview-' + preview" />
+                            }
+                            }
                 </div>
                 <div class="carousel-controls">
                     <button type="button" class="carousel-arrow" aria-label="Previous recipes"

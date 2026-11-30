@@ -6,7 +6,7 @@
         </div>
 
         <h3 class="recipe-title">
-            <a class="recipe-link" [routerLink]="['/recipe', recipeId()]">Stake</a>
+            <a class="recipe-link" [routerLink]="['/recipe', recipe()?.id ?? recipeId()]">{{recipe()?.name ?? 'Stake'}}</a>
         </h3>
 
         <div class="grade-wrapper">

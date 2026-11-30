@@ -1,5 +1,5 @@
 import { Component, input } from '@angular/core';
-
+import { RecipeCardResponse } from '../../../core/models/recipe-card.model';
 import { RouterLink } from '@angular/router';
 
 @Component({
@@ -10,4 +10,5 @@ import { RouterLink } from '@angular/router';
 })
 export class RecipeCard {
   readonly recipeId = input<string>('preview');
+  readonly recipe = input<RecipeCardResponse | null>(null);
 }

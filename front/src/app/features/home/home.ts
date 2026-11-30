@@ -1,6 +1,8 @@
 import { afterNextRender, Component, DestroyRef, ElementRef, inject, signal, viewChildren } from '@angular/core';
 import { RecipeCard } from '../../shared/ui/recipe-card/recipe-card';
 import { RecipeMap } from '../../shared/recipe-map/recipe-map';
+import { RecipeApi } from '../../core/services/recipe-api.service';
+import { RecipeCardResponse } from '../../core/models/recipe-card.model';
 @Component({
   selector: 'app-home',
   imports: [RecipeCard,RecipeMap],
@@ -32,7 +34,34 @@ export class Home {
   private readonly recipeTracks = viewChildren<ElementRef<HTMLDivElement>>('recipeTrack');
   private readonly destroyRef = inject(DestroyRef);
 
+
+  private readonly recipeApi=inject(RecipeApi);
+
+  protected readonly newestRecipes=signal<RecipeCardResponse[]>([]);
+  protected readonly newestLoading=signal(false);
+  protected readonly newestError=signal<string|null>(null);
+
+  private loadNewestRecipes():void{
+    this.newestLoading.set(true);
+    this.newestError.set(null);
+
+    this.recipeApi.getNewest().subscribe({
+      next:(response)=>{
+        this.newestRecipes.set(response.content);
+        this.newestLoading.set(false);
+      },
+      error:()=>{
+        this.newestError.set('Could not load the newest recipes');
+        this.newestLoading.set(false);
+      }
+    })
+  }
+
+
+
+
   constructor() {
+    this.loadNewestRecipes();
     afterNextRender(() => {
       const observer = new ResizeObserver(() => {
         this.recipeTracks().forEach((_, index) => this.updateScrollState(index));

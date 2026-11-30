@@ -312,4 +312,20 @@ public class RecipeRepositoryImpl implements RecipeRepository {
             throw new IllegalArgumentException("Preparation time is too large", exception);
         }
     }
+
+    @Override 
+    public List<Recipe>findNewest(int page,int size){
+        return entityManager.createQuery("""
+                SELECT r
+                FROM Recipe r
+                ORDER BY r.createdAt DESC NULLS LAST, r.id ASC
+                """,Recipe.class).setFirstResult(Math.toIntExact((long)page*size)).setMaxResults(size).getResultList();
+    }
+
+    @Override 
+    public long countRecipes(){
+        return entityManager.createQuery("select count(r) from Recipe r",Long.class).getSingleResult();
+    }
 }
+
+
