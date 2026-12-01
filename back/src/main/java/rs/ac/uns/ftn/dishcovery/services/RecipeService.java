@@ -1,11 +1,6 @@
 package rs.ac.uns.ftn.dishcovery.services;
 
-import java.util.Collection;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -21,6 +16,7 @@ import rs.ac.uns.ftn.dishcovery.dto.recipe.RecipeSearchPage;
 import rs.ac.uns.ftn.dishcovery.dto.recipe.RecipeSearchRequest;
 import rs.ac.uns.ftn.dishcovery.dto.recipe.RecipeSearchResult;
 import rs.ac.uns.ftn.dishcovery.models.Recipe;
+import rs.ac.uns.ftn.dishcovery.models.User;
 import rs.ac.uns.ftn.dishcovery.repositories.RecipeRepository;
 
 @Service
@@ -130,6 +126,7 @@ public class RecipeService {
         return new LikeResponse(userId, recipeId, liked, count);
     }
 
+
     @Transactional(readOnly = true)
     public RecipeCardPage findLikedByUser(UUID userId, int page, int size) {
         List<UUID> likedIds = em.createQuery(
@@ -160,5 +157,74 @@ public class RecipeService {
         int totalPages = (int) Math.ceil((double) totalElements / size);
 
         return new RecipeCardPage(cards, totalElements, totalPages, page, size);
+    }
+
+    @Transactional(readOnly = true)
+    public RecipeCardPage findRecentlyViewedByUser(UUID userId, int page, int size) {
+        User user = em.find(User.class, userId);
+
+        if (user == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found");
+        }
+
+        List<UUID> viewedIds = user.getRecentlyViewed() == null
+                ? List.of()
+                : user.getRecentlyViewed();
+
+        int totalElements = viewedIds.size();
+        int fromIndex = Math.min(page * size, totalElements);
+        int toIndex = Math.min(fromIndex + size, totalElements);
+
+        List<UUID> pageIds = viewedIds.subList(fromIndex, toIndex);
+
+        Map<UUID, Recipe> recipes = pageIds.isEmpty() ? Map.of()
+                : em.createQuery("SELECT r FROM Recipe r WHERE r.id IN :ids", Recipe.class)
+                .setParameter("ids", pageIds)
+                .getResultList().stream()
+                .collect(Collectors.toMap(Recipe::getId, Function.identity()));
+
+        List<RecipeCardResponse> cards = pageIds.stream()
+                .filter(recipes::containsKey)
+                .map(id -> cardMapper.toCard(recipes.get(id), false, null))
+                .toList();
+
+        int totalPages = (int) Math.ceil((double) totalElements / size);
+
+        return new RecipeCardPage(cards, totalElements, totalPages, page, size);
+    }
+
+    @Transactional
+    public void addRecentlyViewed(UUID userId, UUID recipeId) {
+        User user = em.find(User.class, userId);
+
+        if (user == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND, "User not found"
+            );
+        }
+
+        boolean exists = em.createQuery(
+                        "SELECT COUNT(r) > 0 FROM Recipe r WHERE r.id = :id",
+                        Boolean.class
+                )
+                .setParameter("id", recipeId)
+                .getSingleResult();
+
+        if (!exists) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND, "Recipe not found"
+            );
+        }
+
+        List<UUID> recentlyViewed = user.getRecentlyViewed();
+
+        recentlyViewed.remove(recipeId);
+        recentlyViewed.add(0, recipeId);
+
+        if (recentlyViewed.size() > 50) {
+            recentlyViewed.subList(50, recentlyViewed.size()).clear();
+        }
+
+        user.setRecentlyViewed(recentlyViewed);
     }
 }

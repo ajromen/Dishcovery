@@ -27,11 +27,21 @@
     role="img"
     [attr.aria-label]="recipe().name"
   >
-    @if (recipe().prepTime; as time) {
-      <span class="rounded-md bg-white px-2 py-1 text-sm font-semibold text-title">
-        {{ time }} min
-      </span>
-    }
+    <div class="flex items-center gap-2">
+      @if (recipe().prepTime; as time) {
+        <span class="flex items-center gap-1 rounded-md bg-white px-2 py-1 text-sm font-semibold text-title">
+      <mat-icon class="!m-0 !size-4 !p-0 !text-base !leading-none">schedule</mat-icon>
+          {{ time }} min
+    </span>
+      }
+
+      @if (recipe().portions; as portions) {
+        <span class="flex items-center gap-1 rounded-md bg-white px-2 py-1 text-sm font-semibold text-title">
+      <mat-icon class="!m-0 !size-4 !p-0 !text-base !leading-none">group</mat-icon>
+          {{ portions }}
+    </span>
+      }
+    </div>
   </div>
 
   <div class="flex min-w-0 flex-1 flex-col gap-3">
