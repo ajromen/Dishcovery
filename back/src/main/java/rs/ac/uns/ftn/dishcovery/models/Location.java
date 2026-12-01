@@ -32,6 +32,12 @@ public class Location {
     @JoinColumn(name = "city_id")
     private City city;
 
+    @Column(name = "latitude")
+    private Double latitude;
+
+    @Column(name = "longitude")
+    private Double longitude;
+
     public Location(Country country, Region region, City city) {
         this.country = country;
         this.region = region;

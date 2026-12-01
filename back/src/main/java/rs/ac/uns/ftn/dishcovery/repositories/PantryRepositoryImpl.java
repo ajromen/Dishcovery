@@ -50,4 +50,16 @@ public class PantryRepositoryImpl implements PantryRepository {
             AND p.quantity>0
         """,Long.class).setParameter("userId", userId).getResultList();
     }
+
+    @Override
+    public long countAvailableIngredients(UUID userId) {
+        return entityManager.createQuery("""
+                SELECT COUNT(DISTINCT p.ingredient.id)
+                FROM Pantry p
+                WHERE p.user.id = :userId
+                AND p.quantity > 0
+                """, Long.class)
+            .setParameter("userId", userId)
+            .getSingleResult();
+}
 }

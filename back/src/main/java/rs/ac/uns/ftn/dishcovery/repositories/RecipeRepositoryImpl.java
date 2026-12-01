@@ -351,6 +351,65 @@ public class RecipeRepositoryImpl implements RecipeRepository {
         }
         return counts;
     }
+    @Override 
+    public List<Recipe> findMostPopular(int page,int size){
+        return entityManager.createQuery("""
+                SELECT r
+                FROM Recipe r
+                ORDER BY(
+                SELECT COUNT(u)
+                FROM User u
+                JOIN u.likedRecipes likedRecipeId
+                WHERE likedRecipeId=r.id) DESC,
+                r.createdAt DESC NULLS LAST,
+                r.id ASC
+
+                """,Recipe.class).setFirstResult(Math.toIntExact((long) page*size)).setMaxResults(size).getResultList();
+    }
+
+    @Override 
+    public List<Recipe>findReadyToCook(UUID userId, int page,int size){
+
+        return entityManager.createQuery("""
+            SELECT r
+            FROM Recipe r
+            WHERE r.ingredients IS NOT EMPTY
+            AND NOT EXISTS(
+            SELECT ri.id
+            FROM RecipeIngredient ri
+            WHERE ri.recipe=r
+            AND NOT EXISTS(
+            SELECT p.id
+            FROM Pantry p
+            WHERE p.user.id=:userId
+            AND p.ingredient=ri.ingredient
+            AND p.quantity>0)) ORDER BY r.createdAt DESC NULLS LAST,r.id ASC
+        """,Recipe.class).setParameter("userId", userId).setFirstResult(Math.toIntExact((long)page*size)).setMaxResults(size).getResultList();
+    }
+
+    @Override
+public long countReadyToCook(UUID userId) {
+    return entityManager.createQuery("""
+            SELECT COUNT(r)
+            FROM Recipe r
+            WHERE r.ingredients IS NOT EMPTY
+            AND NOT EXISTS (
+                SELECT ri.id
+                FROM RecipeIngredient ri
+                WHERE ri.recipe = r
+                AND NOT EXISTS (
+                    SELECT p.id
+                    FROM Pantry p
+                    WHERE p.user.id = :userId
+                    AND p.ingredient = ri.ingredient
+                    AND p.quantity > 0
+                )
+            )
+            """, Long.class)
+        .setParameter("userId", userId)
+        .getSingleResult();
+}
+
 }
 
 

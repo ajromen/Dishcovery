@@ -19,4 +19,22 @@ export class RecipeApi{
             }
         )
     }
+
+    getMostPopular(page=0,size=8):Observable<RecipeCardPage>{
+        return this.http.get<RecipeCardPage>(
+            `${API_URL}/recipes/popular`,
+            {
+                params:{page,size},
+            }
+        )
+    }
+
+    getReadyToCook(page=0,size=8):Observable<RecipeCardPage>{
+        return this.http.get<RecipeCardPage>(
+            `${API_URL}/recipes/ready-to-cook`,
+            {
+                params:{page,size}
+            }
+        )
+    }
 }

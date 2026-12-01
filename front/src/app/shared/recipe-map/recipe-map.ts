@@ -1,23 +1,10 @@
 import {
-  afterNextRender,
-  Component,
-  DestroyRef,
-  ElementRef,
-  effect,
-  inject,
-  input,
-  signal,
-  viewChild,
+  afterNextRender, Component, DestroyRef, ElementRef,
+  effect, inject, input, signal, viewChild,
 } from '@angular/core';
-
+import { Router } from '@angular/router';
 import type * as Leaflet from 'leaflet';
-
-export interface RecipeLocation {
-  id: string;
-  name: string;
-  latitude: number;
-  longitude: number;
-}
+import { RecipeMapPoint } from '../../core/models/recipe-map.model';
 
 @Component({
   selector: 'app-recipe-map',
@@ -26,124 +13,141 @@ export interface RecipeLocation {
   styleUrl: './recipe-map.css',
 })
 export class RecipeMap {
-  readonly nearbyCount = input<number | null>(null);
-  readonly readyToCookCount = input<number | null>(null);
+  readonly locations = input<RecipeMapPoint[]>([]);
+  readonly loading = input(false);
+  readonly error = input<string | null>(null);
 
-  readonly locations = input<RecipeLocation[]>([
-    {
-      id: 'preview-1',
-      name: 'Recipe near the city centre',
-      latitude: 45.255,
-      longitude: 19.845,
-    },
-    {
-      id: 'preview-2',
-      name: 'Recipe in Liman',
-      latitude: 45.24,
-      longitude: 19.835,
-    },
-    {
-      id: 'preview-3',
-      name: 'Recipe in Bistrica',
-      latitude: 45.267,
-      longitude: 19.803,
-    },
-  ]);
+  protected readonly nearbyCount = signal(0);
+  protected readonly readyToCookCount = signal(0);
+  protected readonly mapReady = signal(false);
+  protected readonly mapError = signal<string | null>(null);
 
-  private readonly mapElement =
-    viewChild.required<ElementRef<HTMLDivElement>>('mapElement');
-
+  private readonly mapElement = viewChild.required<ElementRef<HTMLDivElement>>('mapElement');
   private readonly destroyRef = inject(DestroyRef);
-
-  private readonly mapReady = signal(false);
-
+  private readonly router = inject(Router);
   private leaflet?: typeof Leaflet;
   private map?: Leaflet.Map;
   private markerLayer?: Leaflet.LayerGroup;
+  private observer?: ResizeObserver;
 
   constructor() {
+    this.destroyRef.onDestroy(() => {
+      this.observer?.disconnect();
+      this.map?.remove();
+    });
+
     afterNextRender(async () => {
-      const leaflet = await import('leaflet');
+      try {
+        const leaflet = await import('leaflet');
+        if (this.destroyRef.destroyed) return;
+        this.leaflet = leaflet;
+        this.map = leaflet.map(this.mapElement().nativeElement, {
+          scrollWheelZoom: false,
+        }).setView([20, 0], 2);
 
-      if (this.destroyRef.destroyed) {
-        return;
-      }
-
-      this.leaflet = leaflet;
-
-      this.map = leaflet.map(this.mapElement().nativeElement, {
-        scrollWheelZoom: false,
-      }).setView([45.255, 19.835], 12);
-
-      leaflet.tileLayer(
-        'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-        {
+        leaflet.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
           maxZoom: 19,
-          attribution:
-            '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+        }).addTo(this.map);
+
+        this.markerLayer = leaflet.layerGroup().addTo(this.map);
+        this.map.on('moveend', () => this.updateVisibleCounts());
+        this.observer = new ResizeObserver(() => this.map?.invalidateSize());
+        this.observer.observe(this.mapElement().nativeElement);
+        this.mapReady.set(true);
+      } catch {
+        if (!this.destroyRef.destroyed) {
+          this.mapError.set('The map could not be initialized. Please reload the page.');
         }
-      ).addTo(this.map);
-
-      this.markerLayer = leaflet.layerGroup().addTo(this.map);
-
-      const observer = new ResizeObserver(() => {
-        this.map?.invalidateSize();
-      });
-
-      observer.observe(this.mapElement().nativeElement);
-
-      this.destroyRef.onDestroy(() => {
-        observer.disconnect();
-        this.map?.remove();
-      });
-
-      this.mapReady.set(true);
+      }
     });
 
     effect(() => {
-      const locations = this.locations();
-
-      if (!this.mapReady()) {
-        return;
-      }
-
-      this.updateMarkers(locations);
+      this.locations();
+      if (this.mapReady()) this.updateMarkers();
     });
   }
 
-  private updateMarkers(locations: RecipeLocation[]): void {
+  private validLocations(): RecipeMapPoint[] {
+    return this.locations().filter(point =>
+      Number.isFinite(point.latitude) && Number.isFinite(point.longitude)
+      && Math.abs(point.latitude) <= 90 && Math.abs(point.longitude) <= 180
+    );
+  }
+
+  private updateMarkers(): void {
     const leaflet = this.leaflet;
     const layer = this.markerLayer;
-
-    if (!leaflet || !layer) {
-      return;
-    }
-
+    if (!leaflet || !layer) return;
     layer.clearLayers();
 
-    for (const location of locations) {
-      const popup = document.createElement('a');
-
-      popup.textContent = location.name;
-      popup.href = `/recipe/${encodeURIComponent(location.id)}`;
-
-      leaflet.circleMarker(
-        [location.latitude, location.longitude],
-        {
-          radius: 8,
-          color: '#fff',
-          weight: 3,
-          fillColor: '#005526',
-          fillOpacity: 1,
-        }
-      )
-        .bindPopup(popup)
-        .addTo(layer);
+    // Group recipes sharing coordinates so markers do not hide one another.
+    const groups = new Map<string, RecipeMapPoint[]>();
+    for (const point of this.validLocations()) {
+      const key = `${point.latitude},${point.longitude}`;
+      const group = groups.get(key) ?? [];
+      group.push(point);
+      groups.set(key, group);
     }
+
+    for (const recipes of groups.values()) {
+      const first = recipes[0];
+      const popup = document.createElement('div');
+      const heading = document.createElement('strong');
+      heading.textContent = first.locationName;
+      popup.append(heading);
+      const list = document.createElement('ul');
+      list.style.cssText = 'max-height:180px;overflow:auto;margin:8px 0 0;padding-left:16px';
+
+      for (const recipe of recipes) {
+        const item = document.createElement('li');
+        const link = document.createElement('a');
+        link.textContent = recipe.name + (recipe.canPrepare ? ' — Ready to cook' : '');
+        link.href = this.router.serializeUrl(this.router.createUrlTree(['/recipe', recipe.id]));
+        link.addEventListener('click', event => {
+          if (event.button === 0 && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+            event.preventDefault();
+            void this.router.navigate(['/recipe', recipe.id]);
+          }
+        });
+        item.append(link);
+        list.append(item);
+      }
+      popup.append(list);
+
+      leaflet.marker([first.latitude, first.longitude], {
+        title: `${first.locationName}: ${recipes.length} recipes`,
+        icon: leaflet.divIcon({
+          className: 'recipe-map-marker',
+          html: String(recipes.length),
+          iconSize: [32, 32],
+          iconAnchor: [16, 16],
+        }),
+      }).bindPopup(popup).addTo(layer);
+    }
+    this.fitRecipes();
+    this.updateVisibleCounts();
+  }
+
+  private updateVisibleCounts(): void {
+    if (!this.map) return;
+    const bounds = this.map.getBounds();
+    const visible = this.validLocations().filter(point => bounds.contains([point.latitude, point.longitude]));
+    this.nearbyCount.set(visible.length);
+    this.readyToCookCount.set(visible.filter(point => point.canPrepare).length);
+  }
+
+  private fitRecipes(): void {
+    const points = this.validLocations();
+    if (!this.map || !this.leaflet || points.length === 0) return;
+    const bounds = this.leaflet.latLngBounds(points.map(point =>
+      [point.latitude, point.longitude] as Leaflet.LatLngTuple
+    ));
+    this.map.fitBounds(bounds, { padding: [24, 24], maxZoom: 13 });
   }
 
   protected exploreMap(): void {
-    this.map?.setView([45.255, 19.835], 13);
+    this.fitRecipes();
     this.map?.getContainer().focus();
   }
 }

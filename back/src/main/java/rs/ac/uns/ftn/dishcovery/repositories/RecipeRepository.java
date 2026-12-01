@@ -16,5 +16,8 @@ public interface RecipeRepository {
     List<Recipe> findNewest(int page,int size);
     long countRecipes();
     Map<UUID,Long> findLikesCount(List<UUID> recipeIds);
+    List<Recipe> findMostPopular(int page,int size);
+    List<Recipe>findReadyToCook(UUID userId, int page,int size);
+    long countReadyToCook(UUID userId);
 
 }

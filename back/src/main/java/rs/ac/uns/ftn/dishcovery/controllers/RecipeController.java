@@ -54,6 +54,18 @@ public class RecipeController {
         UUID userId=currentUserService.requireUserId(principal);
         return recipeService.findNewest(page, size,userId);
     }
+
+    @GetMapping("/popular")
+    public RecipeCardPage findMostPopular(@RequestParam (defaultValue="0") int page, @RequestParam (defaultValue="8") int size, Principal principal){
+        UUID userId=currentUserService.requireUserId(principal);
+        return recipeService.findMostPopular(page, size, userId);
+    }
+
+    @GetMapping("/ready-to-cook")
+    public RecipeCardPage findReadyToCook(@RequestParam (defaultValue = "0") int page, @RequestParam (defaultValue = "8") int size, Principal principal){
+        UUID userId=currentUserService.requireUserId(principal);
+        return recipeService.findReadyToCook(page, size, userId);
+    }
     
     
 }

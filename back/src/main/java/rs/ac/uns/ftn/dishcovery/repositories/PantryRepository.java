@@ -11,4 +11,5 @@ public interface PantryRepository {
     void save(Pantry entry);
     void delete(Pantry entry);
     List<Long>findAvailableIngredientsIds(UUID userId);
+    long countAvailableIngredients(UUID userId);
 }

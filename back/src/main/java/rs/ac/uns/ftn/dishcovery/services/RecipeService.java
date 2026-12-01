@@ -145,7 +145,106 @@ public class RecipeService {
             missingIngredients
     );
 }
-    
+
+@Transactional (readOnly = true)
+public RecipeCardPage findMostPopular(int page, int size,UUID userId){
+    if (page<0){
+        throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"page must not be negative");
+    }
+
+    if (size<1 || size>100){
+        throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"page size must be between 1 and 100");
+    }
+
+    long offset=(long)page*size;
+
+    if (offset>Integer.MAX_VALUE){
+        throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Requested page is too large");
+    }
+
+    long totalElements=recipeRepository.countRecipes();
+    long totalPages=(totalElements+size-1)/size;
+
+    if (offset>=totalElements){
+        return new RecipeCardPage(List.of(),totalElements,totalPages,page,size);
+    }
+    List<Long>availableIngredientIds=pantryRepository.findAvailableIngredientsIds(userId);
+
+    List<Recipe> recipes=recipeRepository.findMostPopular(page, size);
+
+    List<UUID>recipeIds=recipes.stream().map(Recipe::getId).toList();
+
+     Map<UUID, Long> likesCounts =
+                    recipeRepository.findLikesCount(recipeIds);
+
+            List<RecipeCardResponse> content = recipes.stream()
+                    .map(recipe -> toCardResponse(
+                            recipe,
+                            likesCounts.getOrDefault(recipe.getId(), 0L),
+                            availableIngredientIds
+                    ))
+        .toList();
+           return new RecipeCardPage(
+            content,
+            totalElements,
+            totalPages,
+            page,
+            size
+    );
+
+
+}
+
+@Transactional (readOnly = true)
+public RecipeCardPage findReadyToCook  (int page, int size,UUID userId){
+    if (page<0){
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"page must not be negative");
+        }
+
+        if (size<1 || size>100){
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"page size must be between 1 and 100");
+        }
+
+        long offset=(long)page*size;
+
+        if (offset>Integer.MAX_VALUE){
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Requested page is too large");
+        }
+
+        long totalElements=recipeRepository.countReadyToCook(userId);
+        long totalPages=(totalElements+size-1)/size;
+
+        if (offset>=totalElements){
+            return new RecipeCardPage(List.of(),totalElements,totalPages,page,size);
+        }
+
+        List<Long>availableIngredientIds=pantryRepository.findAvailableIngredientsIds(userId);
+            
+
+            List<Recipe> recipes = recipeRepository.findReadyToCook(userId,page, size);
+
+            List<UUID> recipeIds = recipes.stream()
+                    .map(Recipe::getId)
+                    .toList();
+
+            Map<UUID, Long> likesCounts =
+                    recipeRepository.findLikesCount(recipeIds);
+
+            List<RecipeCardResponse> content = recipes.stream()
+                    .map(recipe -> toCardResponse(
+                            recipe,
+                            likesCounts.getOrDefault(recipe.getId(), 0L),
+                            availableIngredientIds
+                    ))
+        .toList();
+           return new RecipeCardPage(
+            content,
+            totalElements,
+            totalPages,
+            page,
+            size
+    );
+}  
 
 
 }
