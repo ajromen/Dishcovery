@@ -1,6 +1,7 @@
 package rs.ac.uns.ftn.dishcovery.repositories;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import rs.ac.uns.ftn.dishcovery.dto.RecipeSearchRequest;
@@ -14,5 +15,6 @@ public interface RecipeRepository {
     RecipeSearchPage searchByOwnIngredients(UUID currentUserId, int maxMissing, int page, int size);
     List<Recipe> findNewest(int page,int size);
     long countRecipes();
+    Map<UUID,Long> findLikesCount(List<UUID> recipeIds);
 
 }

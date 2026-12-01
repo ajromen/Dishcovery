@@ -1,9 +1,11 @@
 package rs.ac.uns.ftn.dishcovery.services;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -16,15 +18,20 @@ import rs.ac.uns.ftn.dishcovery.dto.RecipeCardPage;
 import rs.ac.uns.ftn.dishcovery.dto.RecipeCardResponse;
 import rs.ac.uns.ftn.dishcovery.dto.RecipeSearchPage;
 import rs.ac.uns.ftn.dishcovery.dto.RecipeSearchRequest;
+import rs.ac.uns.ftn.dishcovery.models.Ingredient;
 import rs.ac.uns.ftn.dishcovery.models.Recipe;
+import rs.ac.uns.ftn.dishcovery.models.RecipeIngredient;
+import rs.ac.uns.ftn.dishcovery.repositories.PantryRepository;
 import rs.ac.uns.ftn.dishcovery.repositories.RecipeRepository;
 
 @Service
 public class RecipeService {
     private final RecipeRepository recipeRepository;
+    private final PantryRepository pantryRepository;
 
-    public RecipeService(RecipeRepository recipeRepository){
+    public RecipeService(RecipeRepository recipeRepository, PantryRepository pantryRepository){
         this.recipeRepository=recipeRepository;
+        this.pantryRepository=pantryRepository;
     }
 
     public RecipeSearchPage search(RecipeSearchRequest filters, UUID currentUserId ){
@@ -40,7 +47,7 @@ public class RecipeService {
     }
 
     @Transactional(readOnly = true)
-    public RecipeCardPage findNewest(int page,int size){
+    public RecipeCardPage findNewest(int page,int size, UUID userId){
         if (page<0){
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"page must not be negative");
         }
@@ -62,8 +69,25 @@ public class RecipeService {
             return new RecipeCardPage(List.of(),totalElements,totalPages,page,size);
         }
 
-        List<RecipeCardResponse>content=recipeRepository.findNewest(page, size).stream().map(this::toCardResponse).toList();
+        List<Long>availableIngredientIds=pantryRepository.findAvailableIngredientsIds(userId);
+            
 
+            List<Recipe> recipes = recipeRepository.findNewest(page, size);
+
+            List<UUID> recipeIds = recipes.stream()
+                    .map(Recipe::getId)
+                    .toList();
+
+            Map<UUID, Long> likesCounts =
+                    recipeRepository.findLikesCount(recipeIds);
+
+            List<RecipeCardResponse> content = recipes.stream()
+                    .map(recipe -> toCardResponse(
+                            recipe,
+                            likesCounts.getOrDefault(recipe.getId(), 0L),
+                            availableIngredientIds
+                    ))
+        .toList();
            return new RecipeCardPage(
             content,
             totalElements,
@@ -73,7 +97,7 @@ public class RecipeService {
     );
 
     }
-    private RecipeCardResponse toCardResponse(Recipe recipe) {
+    private RecipeCardResponse toCardResponse(Recipe recipe, long likesCount, List<Long> availableIngredientsIds) {
     List<String> tags = new ArrayList<>();
 
     if (recipe.getDishType() != null) {
@@ -83,10 +107,26 @@ public class RecipeService {
     recipe.getDiets().forEach(diet -> tags.add(diet.getName()));
     recipe.getMealTypes().forEach(meal -> tags.add(meal.getName()));
 
-    int totalIngredients = (int) recipe.getIngredients().stream()
-            .map(item -> item.getIngredient().getId())
-            .distinct()
-            .count();
+    Set<Long> checkedIngredientIds=new HashSet<>();
+    List<RecipeCardResponse.MissingIngredient>missingIngredients=new ArrayList<>();
+
+    for (RecipeIngredient item: recipe.getIngredients()){
+        Ingredient ingredient=item.getIngredient();
+
+        if (checkedIngredientIds.add(ingredient.getId())){
+            if (!availableIngredientsIds.contains(ingredient.getId())){
+                missingIngredients.add(new RecipeCardResponse.MissingIngredient(
+                    ingredient.getId(),ingredient.getName()
+                ));
+            }
+        }
+    }
+
+    int totalIngredients=checkedIngredientIds.size();
+    int availableIngredients=totalIngredients-missingIngredients.size();
+
+    boolean canPrepare=missingIngredients.isEmpty();
+
 
     return new RecipeCardResponse(
             recipe.getId(),
@@ -96,13 +136,13 @@ public class RecipeService {
                     ? null
                     : recipe.getCoverImage().getId(),
             recipe.getRating(),
-            0,
+            likesCount,
             tags.stream().distinct().toList(),
-            false,
+            true,
             totalIngredients,
-            null,
-            null,
-            List.of()
+            availableIngredients,
+            canPrepare,
+            missingIngredients
     );
 }
     

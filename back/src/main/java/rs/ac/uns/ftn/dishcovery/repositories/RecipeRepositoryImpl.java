@@ -326,6 +326,31 @@ public class RecipeRepositoryImpl implements RecipeRepository {
     public long countRecipes(){
         return entityManager.createQuery("select count(r) from Recipe r",Long.class).getSingleResult();
     }
+
+    @Override 
+    public Map<UUID,Long>findLikesCount(List<UUID>recipeIds){
+        if (recipeIds.isEmpty()){
+            return Map.of();
+        }
+
+        List<Object[]> rows=entityManager.createQuery("""
+            SELECT recipeId, COUNT(u)
+            FROM User u
+            JOIN u.likedRecipes recipeId
+            WHERE recipeId IN :recipeIds
+            GROUP BY recipeId
+        """,Object[].class).setParameter("recipeIds", recipeIds).getResultList();
+
+        Map<UUID,Long> counts=new HashMap<>();
+
+        for (Object[] row :rows){
+            UUID recipeId=(UUID) row[0];
+            Long likesCount=(Long) row[1];
+
+            counts.put(recipeId,likesCount);
+        }
+        return counts;
+    }
 }
 
 

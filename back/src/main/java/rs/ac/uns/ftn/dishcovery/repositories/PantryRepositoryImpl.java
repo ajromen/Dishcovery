@@ -40,4 +40,14 @@ public class PantryRepositoryImpl implements PantryRepository {
     public void delete(Pantry entry) {
         entityManager.remove(entry);
     }
+
+    @Override 
+    public List<Long>findAvailableIngredientsIds(UUID userId){
+        return entityManager.createQuery("""
+            SELECT DISTINCT p.ingredient.id
+            from Pantry p
+            WHERE p.user.id=:userId
+            AND p.quantity>0
+        """,Long.class).setParameter("userId", userId).getResultList();
+    }
 }

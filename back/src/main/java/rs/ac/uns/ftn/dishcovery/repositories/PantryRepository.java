@@ -10,4 +10,5 @@ public interface PantryRepository {
     Optional<Pantry> findByIdAndUserId(Long id, UUID userId);
     void save(Pantry entry);
     void delete(Pantry entry);
+    List<Long>findAvailableIngredientsIds(UUID userId);
 }

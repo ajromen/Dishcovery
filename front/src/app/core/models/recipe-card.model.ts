@@ -14,7 +14,7 @@ export interface RecipeCardResponse{
     likesCount:number;
     tags:string[];
     ingredientsChecked:boolean;
-    totalIngredientCOunt:number;
+    totalIngredientCount:number;
     availableIngredientCount:number;
     canPrepare:boolean;
     missingIngredients:MissingIngredient[];

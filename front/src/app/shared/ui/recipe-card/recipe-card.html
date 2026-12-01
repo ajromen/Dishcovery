@@ -1,44 +1,88 @@
 <div class="recipe-card">
     <div class="recipe-card-content">
         <div class="recipe-image-wrapper">
-            <img src="/stakeReal.png" alt="Steak with vegetables" class="recipe-image">
-            <span class="prep-time">15 min</span>
+            <img
+            [src]="recipe()?.coverImageId
+                ? apiUrl + '/images/' + recipe()!.coverImageId
+                : '/stakeReal.png'"
+            [alt]="recipe()?.name ?? 'Recipe image'"
+            class="recipe-image">
+            <span class="prep-time">{{recipe()?.prepTime ?? 15}} min</span>
         </div>
 
         <h3 class="recipe-title">
-            <a class="recipe-link" [routerLink]="['/recipe', recipe()?.id ?? recipeId()]">{{recipe()?.name ?? 'Stake'}}</a>
+            <a class="recipe-link" [routerLink]="['/recipe', recipe()?.id ?? recipeId()]">
+                <span class="recipe-name" [title]="recipe()?.name ?? 'Stake'">{{recipe()?.name ?? 'Stake'}}</span>
+            </a>
         </h3>
 
         <div class="grade-wrapper">
             <div class="rating" aria-label="Rating: 5 out of 5">
-                <span class="stars" aria-hidden="true">★★★★★</span>
-                <span class="rating-value">5.0</span>
+                <span
+                    class="stars"
+                    [attr.aria-label]="'Rating: ' + (recipe()?.rating ?? 5) + ' out of 5'">
+
+                    <span class="stars-empty" aria-hidden="true">★★★★★</span>
+
+                    <span
+                        class="stars-filled"
+                        aria-hidden="true"
+                        [style.width.%]="((recipe()?.rating ?? 5) / 5) * 100">
+                        ★★★★★
+                    </span>
+                    </span>
+                <span class="rating-value">{{recipe()?.rating ?? 5}}</span>
             </div>
             <div class="likes">
                 <span class="heart" aria-hidden="true">♥</span>
-                <span>1.2k</span>
+                <span>{{recipe()?.likesCount ?? 0}}</span>
             </div>
         </div>
 
         <div class="tags-wrapper" aria-label="Recipe tags">
-            <span class="recipe-tag">Pasta</span>
-            <span class="recipe-tag">Pasta</span>
-            <span class="recipe-tag">Pasta</span>
+            @for(tag of recipe()?.tags ??['pasta','pasta','pasta']; track $index){
+                <span class="recipe-tag">{{tag}}</span>
+
+            }
+            
         </div>
 
-        <div class="ingredients-wrapper">
-            <div class="ingredients-summary">
-                <span>You have 5/6 ingredients</span>
-                <span>83%</span>
-            </div>
-            <div class="ingredients-progress" role="progressbar"
-                 aria-label="Available ingredients" aria-valuemin="0"
-                 aria-valuemax="6" aria-valuenow="5">
-                <div class="ingredients-progress-fill"></div>
-            </div>
-            <p class="missing-ingredients">
-                Missing: <span>Spinach</span>
-            </p>
-        </div>
+       @if (recipe(); as card) {
+  @if (card.ingredientsChecked) {
+    <div class="ingredients-wrapper">
+      <div class="ingredients-summary">
+        <span>
+          You have {{ ingredientPercentage()}} % of the required ingredients
+        </span>
+      </div>
+      <div
+  class="ingredients-progress"
+  role="progressbar"
+  aria-label="Available ingredients"
+  aria-valuemin="0"
+  aria-valuemax="100"
+  [attr.aria-valuenow]="ingredientPercentage()">
+
+  <div
+    class="ingredients-progress-fill"
+    [style.width.%]="ingredientPercentage()">
+  </div>
+</div>
+
+      @if (card.canPrepare) {
+        <p>Ready to cook</p>
+      } @else {
+        <p class="missing-ingredients">
+          Missing:
+          @for (ingredient of card.missingIngredients; track ingredient.id) {
+            <span>{{ ingredient.name }}{{ $last ? '' : ', ' }}</span>
+          }
+        </p>
+      }
+    </div>
+  }
+}
+
+
     </div>
 </div>

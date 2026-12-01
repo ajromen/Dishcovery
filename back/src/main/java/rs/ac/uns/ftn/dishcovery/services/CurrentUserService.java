@@ -21,10 +21,6 @@ public class CurrentUserService {
         if (principal == null) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Sign in to use your pantry");
         }
-        return entityManager.createQuery(
-                "SELECT u.id FROM User u WHERE u.username = :username", UUID.class)
-                .setParameter("username", principal.getName()).getResultStream().findFirst()
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.UNAUTHORIZED, "Authenticated user was not found"));
+        return UUID.fromString(principal.getName());
     }
 }

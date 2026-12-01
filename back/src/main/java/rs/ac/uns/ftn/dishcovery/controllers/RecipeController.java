@@ -13,6 +13,7 @@ import rs.ac.uns.ftn.dishcovery.models.Recipe;
 import rs.ac.uns.ftn.dishcovery.services.RecipeService;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import java.util.UUID;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
@@ -49,8 +50,9 @@ public class RecipeController {
     }
 
     @GetMapping("/newest")
-    public RecipeCardPage findNewest(@RequestParam (defaultValue = "0") int page, @RequestParam (defaultValue = "8") int size){
-        return recipeService.findNewest(page, size);
+    public RecipeCardPage findNewest(@RequestParam (defaultValue = "0") int page, @RequestParam (defaultValue = "8") int size, Principal principal){
+        UUID userId=currentUserService.requireUserId(principal);
+        return recipeService.findNewest(page, size,userId);
     }
     
     
