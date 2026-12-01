@@ -12,6 +12,11 @@ export class RecipeApi {
     return this.http.get<RecipePage>(`${API_URL}/recipes/user/${userId}`, { params });
   }
 
+  likedByCurrentUser(page: number, size: number){
+    const params = new HttpParams().set('page', page).set('size', size);
+    return this.http.get<RecipePage>(`${API_URL}/recipes/liked`, { params });
+  }
+
   setLike(recipeId: string, liked: boolean) {
     return this.http.put(`${API_URL}/recipes/${recipeId}/like`, { liked });
   }
