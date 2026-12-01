@@ -20,8 +20,8 @@ export const PROFILE_PICTURE_CONSTRAINTS: ImageConstraints = {
 
 export const RECIPE_PHOTO_CONSTRAINTS: ImageConstraints = {
   maxSizeBytes: 5 * MB,
-  minWidth: 400,
-  minHeight: 300,
+  minWidth: 1800,
+  minHeight: 2600,
 };
 
 export class ImageValidationError extends Error {}

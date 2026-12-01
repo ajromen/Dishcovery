@@ -46,8 +46,8 @@ public class Recipe {
     @Column(name = "modify_description", length = 2000)
     private String modifyDescription;
 
-    @Column(name = "favorite_count")
-    private Integer favoriteCount;
+    @Column(name = "favorite_count", nullable = false)
+    private Integer favoriteCount = 0;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "author_id", nullable = false)

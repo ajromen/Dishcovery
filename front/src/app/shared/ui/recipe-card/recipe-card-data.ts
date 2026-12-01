@@ -34,10 +34,12 @@ export interface RecipeCardData {
   liked: boolean;
   portions: number;
   description?: string;
-  location?: string;
+  location?: RecipeLocation;
   isRemix: boolean;
   originalRecipeId?: string;
   author: RecipeAuthor;
   tags: TagData[];
   pantry?: PantryMatch;
 }
+
+export interface RecipeLocation { id: number; country: string; region?: string; city?: string; }
