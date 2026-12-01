@@ -2,13 +2,13 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { API_URL } from '../api/api-config';
 
-export interface AdminItem {
+export interface AdminItemResponse {
   id: number;
   name: string;
   timeRequired: boolean | undefined;
 }
 
-export interface AdminItemData {
+export interface AdminItemRequest {
   name: string;
   timeRequired: boolean | undefined;
 }
@@ -25,15 +25,15 @@ export class AdministrationApi {
   private http = inject(HttpClient);
 
   getItems(endpoint: string) {
-    return this.http.get<AdminItem[]>(`${API_URL}/admin/${endpoint}`);
+    return this.http.get<AdminItemResponse[]>(`${API_URL}/admin/${endpoint}`);
   }
 
-  createItem(endpoint: string, item: AdminItemData) {
-    return this.http.post<AdminItem>(`${API_URL}/admin/${endpoint}`, item);
+  createItem(endpoint: string, item: AdminItemRequest) {
+    return this.http.post<AdminItemResponse>(`${API_URL}/admin/${endpoint}`, item);
   }
 
-  updateItem(endpoint: string, id: number, item: AdminItemData) {
-    return this.http.put<AdminItem>(`${API_URL}/admin/${endpoint}/${id}`, item);
+  updateItem(endpoint: string, id: number, item: AdminItemRequest) {
+    return this.http.put<AdminItemResponse>(`${API_URL}/admin/${endpoint}/${id}`, item);
   }
 
   deleteItem(endpoint: string, id: number) {

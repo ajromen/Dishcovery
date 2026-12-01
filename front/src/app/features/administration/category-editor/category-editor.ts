@@ -14,8 +14,8 @@ import { MatToolbarModule } from '@angular/material/toolbar';
 import {
   AdministrationApi,
   AdditionRequest,
-  AdminItem,
-  AdminItemData,
+  AdminItemResponse,
+  AdminItemRequest,
 } from '../../../core/administration/administration-api';
 
 interface CategorySettings {
@@ -97,7 +97,7 @@ export class CategoryEditor {
   isLoading = false;
   errorMessage = '';
   editingId: number | null = null;
-  items: AdminItem[] = [];
+  items: AdminItemResponse[] = [];
   additionRequests: AdditionRequest[] = [];
 
   readonly form = new FormGroup({
@@ -164,7 +164,7 @@ export class CategoryEditor {
       return;
     }
 
-    const item: AdminItemData = {
+    const item: AdminItemRequest = {
       name: this.form.controls.name.value,
       timeRequired: undefined,
     };
@@ -187,7 +187,7 @@ export class CategoryEditor {
     });
   }
 
-  edit(item: AdminItem): void {
+  edit(item: AdminItemResponse): void {
     this.editingId = item.id;
     this.form.setValue({ name: item.name, timeRequired: item.timeRequired === true });
   }
@@ -197,7 +197,7 @@ export class CategoryEditor {
     this.form.reset({ name: '', timeRequired: false });
   }
 
-  delete(item: AdminItem): void {
+  delete(item: AdminItemResponse): void {
     this.api.deleteItem(this.endpoint, item.id).subscribe({
       next: () => this.loadData(),
       error: () => this.showDeleteError(),
