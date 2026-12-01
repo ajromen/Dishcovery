@@ -164,3 +164,9 @@
 .mat-button-toggle:not(.mat-button-toggle-checked):hover {
   background-color: #f6f8fb !important;
 }
+
+.mat-icon {
+  margin: 0 !important;
+  padding: 0 !important;
+  flex-shrink: 0;
+}

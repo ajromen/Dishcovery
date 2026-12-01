@@ -3,14 +3,8 @@ package rs.ac.uns.ftn.dishcovery.controllers;
 import java.security.Principal;
 import java.util.UUID;
 
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
 import rs.ac.uns.ftn.dishcovery.dto.pantry.IngredientSearchRequest;
 import rs.ac.uns.ftn.dishcovery.dto.recipe.LikeRequest;
 import rs.ac.uns.ftn.dishcovery.dto.recipe.LikeResponse;
@@ -68,9 +62,26 @@ public class RecipeController {
         return recipeService.findLikedByUser(currentUserService.requireUserId(principal), page, size);
     }
 
+    @GetMapping("/recently-viewed")
+    public RecipeCardPage recentlyViewedByCurrentUser(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "6") int size,
+            Principal principal) {
+
+        return recipeService.findRecentlyViewedByUser(
+                currentUserService.requireUserId(principal), page, size);
+    }
+
     @PutMapping("/{recipeId}/like")
     public LikeResponse setLike(@PathVariable UUID recipeId, @RequestBody LikeRequest request,
                                 Principal principal) {
         return recipeService.setLiked(currentUserService.requireUserId(principal), recipeId, request.liked());
     }
+
+    @PostMapping("/{recipeId}/recently-viewed")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void addRecentlyViewed(@PathVariable UUID recipeId, Principal principal) {
+        recipeService.addRecentlyViewed(currentUserService.requireUserId(principal), recipeId);
+    }
+
 }

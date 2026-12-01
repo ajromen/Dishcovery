@@ -21,7 +21,6 @@ import { LikeToggle } from '../../../../shared/ui/recipe-card/recipe-card-data';
     MatButtonToggleModule,
   ],
   selector: 'app-liked-recipes',
-  styleUrl: './liked-recipes.css',
   templateUrl: './liked-recipes.html',
 })
 export class LikedRecipes {
