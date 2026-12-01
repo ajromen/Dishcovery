@@ -102,3 +102,108 @@ INSERT INTO country (name) VALUES
                                ('Uruguay'), ('Uzbekistan'), ('Vanuatu'), ('Vatican City'), ('Venezuela'),
                                ('Vietnam'), ('Yemen'), ('Zambia'), ('Zimbabwe')
 ON CONFLICT (name) DO NOTHING;
+
+
+
+INSERT INTO image (id, file_name, content_type, size_bytes, data, uploaded_at)
+SELECT v.id, v.file_name, 'image/png', length(p.png), p.png, now()
+FROM (VALUES
+          (CAST('00000000-0000-0000-0000-0000000000a3' AS uuid), 'margherita.png'),
+          (CAST('00000000-0000-0000-0000-0000000000a4' AS uuid), 'lasagna.png'),
+          (CAST('00000000-0000-0000-0000-0000000000a5' AS uuid), 'waffles.png'),
+          (CAST('00000000-0000-0000-0000-0000000000a6' AS uuid), 'french-toast.png')
+     ) AS v(id, file_name)
+         CROSS JOIN (
+    SELECT decode(
+                   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+                   'base64'
+           ) AS png
+) AS p
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO recipe (
+    id, name, description, portions, prep_time, rating, rate_count,
+    favorite_count, author_id, dish_type_id, cover_image_id
+)
+SELECT
+    v.id,
+    v.name,
+    v.description,
+    v.portions,
+    v.prep_time,
+    v.rating,
+    v.rate_count,
+    0,
+    u.id,
+    dt.id,
+    v.image_id
+FROM users u
+         CROSS JOIN (VALUES
+                         (
+                             CAST('00000000-0000-0000-0000-0000000000b3' AS uuid),
+                             'Margherita Pizza',
+                             'Classic Italian pizza with fresh mozzarella, tomato sauce and basil.',
+                             2, 35, 4.8, 24,
+                             'Main course',
+                             CAST('00000000-0000-0000-0000-0000000000a3' AS uuid)
+                         ),
+                         (
+                             CAST('00000000-0000-0000-0000-0000000000b4' AS uuid),
+                             'Homemade Lasagna',
+                             'Traditional layered lasagna with rich tomato sauce, cheese and herbs.',
+                             6, 60, 4.9, 31,
+                             'Main course',
+                             CAST('00000000-0000-0000-0000-0000000000a4' AS uuid)
+                         ),
+                         (
+                             CAST('00000000-0000-0000-0000-0000000000b5' AS uuid),
+                             'Belgian Waffles',
+                             'Golden and crispy Belgian waffles served with fresh berries.',
+                             4, 25, 4.7, 15,
+                             'Breakfast dish',
+                             CAST('00000000-0000-0000-0000-0000000000a5' AS uuid)
+                         ),
+                         (
+                             CAST('00000000-0000-0000-0000-0000000000b6' AS uuid),
+                             'French Toast',
+                             'Soft brioche slices dipped in cinnamon and egg, then pan-fried.',
+                             2, 15, 4.5, 12,
+                             'Breakfast dish',
+                             CAST('00000000-0000-0000-0000-0000000000a6' AS uuid)
+                         )
+) AS v(id, name, description, portions, prep_time, rating, rate_count,
+       dish_type, image_id)
+         JOIN dish_type dt ON dt.name = v.dish_type
+WHERE u.username = 'admin'
+ON CONFLICT (id) DO NOTHING;
+
+
+INSERT INTO recipe_meal_type (recipe_id, meal_type_id)
+SELECT r.id, m.id
+FROM recipe r
+         JOIN meal_type m ON (
+    (r.name = 'Margherita Pizza' AND m.name IN ('Lunch', 'Dinner'))
+        OR
+    (r.name = 'Homemade Lasagna' AND m.name IN ('Lunch', 'Dinner'))
+        OR
+    (r.name = 'Belgian Waffles' AND m.name IN ('Breakfast', 'Brunch'))
+        OR
+    (r.name = 'French Toast' AND m.name IN ('Breakfast', 'Brunch'))
+    )
+WHERE r.id IN (
+               CAST('00000000-0000-0000-0000-0000000000b3' AS uuid),
+               CAST('00000000-0000-0000-0000-0000000000b4' AS uuid),
+               CAST('00000000-0000-0000-0000-0000000000b5' AS uuid),
+               CAST('00000000-0000-0000-0000-0000000000b6' AS uuid)
+    )
+ON CONFLICT DO NOTHING;
+
+INSERT INTO recipe_diet (recipe_id, diet_id)
+SELECT r.id, d.id
+FROM recipe r
+         JOIN diet d ON d.name = 'Vegetarian'
+WHERE r.id = CAST('00000000-0000-0000-0000-0000000000b2' AS uuid)
+ON CONFLICT DO NOTHING;
+
+UPDATE users
+SET number_of_recipes = (SELECT COUNT(*) FROM recipe WHERE author_id = users.id)
+WHERE username = 'admin';

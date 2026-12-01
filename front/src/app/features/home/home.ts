@@ -93,15 +93,15 @@ export class Home {
     portions: 2,
     description:
       'The Roman classic: silky egg and cheese sauce, crispy pancetta and plenty of black pepper..',
-    location: 'Serbia',
+    location: { id: 1, country: 'Serbia', region: 'Vojvodina', city: 'Novi Sad' },
     isRemix: false,
     author: { id: '1', username: 'admin' },
     tags: [
       { id: '1', name: 'Meat dish', kind: 'dishType' },
       { id: '2', name: 'Lunch', kind: 'mealType' },
       { id: '4', name: 'Gluten', kind: 'allergen' },
-      { id: '4', name: 'Gluten', kind: 'allergen' },
-      { id: '4', name: 'Gluten', kind: 'allergen' },
+      { id: '5', name: 'Dairy', kind: 'allergen' },
+      { id: '6', name: 'Peanuts', kind: 'allergen' },
     ],
     pantry: { owned: 5, total: 6, missing: ['Spinach'] },
   }));

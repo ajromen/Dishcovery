@@ -23,6 +23,8 @@ export interface LikeToggle {
   liked: boolean;
 }
 
+export interface RecipeLocation { id: number; country: string; region?: string; city?: string; }
+
 export interface RecipeCardData {
   id: string;
   name: string;
@@ -42,4 +44,10 @@ export interface RecipeCardData {
   pantry?: PantryMatch;
 }
 
-export interface RecipeLocation { id: number; country: string; region?: string; city?: string; }
+export interface RecipePage {
+  content: RecipeCardData[];
+  totalElements: number;
+  totalPages: number;
+  page: number;
+  size: number;
+}

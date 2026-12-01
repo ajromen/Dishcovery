@@ -312,4 +312,32 @@ public class RecipeRepositoryImpl implements RecipeRepository {
             throw new IllegalArgumentException("Preparation time is too large", exception);
         }
     }
+
+    @Override
+    @Transactional(readOnly = true)
+    public RecipeSearchPage findByAuthor(UUID authorId, int page, int size) {
+        if (page < 0 || size < 1 || size > 100) {
+            throw new IllegalArgumentException("Invalid page or size");
+        }
+
+        long total = entityManager.createQuery(
+                        "SELECT COUNT(r) FROM Recipe r WHERE r.author.id = :authorId", Long.class)
+                .setParameter("authorId", authorId)
+                .getSingleResult();
+
+        List<RecipeSearchResult> content = entityManager.createQuery(
+                        "SELECT r FROM Recipe r WHERE r.author.id = :authorId ORDER BY r.name, r.id",
+                        Recipe.class)
+                .setParameter("authorId", authorId)
+                .setFirstResult(page * size)
+                .setMaxResults(size)
+                .getResultList()
+                .stream()
+                .map(r -> new RecipeSearchResult(
+                        r.getId(), r.getName(), r.getPrepTime(), r.getRating(),
+                        false, null, null, List.of()))
+                .toList();
+
+        return new RecipeSearchPage(content, total, (total + size - 1) / size, page, size);
+    }
 }

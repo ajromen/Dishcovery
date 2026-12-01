@@ -11,7 +11,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-
 import rs.ac.uns.ftn.dishcovery.dto.pantry.IngredientSearchRequest;
 import rs.ac.uns.ftn.dishcovery.dto.recipe.LikeRequest;
 import rs.ac.uns.ftn.dishcovery.dto.recipe.LikeResponse;
@@ -50,6 +49,14 @@ public class RecipeController {
                                                  Principal principal) {
         return recipeService.searchByOwnIngredients(currentUserService.requireUserId(principal),
                 maxMissing, page, size);
+    }
+
+    @GetMapping("/user/{userId}")
+    public RecipeCardPage byUser(@PathVariable UUID userId,
+                                 @RequestParam(defaultValue = "0") int page,
+                                 @RequestParam(defaultValue = "6") int size,
+                                 Principal principal) {
+        return recipeService.findByAuthor(userId, UUID.fromString(principal.getName()), page, size);
     }
 
     @PutMapping("/{recipeId}/like")

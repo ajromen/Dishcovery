@@ -38,6 +38,11 @@ public class RecipeService {
     }
 
     @Transactional(readOnly = true)
+    public RecipeCardPage findByAuthor(UUID authorId, UUID currentUserId, int page, int size) {
+        return toCards(recipeRepository.findByAuthor(authorId, page, size), currentUserId);
+    }
+
+    @Transactional(readOnly = true)
     public RecipeCardPage search(RecipeSearchRequest filters, UUID currentUserId) {
         return toCards(recipeRepository.search(filters, currentUserId), currentUserId);
     }

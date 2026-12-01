@@ -58,6 +58,11 @@ export class RecipeCard {
       .join(', '),
   );
 
+  readonly locationLabel = computed(() => {
+    const l = this.recipe().location;
+    return l ? [l.city, l.region, l.country].filter(Boolean).join(', ') : null;
+  });
+
   readonly edit = output<string>();
   readonly delete = output<string>();
 

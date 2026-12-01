@@ -93,9 +93,9 @@
         >
           {{ recipe().author.username }}
         </a>
-        @if (recipe().location) {
+        @if (locationLabel(); as location) {
           <span aria-hidden="true">·</span>
-          <span>{{ recipe().location }}</span>
+          <span>{{ location }}</span>
         }
       </p>
     </div>

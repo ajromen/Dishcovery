@@ -9,5 +9,5 @@ public interface RecipeRepository {
     RecipeSearchPage search(RecipeSearchRequest filters, UUID currentUserId);
     RecipeSearchPage searchBySelectedIngredients(Set<Long>ingredientsId, int maxMissing, int page, int size);
     RecipeSearchPage searchByOwnIngredients(UUID currentUserId, int maxMissing, int page, int size);
-
+    RecipeSearchPage findByAuthor(UUID authorId, int page, int size);
 }
