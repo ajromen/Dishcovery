@@ -8,6 +8,24 @@ import { Observable } from 'rxjs';
 export class RecipeApi {
   private http = inject(HttpClient);
 
+  getNewest(page = 0, size = 8): Observable<RecipePage> {
+    return this.http.get<RecipePage>(`${API_URL}/recipes/newest`, {
+      params: { page, size },
+    });
+  }
+
+  getMostPopular(page = 0, size = 8): Observable<RecipePage> {
+    return this.http.get<RecipePage>(`${API_URL}/recipes/popular`, {
+      params: { page, size },
+    });
+  }
+
+  getReadyToCook(page = 0, size = 8): Observable<RecipePage> {
+    return this.http.get<RecipePage>(`${API_URL}/recipes/ready-to-cook`, {
+      params: { page, size },
+    });
+  }
+
   byUser(userId: string, page: number, size: number) {
     const params = new HttpParams().set('page', page).set('size', size);
     return this.http.get<RecipePage>(`${API_URL}/recipes/user/${userId}`, { params });

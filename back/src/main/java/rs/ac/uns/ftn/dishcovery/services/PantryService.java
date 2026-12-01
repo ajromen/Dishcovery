@@ -11,6 +11,7 @@ import rs.ac.uns.ftn.dishcovery.dto.pantry.PantryEntryRequest;
 import rs.ac.uns.ftn.dishcovery.dto.pantry.PantryEntryResponse;
 import rs.ac.uns.ftn.dishcovery.models.*;
 import rs.ac.uns.ftn.dishcovery.repositories.PantryRepository;
+import rs.ac.uns.ftn.dishcovery.repositories.RecipeRepository;
 
 @Service
 @Transactional

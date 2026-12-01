@@ -16,11 +16,15 @@ const compactNumber = new Intl.NumberFormat('en', {
   selector: 'app-recipe-card',
   imports: [RouterLink, MatIcon, DecimalPipe, NgTemplateOutlet, MatButtonModule, MatMenuModule],
   templateUrl: './recipe-card.html',
+  styleUrl: './recipe-card.css',
+  host: { '[class.home-card]': 'isHome()' },
 })
 export class RecipeCard {
   readonly recipe = input.required<RecipeCardData>();
-  readonly variant = input<'compact' | 'wide'>('compact');
+  readonly variant = input<'compact' | 'wide' | 'home'>('compact');
   readonly likeToggled = output<LikeToggle>();
+
+  readonly isHome = computed(() => this.variant() === 'home');
 
   readonly isWide = computed(() => this.variant() === 'wide');
 
