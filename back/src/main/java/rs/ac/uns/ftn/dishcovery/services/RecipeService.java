@@ -1,36 +1,164 @@
 package rs.ac.uns.ftn.dishcovery.services;
 
+import java.util.Collection;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
-import org.springframework.beans.factory.annotation.Autowired;
+import jakarta.persistence.EntityManager;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-
-import rs.ac.uns.ftn.dishcovery.dto.RecipeSearchPage;
-import rs.ac.uns.ftn.dishcovery.dto.RecipeSearchRequest;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+import rs.ac.uns.ftn.dishcovery.dto.recipe.LikeResponse;
+import rs.ac.uns.ftn.dishcovery.dto.recipe.RecipeCardPage;
+import rs.ac.uns.ftn.dishcovery.dto.recipe.RecipeCardResponse;
+import rs.ac.uns.ftn.dishcovery.dto.recipe.RecipeSearchPage;
+import rs.ac.uns.ftn.dishcovery.dto.recipe.RecipeSearchRequest;
+import rs.ac.uns.ftn.dishcovery.dto.recipe.RecipeSearchResult;
+import rs.ac.uns.ftn.dishcovery.models.Recipe;
 import rs.ac.uns.ftn.dishcovery.repositories.RecipeRepository;
 
 @Service
 public class RecipeService {
-    
+
     private final RecipeRepository recipeRepository;
+    private final RecipeCardMapper cardMapper;
+    private final EntityManager em;
 
-    public RecipeService(RecipeRepository recipeRepository){
-        this.recipeRepository=recipeRepository;
+    public RecipeService(RecipeRepository recipeRepository, RecipeCardMapper cardMapper, EntityManager em) {
+        this.recipeRepository = recipeRepository;
+        this.cardMapper = cardMapper;
+        this.em = em;
     }
 
-    public RecipeSearchPage search(RecipeSearchRequest filters, UUID currentUserId ){
-        return recipeRepository.search(filters, currentUserId);
+    @Transactional(readOnly = true)
+    public RecipeCardPage findByAuthor(UUID authorId, UUID currentUserId, int page, int size) {
+        return toCards(recipeRepository.findByAuthor(authorId, page, size), currentUserId);
     }
 
-    public RecipeSearchPage searchBySelectedIngredients(Set<Long>ingredientsId,int maxMissing,int page, int size){
-        return recipeRepository.searchBySelectedIngredients(ingredientsId, maxMissing, page, size);
+    @Transactional(readOnly = true)
+    public RecipeCardPage search(RecipeSearchRequest filters, UUID currentUserId) {
+        return toCards(recipeRepository.search(filters, currentUserId), currentUserId);
     }
 
-    public RecipeSearchPage searchByOwnIngredients(UUID currentUserId,int maxMissing,int page, int size){
-        return recipeRepository.searchByOwnIngredients(currentUserId, maxMissing, page, size);
+    @Transactional(readOnly = true)
+    public RecipeCardPage searchBySelectedIngredients(Set<Long> ingredientsId, int maxMissing, int page, int size,
+                                                      UUID currentUserId) {
+        return toCards(recipeRepository.searchBySelectedIngredients(ingredientsId, maxMissing, page, size),
+                currentUserId);
     }
-    
+
+    @Transactional(readOnly = true)
+    public RecipeCardPage searchByOwnIngredients(UUID currentUserId, int maxMissing, int page, int size) {
+        return toCards(recipeRepository.searchByOwnIngredients(currentUserId, maxMissing, page, size),
+                currentUserId);
+    }
+
+    private RecipeCardPage toCards(RecipeSearchPage page, UUID currentUserId) {
+        List<UUID> ids = page.content().stream().map(RecipeSearchResult::id).toList();
+
+        Map<UUID, Recipe> recipes = ids.isEmpty() ? Map.of()
+                : em.createQuery("SELECT r FROM Recipe r WHERE r.id IN :ids", Recipe.class)
+                .setParameter("ids", ids)
+                .getResultList().stream()
+                .collect(Collectors.toMap(Recipe::getId, Function.identity()));
+
+        Set<UUID> liked = likedAmong(currentUserId, ids);
+
+        List<RecipeCardResponse> cards = page.content().stream().map(result -> {
+            // pantry block only when the search actually checked ingredients
+            Set<Long> missing = result.ingredientsChecked()
+                    ? result.missingIngredients().stream()
+                    .map(RecipeSearchResult.MissingIngredient::id).collect(Collectors.toSet())
+                    : null;
+            return cardMapper.toCard(recipes.get(result.id()), liked.contains(result.id()), missing);
+        }).toList();
+
+        return new RecipeCardPage(cards, page.totalElements(), page.totalPages(), page.page(), page.size());
+    }
+
+    private Set<UUID> likedAmong(UUID userId, Collection<UUID> recipeIds) {
+        if (userId == null || recipeIds.isEmpty()) return Set.of();
+        return new HashSet<>(em.createQuery(
+                        "SELECT l FROM User u JOIN u.likedRecipes l WHERE u.id = :uid AND l IN :ids", UUID.class)
+                .setParameter("uid", userId)
+                .setParameter("ids", recipeIds)
+                .getResultList());
+    }
 
 
+    @Transactional
+    public LikeResponse setLiked(UUID userId, UUID recipeId, boolean liked) {
+        boolean exists = em.createQuery("SELECT COUNT(r) > 0 FROM Recipe r WHERE r.id = :id", Boolean.class)
+                .setParameter("id", recipeId)
+                .getSingleResult();
+        if (!exists)
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Recipe not found");
+
+        int changed = liked
+                ? em.createNativeQuery("""
+                        INSERT INTO user_liked_recipe (user_id, recipe_id)
+                        SELECT CAST(:u AS uuid), CAST(:r AS uuid)
+                        WHERE NOT EXISTS (SELECT 1 FROM user_liked_recipe
+                                          WHERE user_id = CAST(:u AS uuid) AND recipe_id = CAST(:r AS uuid))
+                        """)
+                .setParameter("u", userId).setParameter("r", recipeId).executeUpdate()
+                : em.createNativeQuery("""
+                        DELETE FROM user_liked_recipe
+                        WHERE user_id = CAST(:u AS uuid) AND recipe_id = CAST(:r AS uuid)
+                        """)
+                .setParameter("u", userId).setParameter("r", recipeId).executeUpdate();
+
+        if (changed > 0) {
+            em.createQuery(liked
+                            ? "UPDATE Recipe r SET r.favoriteCount = COALESCE(r.favoriteCount, 0) + 1 WHERE r.id = :id"
+                            : "UPDATE Recipe r SET r.favoriteCount = CASE WHEN COALESCE(r.favoriteCount, 0) > 0 "
+                            + "THEN r.favoriteCount - 1 ELSE 0 END WHERE r.id = :id")
+                    .setParameter("id", recipeId)
+                    .executeUpdate();
+        }
+
+        Integer count = em.createQuery("SELECT COALESCE(r.favoriteCount, 0) FROM Recipe r WHERE r.id = :id", Integer.class)
+                .setParameter("id", recipeId)
+                .getSingleResult();
+
+        return new LikeResponse(userId, recipeId, liked, count);
+    }
+
+    @Transactional(readOnly = true)
+    public RecipeCardPage findLikedByUser(UUID userId, int page, int size) {
+        List<UUID> likedIds = em.createQuery(
+                        "SELECT l FROM User u JOIN u.likedRecipes l WHERE u.id = :uid",
+                        UUID.class)
+                .setParameter("uid", userId)
+                .getResultList();
+
+        int totalElements = likedIds.size();
+        int fromIndex = Math.min(page * size, totalElements);
+        int toIndex = Math.min(fromIndex + size, totalElements);
+
+        List<UUID> pageIds = likedIds.subList(fromIndex, toIndex);
+
+        Map<UUID, Recipe> recipes = pageIds.isEmpty() ? Map.of()
+                : em.createQuery("SELECT r FROM Recipe r WHERE r.id IN :ids", Recipe.class)
+                .setParameter("ids", pageIds)
+                .getResultList().stream()
+                .collect(Collectors.toMap(Recipe::getId, Function.identity()));
+
+        Set<UUID> liked = new HashSet<>(pageIds);
+
+        List<RecipeCardResponse> cards = pageIds.stream()
+                .filter(recipes::containsKey)
+                .map(id -> cardMapper.toCard(recipes.get(id), liked.contains(id), null))
+                .toList();
+
+        int totalPages = (int) Math.ceil((double) totalElements / size);
+
+        return new RecipeCardPage(cards, totalElements, totalPages, page, size);
+    }
 }

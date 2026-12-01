@@ -13,11 +13,11 @@ import jakarta.persistence.EntityManager;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.HashSet;
 import java.util.Locale;
-import rs.ac.uns.ftn.dishcovery.dto.PreparationTimeUnit;
-import rs.ac.uns.ftn.dishcovery.dto.RecipeSearchRequest;
-import rs.ac.uns.ftn.dishcovery.dto.RecipeSearchPage;
-import rs.ac.uns.ftn.dishcovery.dto.RecipeSearchResult;
-import rs.ac.uns.ftn.dishcovery.dto.RecipeSearchResult.MissingIngredient;
+import rs.ac.uns.ftn.dishcovery.enums.PreparationTimeUnit;
+import rs.ac.uns.ftn.dishcovery.dto.recipe.RecipeSearchRequest;
+import rs.ac.uns.ftn.dishcovery.dto.recipe.RecipeSearchPage;
+import rs.ac.uns.ftn.dishcovery.dto.recipe.RecipeSearchResult;
+import rs.ac.uns.ftn.dishcovery.dto.recipe.RecipeSearchResult.MissingIngredient;
 import rs.ac.uns.ftn.dishcovery.models.Ingredient;
 import rs.ac.uns.ftn.dishcovery.models.Recipe;
 
@@ -311,5 +311,33 @@ public class RecipeRepositoryImpl implements RecipeRepository {
         } catch (ArithmeticException exception) {
             throw new IllegalArgumentException("Preparation time is too large", exception);
         }
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public RecipeSearchPage findByAuthor(UUID authorId, int page, int size) {
+        if (page < 0 || size < 1 || size > 100) {
+            throw new IllegalArgumentException("Invalid page or size");
+        }
+
+        long total = entityManager.createQuery(
+                        "SELECT COUNT(r) FROM Recipe r WHERE r.author.id = :authorId", Long.class)
+                .setParameter("authorId", authorId)
+                .getSingleResult();
+
+        List<RecipeSearchResult> content = entityManager.createQuery(
+                        "SELECT r FROM Recipe r WHERE r.author.id = :authorId ORDER BY r.name, r.id",
+                        Recipe.class)
+                .setParameter("authorId", authorId)
+                .setFirstResult(page * size)
+                .setMaxResults(size)
+                .getResultList()
+                .stream()
+                .map(r -> new RecipeSearchResult(
+                        r.getId(), r.getName(), r.getPrepTime(), r.getRating(),
+                        false, null, null, List.of()))
+                .toList();
+
+        return new RecipeSearchPage(content, total, (total + size - 1) / size, page, size);
     }
 }

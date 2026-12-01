@@ -7,8 +7,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
-import rs.ac.uns.ftn.dishcovery.dto.PantryEntryRequest;
-import rs.ac.uns.ftn.dishcovery.dto.PantryEntryResponse;
+import rs.ac.uns.ftn.dishcovery.dto.pantry.PantryEntryRequest;
+import rs.ac.uns.ftn.dishcovery.dto.pantry.PantryEntryResponse;
 import rs.ac.uns.ftn.dishcovery.models.*;
 import rs.ac.uns.ftn.dishcovery.repositories.PantryRepository;
 

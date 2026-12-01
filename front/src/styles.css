@@ -39,8 +39,10 @@
   --color-tag-danger-bg: #fec7c7;
   --color-tag-danger-fg: #b71212;
 
+  --color-stars: #ff9800;
+
   /* Danger */
-  --color-danger: #9c0202;
+  --color-danger: #df433c;
 
   --animate-float: float 6s ease-in-out infinite;
   --animate-fade: fade 0.35s ease both;
@@ -98,4 +100,67 @@
 
 .mat-mdc-menu-content {
   background-color: #ffffff !important;
+}
+
+
+.mat-button-toggle-group {
+  border: 1px solid #e5e7eb !important;
+  border-radius: 10px !important;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+.mat-button-toggle {
+  border: none !important;
+  font-family: 'Plus Jakarta Sans', sans-serif !important;
+}
+
+.mat-button-toggle-checked {
+  background-color: #e6f7ec !important;
+  color: #16a34a !important;
+}
+
+.mat-button-toggle:not(.mat-button-toggle-checked):hover {
+  background-color: #f6f8fb !important;
+}
+
+.mat-button-toggle .mat-icon {
+  margin: 0;
+}
+
+.mat-mdc-paginator {
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  overflow: hidden;
+}
+
+.mat-mdc-paginator-page-size-select {
+  width: 76px;
+}
+
+.mat-mdc-paginator-range-label {
+  color: #496052;
+  font-size: 13px;
+}
+
+.mat-button-toggle-group {
+  border: 1px solid #e5e7eb !important;
+  border-radius: 10px !important;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+.mat-button-toggle {
+  border: none !important;
+  font-family: 'Plus Jakarta Sans', sans-serif !important;
+}
+
+.mat-button-toggle-checked {
+  background-color: #e6f7ec !important;
+  color: #16a34a !important;
+}
+
+.mat-button-toggle:not(.mat-button-toggle-checked):hover {
+  background-color: #f6f8fb !important;
 }

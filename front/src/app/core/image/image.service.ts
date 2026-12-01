@@ -2,24 +2,8 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, from, switchMap, throwError } from 'rxjs';
 import { API_URL } from '../api/api-config';
+import { ImageConstraints, ImageResponse } from './user.model';
 
-export interface ImageResponse {
-  id: string;
-  fileName: string | null;
-  contentType: string;
-  sizeBytes: number;
-  uploadedAt: string;
-}
-
-export interface ImageConstraints {
-  maxSizeBytes?: number;
-  allowedTypes?: string[];
-  minWidth?: number;
-  minHeight?: number;
-  maxWidth?: number;
-  maxHeight?: number;
-  square?: boolean;
-}
 
 const MB = 1024 * 1024;
 
@@ -36,8 +20,8 @@ export const PROFILE_PICTURE_CONSTRAINTS: ImageConstraints = {
 
 export const RECIPE_PHOTO_CONSTRAINTS: ImageConstraints = {
   maxSizeBytes: 5 * MB,
-  minWidth: 400,
-  minHeight: 300,
+  minWidth: 1800,
+  minHeight: 2600,
 };
 
 export class ImageValidationError extends Error {}

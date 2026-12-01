@@ -1,44 +1,175 @@
-<div class="recipe-card">
-    <div class="recipe-card-content">
-        <div class="recipe-image-wrapper">
-            <img src="/stakeReal.png" alt="Steak with vegetables" class="recipe-image">
-            <span class="prep-time">15 min</span>
+<ng-template #likeButton>
+  <button
+    type="button"
+    class="relative z-10 flex items-center gap-1 rounded-md px-1.5 py-0.5 text-subtitle hover:bg-stone-100"
+    [attr.aria-pressed]="liked()"
+    [attr.aria-label]="liked() ? 'Remove from favorites' : 'Add to favorites'"
+    (click)="toggleLike()"
+  >
+    <mat-icon [class.text-danger]="liked()">
+      {{ liked() ? 'favorite' : 'favorite_border' }}
+    </mat-icon>
+    <span class="font-medium">{{ favoritesLabel() }}</span>
+  </button>
+</ng-template>
+
+<article
+  class="relative flex w-full flex-col gap-3 rounded-xl border border-border bg-white p-3
+         hover:border-primary hover:shadow-md"
+  [class.sm:flex-row]="isWide()"
+  [class.sm:gap-6]="isWide()"
+>
+  <div
+    class="flex aspect-[3/2] w-full items-end justify-end rounded-md bg-cover bg-center p-2"
+    [class.sm:w-64]="isWide()"
+    [class.sm:shrink-0]="isWide()"
+    [style.background-image]="coverStyle()"
+    role="img"
+    [attr.aria-label]="recipe().name"
+  >
+    @if (recipe().prepTime; as time) {
+      <span class="rounded-md bg-white px-2 py-1 text-sm font-semibold text-title">
+        {{ time }} min
+      </span>
+    }
+  </div>
+
+  <div class="flex min-w-0 flex-1 flex-col gap-3">
+    <!-- Title group: title, remix, author and location stay close together -->
+    <div class="flex flex-col gap-1">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <h3 class="text-2xl font-medium leading-tight text-title">
+            <a
+              [routerLink]="['/recipe', recipe().id]"
+              class="after:absolute after:inset-0 after:content-['']"
+            >
+              {{ recipe().name }}
+            </a>
+          </h3>
+
+          @if (recipe().isRemix) {
+            <span
+              class="rounded-md bg-primary/10 px-2 py-0.5 text-sm font-semibold text-primary"
+            >
+              Remix
+            </span>
+          }
         </div>
 
-        <h3 class="recipe-title">
-            <a class="recipe-link" [routerLink]="['/recipe', recipeId()]">Stake</a>
-        </h3>
+        @if (isWide()) {
+          <div class="relative z-20 flex items-center gap-1">
+            <ng-container [ngTemplateOutlet]="likeButton" />
 
-        <div class="grade-wrapper">
-            <div class="rating" aria-label="Rating: 5 out of 5">
-                <span class="stars" aria-hidden="true">★★★★★</span>
-                <span class="rating-value">5.0</span>
-            </div>
-            <div class="likes">
-                <span class="heart" aria-hidden="true">♥</span>
-                <span>1.2k</span>
-            </div>
-        </div>
+            <button
+              mat-icon-button
+              [matMenuTriggerFor]="recipeMenu"
+              aria-label="Recipe options"
+              class="!text-subtitle hover:!bg-stone-100"
+            >
+              <mat-icon>more_vert</mat-icon>
+            </button>
 
-        <div class="tags-wrapper" aria-label="Recipe tags">
-            <span class="recipe-tag">Pasta</span>
-            <span class="recipe-tag">Pasta</span>
-            <span class="recipe-tag">Pasta</span>
-        </div>
+            <mat-menu #recipeMenu="matMenu">
+              <button mat-menu-item (click)="editRecipe()">
+                <mat-icon>edit</mat-icon>
+                <span>Edit</span>
+              </button>
 
-        <div class="ingredients-wrapper">
-            <div class="ingredients-summary">
-                <span>You have 5/6 ingredients</span>
-                <span>83%</span>
-            </div>
-            <div class="ingredients-progress" role="progressbar"
-                 aria-label="Available ingredients" aria-valuemin="0"
-                 aria-valuemax="6" aria-valuenow="5">
-                <div class="ingredients-progress-fill"></div>
-            </div>
-            <p class="missing-ingredients">
-                Missing: <span>Spinach</span>
-            </p>
-        </div>
+              <button mat-menu-item (click)="deleteRecipe()">
+                <mat-icon class="text-danger!">delete</mat-icon>
+                <span>Delete</span>
+              </button>
+            </mat-menu>
+          </div>
+        }
+      </div>
+
+      <p class="flex flex-wrap items-center gap-x-1.5 text-sm text-subtitle">
+        <span>by</span>
+        <a
+          [routerLink]="['/users/', recipe().author.id]"
+          class="relative z-10 font-medium text-title hover:text-primary hover:underline"
+        >
+          {{ recipe().author.username }}
+        </a>
+        @if (locationLabel(); as location) {
+          <span aria-hidden="true">·</span>
+          <span>{{ location }}</span>
+        }
+      </p>
     </div>
-</div>
+
+    @if (isWide() && recipe().description) {
+      <p class="text-sm text-subtitle">{{ recipe().description }}</p>
+    }
+
+    <!-- Rating -->
+    <div class="flex items-center justify-between">
+      <div class="flex items-center gap-1.5">
+        <span
+          class="bg-clip-text leading-none text-transparent"
+          [style.background-image]="starsFill()"
+        >
+          <mat-icon>star</mat-icon>
+          <mat-icon>star</mat-icon>
+          <mat-icon>star</mat-icon>
+          <mat-icon>star</mat-icon>
+          <mat-icon>star</mat-icon>
+        </span>
+        <span class="font-medium text-title">{{ recipe().rating | number: '1.1-1' }}</span>
+        <span class="text-sm text-subtitle">({{ recipe().rateCount }})</span>
+      </div>
+
+      @if (!isWide()) {
+        <ng-container [ngTemplateOutlet]="likeButton" />
+      }
+    </div>
+
+    <!-- Tags -->
+    <div class="flex flex-wrap gap-1.5">
+      @for (item of tagLinks(); track item.tag.kind + item.tag.id) {
+        <a
+          class="relative z-10 rounded-md px-2 py-1 text-sm font-medium hover:underline"
+          [class]="
+        item.tag.kind === 'allergen'
+          ? 'bg-red-50 text-danger'
+          : 'bg-tag-primary-bg text-tag-primary-fg'
+      "
+          [routerLink]="['/search']"
+          [queryParams]="item.queryParams"
+        >
+          {{ item.tag.name }}
+        </a>
+      }
+
+      @if (hiddenTags().length > 0) {
+        <span
+          class="rounded-md bg-stone-100 px-2 py-1 text-sm font-medium text-stone-600"
+          [attr.title]="hiddenTagsTitle()"
+        >
+      +{{ hiddenTags().length }}
+    </span>
+      }
+    </div>
+
+    <!-- Pantry -->
+    @if (recipe().pantry; as pantry) {
+      <div class="flex flex-col gap-2 border-t border-border pt-3">
+        <div class="flex justify-between text-sm text-title">
+          <span>You have {{ pantry.owned }}/{{ pantry.total }} ingredients</span>
+          <span class="font-medium">{{ pantryPercent() }}%</span>
+        </div>
+        <div class="h-[3px] rounded-full bg-border">
+          <div class="h-full rounded-full bg-primary" [style.width.%]="pantryPercent()"></div>
+        </div>
+        @if (pantry.missing.length) {
+          <p class="text-sm text-subtitle">
+            Missing:
+            <span class="font-medium text-danger">{{ pantry.missing.join(', ') }}</span>
+          </p>
+        }
+      </div>
+    }
+  </div>
+</article>

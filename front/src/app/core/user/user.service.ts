@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { API_URL } from '../api/api-config';
-import { UpdateLocationRequest, UpdateUserRequest, User } from '../models/user.model';
+import { UpdateLocationRequest, UpdateUserRequest, User } from './user.model';
 
 @Injectable({ providedIn: 'root' })
 export class UserService {

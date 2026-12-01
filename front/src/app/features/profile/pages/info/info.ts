@@ -11,9 +11,9 @@ import { MatMenuModule } from '@angular/material/menu';
 import { MatSnackBar } from '@angular/material/snack-bar';
 
 import { Auth } from '../../../../core/auth/auth';
-import { User } from '../../../../core/models/user.model';
-import { UserService } from '../../../../core/services/user.service';
-import { ImageService, PROFILE_PICTURE_CONSTRAINTS } from '../../../../core/services/image.service';
+import { User } from '../../../../core/user/user.model';
+import { UserService } from '../../../../core/user/user.service';
+import { ImageService, PROFILE_PICTURE_CONSTRAINTS } from '../../../../core/image/image.service';
 import { EditLocationDialog } from '../../components/edit-location-dialog/edit-location-dialog';
 
 @Component({
