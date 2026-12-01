@@ -1,4 +1,292 @@
-<main class="page-layout" style="padding-block: 32px;">
-    <a routerLink="/home">← Back to recipes</a>
-    <h1 style="font-size: 32px; margin-top: 24px;">Recipe details</h1>
-</main>
+<div class="mx-auto flex max-w-[1280px] flex-col gap-4 px-4 py-6 lg:px-8">
+  @if (recipe(); as r) {
+    <!-- Breadcrumbs -->
+    <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-1 text-sm font-semibold text-subtitle">
+      <a routerLink="/" class="hover:text-primary hover:underline">Home</a>
+      <span aria-hidden="true">&gt;</span>
+      <a [routerLink]="['/search']" [queryParams]="{ dishType: r.dishType.id }" class="hover:text-primary hover:underline">
+        {{ r.dishType.name }}
+      </a>
+      <span aria-hidden="true">&gt;</span>
+      <span class="text-[#004E1D]">{{ r.name }}</span>
+    </nav>
+
+    <!-- Hero card -->
+    <section class="grid gap-6 rounded-lg bg-white p-5 lg:grid-cols-2 lg:gap-8">
+      <!-- Gallery -->
+      <div class="flex flex-col gap-2">
+        <div class="aspect-square w-full overflow-hidden rounded-lg bg-[#F6F8FB]">
+          <img [src]="activeImage()" [alt]="r.name" class="h-full w-full object-cover" />
+        </div>
+
+        @if (gallery().length > 1) {
+          <div class="flex flex-wrap gap-2">
+            @for (img of gallery(); track img) {
+              <button
+                type="button"
+                class="size-16 overflow-hidden rounded-lg border-2 transition"
+                [class]="img === activeImage() ? 'border-primary' : 'border-transparent opacity-80 hover:opacity-100'"
+                [attr.aria-label]="'Show photo ' + ($index + 1)"
+                (click)="activeImage.set(img)"
+              >
+                <img [src]="img" alt="" class="h-full w-full object-cover" />
+              </button>
+            }
+          </div>
+        }
+      </div>
+
+      <!-- Info -->
+      <div class="flex flex-col gap-5 lg:py-2">
+        <!-- Tags + like -->
+        <div class="relative flex items-start justify-between gap-2">
+          <div class="flex flex-wrap gap-1.5">
+            @for (item of tagLinks(); track item.tag.kind + item.tag.id) {
+              <a
+                class="rounded-md px-3 py-1 text-sm font-semibold hover:underline"
+                [class]="item.tag.kind === 'allergen' ? 'bg-[#FEC7C7] text-[#B71212]' : 'bg-[#E6F7EC] text-[#14532D]'"
+                [routerLink]="['/search']"
+                [queryParams]="item.queryParams"
+              >
+                {{ item.tag.name }}
+              </a>
+            }
+          </div>
+
+
+        </div>
+
+        <!-- Title, description, author -->
+        <div class="flex flex-col gap-2">
+          <h1 class="font-heading text-3xl font-bold leading-tight text-[#004E1D] lg:text-4xl">{{ r.name }}</h1>
+
+          @if (r.description) {
+            <p class="text-base leading-relaxed text-black">{{ r.description }}</p>
+          }
+
+          @if (r.isRemix && r.originalRecipe; as orig) {
+            <p class="text-sm text-subtitle">
+              This recipe is a remix of
+              <a [routerLink]="['/recipe', orig.id]" class="font-semibold text-primary hover:underline">{{ orig.name }}</a>.
+            </p>
+            @if (r.modifyDescription) {
+              <p class="text-sm italic text-subtitle">{{ r.modifyDescription }}</p>
+            }
+          }
+        </div>
+
+        <div class="flex items-center gap-3">
+          <a
+            [routerLink]="['/users', r.author.id]"
+            class="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#E6E6E6] bg-[#F6F8FB]"
+            [attr.aria-label]="r.author.username"
+          >
+            @if (r.author.profilePicture; as pic) {
+              <img [src]="pic" alt="" class="h-full w-full object-cover" />
+            } @else {
+              <mat-icon class="text-subtitle">person</mat-icon>
+            }
+          </a>
+          <div class="flex flex-col text-sm leading-snug text-subtitle">
+            <span>
+              By
+              <a [routerLink]="['/users', r.author.id]" class="font-semibold text-black hover:underline">
+                {{ r.author.username }}
+              </a>
+            </span>
+            <span>
+              @if (locationLabel(); as loc) { {{ loc }} · }
+              {{ r.createdAt | date: 'MMM d, y' }}
+            </span>
+          </div>
+        </div>
+
+        <hr class="border-border" />
+
+        <!-- Rating + likes -->
+        <div class="flex items-center justify-between gap-4">
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <div class="flex items-center gap-1.5">
+              <span class="bg-clip-text leading-none text-transparent" [style.background-image]="starsFill()">
+                <mat-icon>star</mat-icon><mat-icon>star</mat-icon><mat-icon>star</mat-icon><mat-icon>star</mat-icon><mat-icon>star</mat-icon>
+              </span>
+              <span class="font-heading text-lg font-semibold">{{ r.rating | number: '1.1-1' }}</span>
+            </div>
+            <span class="text-sm text-[#878C98]">{{ r.rateCount }} {{ r.rateCount === 1 ? 'review' : 'reviews' }}</span>
+          </div>
+
+          <button
+            type="button"
+            class="flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-base hover:bg-stone-100"
+            [class.border-danger]="liked()"
+            [attr.aria-pressed]="liked()"
+            [attr.aria-label]="liked() ? 'Remove from favorites' : 'Add to favorites'"
+            (click)="toggleLike()"
+          >
+            <mat-icon [class]="liked() ? 'text-danger' : 'text-subtitle'">
+              {{ liked() ? 'favorite' : 'favorite_border' }}
+            </mat-icon>
+            <span class="font-medium">{{ favoritesLabel() }} {{ favoritesCount() === 1 ? 'like' : 'likes' }}</span>
+          </button>
+        </div>
+
+        <!-- Stats -->
+        <div class="flex flex-wrap gap-3">
+          @if (r.prepTime) {
+            <div class="flex min-w-[104px] flex-col items-center rounded-lg bg-background px-5 py-2">
+              <span class="text-sm text-[#496052]">Prep</span>
+              <span class="font-heading text-lg font-bold text-[#004E1D]">{{ r.prepTime }} min</span>
+            </div>
+          }
+          @if (r.cookingTime) {
+            <div class="flex min-w-[104px] flex-col items-center rounded-lg bg-background px-5 py-2">
+              <span class="text-sm text-[#496052]">Cooking</span>
+              <span class="font-heading text-lg font-bold text-[#004E1D]">{{ r.cookingTime }} min</span>
+            </div>
+          }
+          @if (r.prepTime || r.cookingTime) {
+            <div class="flex min-w-[104px] flex-col items-center rounded-lg bg-background px-5 py-2">
+              <span class="text-sm text-[#496052]">Total</span>
+              <span class="font-heading text-lg font-bold text-title">{{ (r.prepTime ?? 0) + (r.cookingTime ?? 0) }} min</span>
+            </div>
+          }
+          <div class="flex min-w-[104px] flex-col items-center rounded-lg bg-background px-4 py-2">
+            <span class="text-sm text-[#496052]">Portions</span>
+            <div class="flex items-center gap-1 font-heading text-lg font-bold text-title">
+              <button
+                type="button"
+                class="flex size-6 items-center justify-center rounded hover:bg-black/5 disabled:opacity-30"
+                aria-label="Fewer portions"
+                [disabled]="portions() <= 1"
+                (click)="changePortions(-1)"
+              >
+                <mat-icon class="!size-5 !text-xl">remove</mat-icon>
+              </button>
+              <span class="min-w-5 text-center">{{ portions() }}</span>
+              <mat-icon class="!size-5 !text-xl">person</mat-icon>
+              <button
+                type="button"
+                class="flex size-6 items-center justify-center rounded hover:bg-black/5"
+                aria-label="More portions"
+                (click)="changePortions(1)"
+              >
+                <mat-icon class="!size-5 !text-xl">add</mat-icon>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex w-full gap-3">
+          <button
+            type="button"
+            class="flex w-full text-nowrap items-center justify-center gap-2 rounded-lg bg-primary px-6 py-2.5 text-base font-semibold text-white hover:brightness-95"
+            (click)="startCooking()"
+          >
+            Start cooking
+            <mat-icon>play_arrow</mat-icon>
+          </button>
+          <button
+            type="button"
+            class="flex  w-full items-center justify-center gap-2 rounded-lg border border-subtitle bg-white px-5 py-2.5 text-base font-semibold text-subtitle hover:bg-stone-100"
+            (click)="share()"
+          >
+            Share
+            <mat-icon>share</mat-icon>
+          </button>
+          <button
+            type="button"
+            class="flex w-full items-center justify-center gap-2 rounded-lg border border-subtitle bg-white px-5 py-2.5 text-base font-semibold text-subtitle hover:bg-stone-100"
+            (click)="remix()"
+          >
+            Remix
+            <mat-icon>shuffle</mat-icon>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Ingredients + Steps -->
+    <section class="grid gap-4 lg:grid-cols-[1fr_2fr]">
+      <!-- Ingredients -->
+      <div class="flex h-fit flex-col gap-3 rounded-lg bg-white p-5">
+        <h2 class="font-heading text-2xl font-bold leading-tight text-[#004E1D]">Ingredients</h2>
+
+        <ul class="flex flex-col divide-y divide-border">
+          @for (ing of scaledIngredients(); track ing.id) {
+            <li class="flex items-baseline justify-between gap-4 py-2">
+              <span class="text-base text-title">
+                {{ ing.name }}
+                @if (ing.brand) {
+                  <span class="text-sm text-subtitle">({{ ing.brand }})</span>
+                }
+              </span>
+              <span class="shrink-0 text-base font-semibold text-[#004E1D]">
+                @if (ing.amount != null) {
+                  {{ ing.amount | number: '1.0-2' }} {{ ing.unit }}
+                } @else {
+                  to taste
+                }
+              </span>
+            </li>
+          }
+        </ul>
+
+        <button
+          type="button"
+          class="flex items-center justify-center gap-2 rounded-lg border border-primary px-4 py-2 text-sm font-semibold text-primary hover:bg-primary/10"
+          (click)="addToShoppingList()"
+        >
+          <mat-icon>add_shopping_cart</mat-icon>
+          Add to shopping list
+        </button>
+      </div>
+
+      <!-- Steps -->
+      <div class="flex flex-col gap-4 rounded-lg bg-white p-5">
+        <h2 class="font-heading text-2xl font-bold leading-tight text-[#004E1D]">Steps</h2>
+
+        <ol class="flex flex-col gap-5">
+          @for (step of r.steps; track step.stepNumber) {
+            <li class="flex gap-3">
+              <span
+                class="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary font-heading text-sm font-bold text-white"
+              >
+                {{ step.stepNumber }}
+              </span>
+
+              <div class="flex min-w-0 flex-1 flex-col gap-1.5">
+                <div class="flex flex-wrap items-center gap-2">
+                  <h3 class="font-heading text-lg font-semibold text-title">{{ step.title }}</h3>
+                  <span class="rounded-md bg-[#E6F7EC] px-2 py-0.5 text-xs font-semibold text-[#14532D]">
+                    {{ step.preparationType }}
+                  </span>
+                  @if (step.duration) {
+                    <span class="flex items-center gap-1 text-sm text-subtitle">
+                      <mat-icon class="!size-4 !text-base">schedule</mat-icon>
+                      {{ step.duration }} min
+                    </span>
+                  }
+                </div>
+
+                <p class="text-base leading-relaxed text-black">{{ step.description }}</p>
+
+                @if (step.photos.length) {
+                  <div class="flex flex-wrap gap-2">
+                    @for (p of step.photos; track p) {
+                      <img [src]="p" alt="" class="size-20 rounded-lg object-cover" />
+                    }
+                  </div>
+                }
+              </div>
+            </li>
+          }
+        </ol>
+      </div>
+    </section>
+  } @else if (recipe() === null) {
+    <p class="py-12 text-center text-subtitle">Could not load recipe.</p>
+  } @else {
+    <mat-progress-bar mode="indeterminate" />
+  }
+</div>
