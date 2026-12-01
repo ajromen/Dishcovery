@@ -25,7 +25,7 @@ export class LocationApi {
       .post<ApiResponse<{ states: { name: string }[] }>>(`${BASE}/states`, { country })
       .pipe(
         map((res) => res.data.states.map((s) => s.name)),
-        catchError(() => of([] as string[])), // "not found" just means no regions
+        catchError(() => of([] as string[])),
       );
   }
 

@@ -33,9 +33,6 @@ public class Recipe {
     @Column(name = "prep_video", length = 500) // link
     private String prepVideo;
 
-    @Column(name = "dish_origin", length = 200)
-    private String dishOrigin;
-
     @Column(name = "rating", nullable = false)
     private Double rating = 0.0;
 
@@ -48,6 +45,9 @@ public class Recipe {
 
     @Column(name = "modify_description", length = 2000)
     private String modifyDescription;
+
+    @Column(name = "favorite_count")
+    private Integer favoriteCount;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "author_id", nullable = false)
@@ -77,7 +77,7 @@ public class Recipe {
     )
     private Set<Diet> diets = new HashSet<>();
 
-    @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "cover_image_id")
     private Image coverImage;
 
