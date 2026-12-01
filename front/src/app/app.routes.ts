@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { authGuard, guestGuard } from './core/auth/guard';
+import { authGuard, guestGuard, adminGuard } from './core/auth/guard';
 
 export const routes: Routes = [
   {
@@ -14,12 +14,12 @@ export const routes: Routes = [
     children: [
       {
         path: 'admin/:category',
-        canActivate: [authGuard],
+        canActivate: [adminGuard],
         loadComponent: () => import('./features/administration/category-editor/category-editor').then((m) => m.CategoryEditor),
       },
       {
         path: 'admin',
-        canActivate: [authGuard],
+        canActivate: [adminGuard],
         loadComponent: () => import('./features/administration/administration').then((m) => m.Administration),
       },
       {

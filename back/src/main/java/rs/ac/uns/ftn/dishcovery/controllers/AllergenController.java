@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
+import rs.ac.uns.ftn.dishcovery.dto.admin.AdminItemResponse;
 import org.springframework.web.bind.annotation.PutMapping;
 import rs.ac.uns.ftn.dishcovery.models.Allergen;
 import rs.ac.uns.ftn.dishcovery.services.AllergenService;
@@ -27,41 +28,41 @@ public class AllergenController {
     }
 
     @GetMapping
-    public List<Allergen> getAllAllergens() {
-        return allergenService.getAllAllergens();
+    public List<AdminItemResponse> getAllAllergens() {
+        return allergenService.getAllAllergens().stream().map(this::toResponse).toList();
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Allergen> getAllergenById(@PathVariable("id") Long id) {
+    public ResponseEntity<AdminItemResponse> getAllergenById(@PathVariable("id") Long id) {
         Allergen allergen = allergenService.getAllergenById(id);
         if (allergen == null) {
             return new ResponseEntity<>(HttpStatus.NOT_FOUND);
         }
-        return new ResponseEntity<>(allergen, HttpStatus.OK);
+        return new ResponseEntity<>(toResponse(allergen), HttpStatus.OK);
     }
 
     @PostMapping
-    public ResponseEntity<Allergen> createAllergen(@RequestBody Allergen allergen) {
+    public ResponseEntity<?> createAllergen(@RequestBody Allergen allergen) {
         try {
             Allergen createdAllergen = allergenService.createAllergen(allergen);
-            return new ResponseEntity<>(createdAllergen, HttpStatus.CREATED);
+            return new ResponseEntity<>(toResponse(createdAllergen), HttpStatus.CREATED);
         } catch (IllegalArgumentException e) {
-            return new ResponseEntity(e.getMessage(), HttpStatus.BAD_REQUEST);
+            return new ResponseEntity<>(e.getMessage(), HttpStatus.BAD_REQUEST);
         }
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Allergen> updateAllergen(
+    public ResponseEntity<?> updateAllergen(
             @PathVariable("id") Long id,
             @RequestBody Allergen allergen
     ) {
         try {
             Allergen updated = allergenService.updateAllergen(id, allergen);
-            return new ResponseEntity<>(updated, HttpStatus.OK);
+            return new ResponseEntity<>(toResponse(updated), HttpStatus.OK);
         } catch (IllegalArgumentException e) {
-            return new ResponseEntity(e.getMessage(), HttpStatus.BAD_REQUEST);
+            return new ResponseEntity<>(e.getMessage(), HttpStatus.BAD_REQUEST);
         } catch (NoSuchElementException e) {
-            return new ResponseEntity(e.getMessage(), HttpStatus.NOT_FOUND);
+            return new ResponseEntity<>(e.getMessage(), HttpStatus.NOT_FOUND);
         }
     }
 
@@ -73,5 +74,9 @@ public class AllergenController {
         } catch (NoSuchElementException e) {
             return new ResponseEntity(e.getMessage(), HttpStatus.NOT_FOUND);
         }
+    }
+
+    private AdminItemResponse toResponse(Allergen allergen) {
+        return new AdminItemResponse(allergen.getId(), allergen.getName());
     }
 }
