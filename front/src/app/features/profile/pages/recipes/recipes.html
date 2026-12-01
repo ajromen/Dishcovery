@@ -1,1 +1,56 @@
-<p>recipes works!</p>
+<section class="flex flex-col gap-6">
+  @if (page(); as p) {
+    <!-- View toggle -->
+    <div class="flex justify-end">
+      <mat-button-toggle-group
+        [value]="viewMode()"
+        (change)="viewMode.set($event.value)"
+        hideSingleSelectionIndicator
+        aria-label="Recipe view"
+      >
+        <mat-button-toggle value="grid" aria-label="Grid view">
+          <mat-icon>grid_view</mat-icon>
+        </mat-button-toggle>
+
+        <mat-button-toggle value="list" aria-label="List view">
+          <mat-icon>view_list</mat-icon>
+        </mat-button-toggle>
+      </mat-button-toggle-group>
+    </div>
+
+    @if (p.totalElements === 0) {
+      <div class="flex flex-col items-center gap-2 py-12 text-center">
+        <mat-icon class="text-subtitle">restaurant_menu</mat-icon>
+        <p class="text-subtitle">No recipes yet.</p>
+      </div>
+    } @else {
+      <div
+        class="grid gap-4"
+        [class.sm:grid-cols-2]="viewMode() === 'grid'"
+        [class.xl:grid-cols-3]="viewMode() === 'grid'"
+      >
+        @for (recipe of p.content; track recipe.id) {
+          <app-recipe-card
+            [recipe]="recipe"
+            [variant]="viewMode() === 'list' ? 'wide' : 'compact'"
+            (likeToggled)="onLike($event)"
+          />
+        }
+      </div>
+
+      <mat-paginator
+        [length]="p.totalElements"
+        [pageIndex]="pageIndex()"
+        [pageSize]="pageSize()"
+        [pageSizeOptions]="[6, 12, 24]"
+        showFirstLastButtons
+        aria-label="Select page of recipes"
+        (page)="onPage($event)"
+      />
+    }
+  } @else if (page() === null) {
+    <p class="py-12 text-center text-subtitle">Could not load recipes.</p>
+  } @else {
+    <mat-progress-bar mode="indeterminate" />
+  }
+</section>

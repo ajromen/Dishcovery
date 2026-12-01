@@ -1,4 +1,4 @@
-:host {
+:host(.home-card) {
     display: block;
     width: 100%;
     max-width: 250px;
@@ -19,7 +19,7 @@
 
 .recipe-card-content {
     display: grid;
-    grid-template-rows: 145px 60px 24px 54px minmax(0, 1fr);
+    grid-template-rows: 145px 80px 24px 34px minmax(0, 1fr);
     gap: 8px;
     height: 100%;
     min-width: 0;
@@ -111,13 +111,15 @@
 
 .tags-wrapper {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     gap: 6px;
-    align-content: flex-start;
+    align-items: flex-start;
     overflow: hidden;
 }
 
 .recipe-tag {
+    flex: 0 1 auto;
+    min-width: 0;
     max-width: 100%;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -198,4 +200,24 @@
   border-radius: inherit;
   background-color: #16a34a;
   transition: width 0.3s ease;
+}
+
+.recipe-tag-more {
+    flex: 0 0 auto;
+    background-color: #f3f4f6;
+    color: #6b7280;
+}
+
+.recipe-heading {
+    min-width: 0;
+}
+
+.recipe-author {
+    margin: 2px 0 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: #6b7280;
+    font-size: 11px;
+    line-height: 16px;
 }

@@ -4,7 +4,7 @@ import {
 } from '@angular/core';
 import { Router } from '@angular/router';
 import type * as Leaflet from 'leaflet';
-import { RecipeMapPoint } from '../../core/models/recipe-map.model';
+import { RecipeMapPoint } from '../../core/user/recipe-map.model';
 
 @Component({
   selector: 'app-recipe-map',

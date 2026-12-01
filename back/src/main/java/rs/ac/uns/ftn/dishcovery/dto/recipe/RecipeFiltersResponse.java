@@ -1,4 +1,4 @@
-package rs.ac.uns.ftn.dishcovery.dto;
+package rs.ac.uns.ftn.dishcovery.dto.recipe;
 import rs.ac.uns.ftn.dishcovery.models.Diet;
 import rs.ac.uns.ftn.dishcovery.models.DishType;
 import rs.ac.uns.ftn.dishcovery.models.MealType;

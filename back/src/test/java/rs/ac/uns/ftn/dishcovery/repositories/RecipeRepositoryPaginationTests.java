@@ -4,13 +4,13 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.TypedQuery;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import rs.ac.uns.ftn.dishcovery.dto.RecipeSearchRequest;
+import rs.ac.uns.ftn.dishcovery.dto.recipe.RecipeSearchRequest;
 import rs.ac.uns.ftn.dishcovery.models.Recipe;
 
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
-import rs.ac.uns.ftn.dishcovery.dto.PreparationTimeUnit;
+import rs.ac.uns.ftn.dishcovery.enums.PreparationTimeUnit;
 import rs.ac.uns.ftn.dishcovery.models.Ingredient;
 import rs.ac.uns.ftn.dishcovery.models.RecipeIngredient;
 import java.util.stream.IntStream;

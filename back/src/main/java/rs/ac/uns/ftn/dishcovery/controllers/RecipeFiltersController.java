@@ -3,7 +3,7 @@ package rs.ac.uns.ftn.dishcovery.controllers;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import rs.ac.uns.ftn.dishcovery.dto.RecipeFiltersResponse;
+import rs.ac.uns.ftn.dishcovery.dto.recipe.RecipeFiltersResponse;
 import rs.ac.uns.ftn.dishcovery.services.RecipeFilterService;
 import org.springframework.web.bind.annotation.GetMapping;
 

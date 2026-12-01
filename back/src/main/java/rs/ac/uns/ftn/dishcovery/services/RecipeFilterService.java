@@ -2,7 +2,7 @@ package rs.ac.uns.ftn.dishcovery.services;
 
 import org.springframework.stereotype.Service;
 
-import rs.ac.uns.ftn.dishcovery.dto.RecipeFiltersResponse;
+import rs.ac.uns.ftn.dishcovery.dto.recipe.RecipeFiltersResponse;
 import rs.ac.uns.ftn.dishcovery.repositories.RecipeFilterRepository;
 
 @Service

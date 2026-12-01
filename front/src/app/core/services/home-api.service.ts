@@ -3,8 +3,8 @@ import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { API_URL } from '../api/api-config';
-import { RecipeMapPoint } from '../models/recipe-map.model';
-import { HomeStatsResponse } from '../models/home-stats.model';
+import { RecipeMapPoint } from '../user/recipe-map.model';
+import { HomeStatsResponse } from '../user/home-stats.model';
 
 @Injectable({
   providedIn: 'root',

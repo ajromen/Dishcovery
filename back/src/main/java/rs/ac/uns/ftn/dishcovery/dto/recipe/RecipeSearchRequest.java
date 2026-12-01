@@ -1,9 +1,10 @@
-package rs.ac.uns.ftn.dishcovery.dto;
+package rs.ac.uns.ftn.dishcovery.dto.recipe;
 
 import java.util.Set;
 
 import lombok.Getter;
 import lombok.Setter;
+import rs.ac.uns.ftn.dishcovery.enums.PreparationTimeUnit;
 
 @Getter 
 @Setter 
