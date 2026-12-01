@@ -3,26 +3,23 @@ package rs.ac.uns.ftn.dishcovery.controllers;
 import java.security.Principal;
 import java.util.UUID;
 
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import rs.ac.uns.ftn.dishcovery.dto.pantry.IngredientSearchRequest;
-import rs.ac.uns.ftn.dishcovery.dto.recipe.LikeRequest;
-import rs.ac.uns.ftn.dishcovery.dto.recipe.LikeResponse;
-import rs.ac.uns.ftn.dishcovery.dto.recipe.RecipeCardPage;
-import rs.ac.uns.ftn.dishcovery.dto.recipe.RecipeSearchRequest;
+import rs.ac.uns.ftn.dishcovery.dto.recipe.*;
 import rs.ac.uns.ftn.dishcovery.services.CurrentUserService;
+import rs.ac.uns.ftn.dishcovery.services.RecipeDetailsService;
 import rs.ac.uns.ftn.dishcovery.services.RecipeService;
 
 @RestController
 @RequestMapping("/api/recipes")
+@RequiredArgsConstructor
 public class RecipeController {
     public final RecipeService recipeService;
     private final CurrentUserService currentUserService;
+    private final RecipeDetailsService detailsService;
 
-    public RecipeController(RecipeService recipeService, CurrentUserService currentUserService) {
-        this.recipeService = recipeService;
-        this.currentUserService = currentUserService;
-    }
 
     @PostMapping("/search")
     public RecipeCardPage search(@RequestBody RecipeSearchRequest filters, Principal principal) {
@@ -43,6 +40,12 @@ public class RecipeController {
                                                  Principal principal) {
         return recipeService.searchByOwnIngredients(currentUserService.requireUserId(principal),
                 maxMissing, page, size);
+    }
+
+    @GetMapping("/{recipeId}")
+    public RecipeDetailsResponse getById(@PathVariable UUID recipeId, Principal principal) {
+        UUID userId = principal == null ? null : UUID.fromString(principal.getName());
+        return detailsService.getById(recipeId, userId);
     }
 
     @GetMapping("/user/{userId}")

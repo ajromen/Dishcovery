@@ -38,7 +38,7 @@ public class RecipeCardMapper {
         );
     }
 
-    private RecipeAuthorResponse toAuthor(User a) {
+    RecipeAuthorResponse toAuthor(User a) {
         return new RecipeAuthorResponse(
                 a.getId(),
                 a.getUsername(),
@@ -46,7 +46,7 @@ public class RecipeCardMapper {
         );
     }
 
-    private LocationResponse toLocation(Location l) {
+    LocationResponse toLocation(Location l) {
         if (l == null) return null;
         return new LocationResponse(
                 l.getId(),
@@ -56,7 +56,7 @@ public class RecipeCardMapper {
         );
     }
 
-    private List<TagResponse> toTags(Recipe r) {
+    List<TagResponse> toTags(Recipe r) {
         List<TagResponse> tags = new ArrayList<>();
 
         DishType dt = r.getDishType();

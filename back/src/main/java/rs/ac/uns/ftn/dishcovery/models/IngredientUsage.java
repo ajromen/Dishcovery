@@ -16,7 +16,7 @@ public abstract class IngredientUsage {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     protected Long id;
 
-    @Column(name = "quantity", nullable = false)
+    @Column(name = "quantity") // if == null => to taste
     private Double quantity;
 
     @ManyToOne(fetch = FetchType.LAZY)
