@@ -31,7 +31,6 @@ export class Recipes {
   private readonly route = inject(ActivatedRoute);
   private readonly snackBar = inject(MatSnackBar);
 
-  // /users/:id -> that user, /profile -> logged-in user
   private readonly userId = toSignal(
     combineLatest(this.route.pathFromRoot.map((r) => r.paramMap)).pipe(
       map((maps) => maps.map((m) => m.get('id')).find(Boolean) ?? this.auth.currentUserId()),
@@ -42,7 +41,6 @@ export class Recipes {
   protected readonly pageIndex = linkedSignal({ source: this.userId, computation: () => 0 });
   protected readonly pageSize = signal(6);
 
-  // undefined = loading, null = failed
   protected readonly page = toSignal(
     toObservable(
       computed(() => ({ id: this.userId()!, page: this.pageIndex(), size: this.pageSize() })),

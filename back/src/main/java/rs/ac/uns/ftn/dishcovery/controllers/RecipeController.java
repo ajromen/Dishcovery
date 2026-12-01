@@ -59,6 +59,15 @@ public class RecipeController {
         return recipeService.findByAuthor(userId, UUID.fromString(principal.getName()), page, size);
     }
 
+    @GetMapping("/liked")
+    public RecipeCardPage likedByCurrentUser(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "6") int size,
+            Principal principal) {
+
+        return recipeService.findLikedByUser(currentUserService.requireUserId(principal), page, size);
+    }
+
     @PutMapping("/{recipeId}/like")
     public LikeResponse setLike(@PathVariable UUID recipeId, @RequestBody LikeRequest request,
                                 Principal principal) {

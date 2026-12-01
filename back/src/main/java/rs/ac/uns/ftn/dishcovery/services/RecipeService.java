@@ -14,7 +14,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
-
 import rs.ac.uns.ftn.dishcovery.dto.recipe.LikeResponse;
 import rs.ac.uns.ftn.dishcovery.dto.recipe.RecipeCardPage;
 import rs.ac.uns.ftn.dishcovery.dto.recipe.RecipeCardResponse;
@@ -129,5 +128,37 @@ public class RecipeService {
                 .getSingleResult();
 
         return new LikeResponse(userId, recipeId, liked, count);
+    }
+
+    @Transactional(readOnly = true)
+    public RecipeCardPage findLikedByUser(UUID userId, int page, int size) {
+        List<UUID> likedIds = em.createQuery(
+                        "SELECT l FROM User u JOIN u.likedRecipes l WHERE u.id = :uid",
+                        UUID.class)
+                .setParameter("uid", userId)
+                .getResultList();
+
+        int totalElements = likedIds.size();
+        int fromIndex = Math.min(page * size, totalElements);
+        int toIndex = Math.min(fromIndex + size, totalElements);
+
+        List<UUID> pageIds = likedIds.subList(fromIndex, toIndex);
+
+        Map<UUID, Recipe> recipes = pageIds.isEmpty() ? Map.of()
+                : em.createQuery("SELECT r FROM Recipe r WHERE r.id IN :ids", Recipe.class)
+                .setParameter("ids", pageIds)
+                .getResultList().stream()
+                .collect(Collectors.toMap(Recipe::getId, Function.identity()));
+
+        Set<UUID> liked = new HashSet<>(pageIds);
+
+        List<RecipeCardResponse> cards = pageIds.stream()
+                .filter(recipes::containsKey)
+                .map(id -> cardMapper.toCard(recipes.get(id), liked.contains(id), null))
+                .toList();
+
+        int totalPages = (int) Math.ceil((double) totalElements / size);
+
+        return new RecipeCardPage(cards, totalElements, totalPages, page, size);
     }
 }
