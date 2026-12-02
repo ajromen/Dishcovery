@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { API_URL } from '../api-config';
-import { RecipeDetailsData, RecipePage } from './recipe';
+import { RecipeDetailsData, RecipePage, RecipeUpsertData } from './recipe';
 
 @Injectable({ providedIn: 'root' })
 export class RecipeApi {
@@ -39,6 +39,14 @@ export class RecipeApi {
 
   getById(id: string): Observable<RecipeDetailsData> {
     return this.http.get<RecipeDetailsData>(`${this.baseUrl}/${id}`);
+  }
+
+  createRecipe(data: RecipeUpsertData): Observable<RecipeDetailsData> {
+    return this.http.post<RecipeDetailsData>(this.baseUrl, data);
+  }
+
+  updateRecipe(id: string, data: RecipeUpsertData): Observable<RecipeDetailsData> {
+    return this.http.put<RecipeDetailsData>(`${this.baseUrl}/${id}`, data);
   }
 
   setLike(recipeId: string, liked: boolean): Observable<void> {

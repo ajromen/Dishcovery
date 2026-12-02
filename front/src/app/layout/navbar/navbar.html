@@ -40,6 +40,7 @@
       @if (auth.isLoggedIn()) {
         <button
           mat-flat-button
+          routerLink="/recipe/new"
           class="!h-11 !rounded-xl !bg-primary !px-4 !font-semibold !text-white"
         >
           <mat-icon>add</mat-icon>
@@ -85,6 +86,12 @@
     </button>
 
     <mat-menu #menu="matMenu">
+      @if (auth.isLoggedIn()) {
+        <a mat-menu-item routerLink="/recipe/new">
+          <mat-icon>add</mat-icon>
+          Add Recipe
+        </a>
+      }
       @for (link of links; track link.path) {
         <a mat-menu-item [routerLink]="link.path">
           {{ link.label }}

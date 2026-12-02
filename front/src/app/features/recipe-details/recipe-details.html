@@ -95,6 +95,18 @@
               <p class="text-sm italic text-subtitle">{{ r.modifyDescription }}</p>
             }
           }
+
+          @if (r.prepVideo) {
+            <a
+              [href]="r.prepVideo"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex w-fit items-center gap-1 text-sm font-semibold text-primary hover:underline"
+            >
+              <mat-icon class="!size-4 !text-base">smart_display</mat-icon>
+              Watch preparation video
+            </a>
+          }
         </div>
 
         <div class="flex items-center gap-3">

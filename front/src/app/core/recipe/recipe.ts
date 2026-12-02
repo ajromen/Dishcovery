@@ -80,6 +80,7 @@ export interface RecipeDetailsData {
   description?: string;
   coverImage: string;
   photos: string[];
+  prepVideo?: string;
   prepTime?: number;
   cookingTime?: number;
   portions: number;
@@ -97,4 +98,30 @@ export interface RecipeDetailsData {
   modifyDescription?: string;
   ingredients: RecipeIngredient[];
   steps: RecipeStep[];
+}
+
+export interface RecipeIngredientInput {
+  name: string;
+  brand?: string | null;
+  quantity: number | null;
+  unitId: number | null;
+}
+
+export interface RecipeUpsertData {
+  name: string;
+  description?: string | null;
+  portions: number;
+  prepTime?: number | null;
+  prepVideo?: string | null;
+  dishTypeId: number;
+  mealTypeIds: number[];
+  dietIds: number[];
+  ingredients: RecipeIngredientInput[];
+  imageIds: string[];
+  coverImageId: string;
+  country?: string | null;
+  region?: string | null;
+  city?: string | null;
+  originalRecipeId?: string | null;
+  modifyDescription?: string | null;
 }

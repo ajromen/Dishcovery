@@ -47,6 +47,18 @@ export const routes: Routes = [
       { path: '', pathMatch: 'full', redirectTo: '/home' },
 
       {
+        path: 'recipe/new',
+        canActivate: [authGuard],
+        loadComponent: () =>
+          import('./features/recipe-editor/recipe-editor').then((m) => m.RecipeEditor),
+      },
+      {
+        path: 'recipe/:id/edit',
+        canActivate: [authGuard],
+        loadComponent: () =>
+          import('./features/recipe-editor/recipe-editor').then((m) => m.RecipeEditor),
+      },
+      {
         path: 'recipe/:id',
         loadComponent: () =>
           import('./features/recipe-details/recipe-details').then((m) => m.RecipeDetails),
