@@ -13,6 +13,7 @@ import rs.ac.uns.ftn.dishcovery.models.Allergen;
 import rs.ac.uns.ftn.dishcovery.models.Diet;
 import rs.ac.uns.ftn.dishcovery.models.DishType;
 import rs.ac.uns.ftn.dishcovery.models.MealType;
+import rs.ac.uns.ftn.dishcovery.models.MeasuringUnit;
 import rs.ac.uns.ftn.dishcovery.models.PreparationType;
 import rs.ac.uns.ftn.dishcovery.models.Recipe;
 
@@ -68,6 +69,15 @@ public class RecipeFilterRepositoryIm implements RecipeFilterRepository {
             from Allergen a
             order by a.name
         """,Allergen.class).getResultList();
+    }
+
+    @Override
+    public List<MeasuringUnit> findAllMeasuringUnits() {
+        return entityManager.createQuery("""
+            select u
+            from MeasuringUnit u
+            order by u.name
+        """, MeasuringUnit.class).getResultList();
     }
 
 }

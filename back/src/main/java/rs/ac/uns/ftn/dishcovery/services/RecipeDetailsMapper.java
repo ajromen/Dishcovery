@@ -52,6 +52,7 @@ public class RecipeDetailsMapper {
                 r.getDescription(),
                 IMAGE_URL + r.getCoverImage().getId(),
                 r.getPhotos().stream().map(i -> IMAGE_URL + i.getId()).toList(),
+                r.getPrepVideo(),
                 prep != null && prep > 0 ? prep : null,
                 cooking > 0 ? cooking : null,
                 r.getPortions(),

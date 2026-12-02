@@ -19,7 +19,8 @@ public class RecipeFilterService {
             recipeFilterRepository.findAllDiets(),
             recipeFilterRepository.findAllMeals(),
             recipeFilterRepository.findAllPreparationTypes(),
-            recipeFilterRepository.findAllAllergens()
+            recipeFilterRepository.findAllAllergens(),
+            recipeFilterRepository.findAllMeasuringUnits()
         );
     }
 

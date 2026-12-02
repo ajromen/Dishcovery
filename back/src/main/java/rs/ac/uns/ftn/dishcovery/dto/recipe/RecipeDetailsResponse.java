@@ -15,6 +15,7 @@ public record RecipeDetailsResponse(
         String description,
         String coverImage,
         List<String> photos,
+        String prepVideo,
         Integer prepTime,
         Integer cookingTime,
         int portions,
