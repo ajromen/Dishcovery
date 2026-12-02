@@ -48,6 +48,12 @@ public class RecipeController {
         return detailsService.getById(recipeId, userId);
     }
 
+    @DeleteMapping("/{recipeId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@PathVariable UUID recipeId, Principal principal) {
+        recipeService.deleteRecipe(recipeId, currentUserService.requireUserId(principal));
+    }
+
     @GetMapping("/newest")
     public RecipeCardPage findNewest(@RequestParam (defaultValue = "0") int page, @RequestParam (defaultValue = "8") int size, Principal principal){
         UUID userId=currentUserService.requireUserId(principal);

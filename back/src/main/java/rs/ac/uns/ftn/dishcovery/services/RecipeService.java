@@ -319,4 +319,113 @@ public class RecipeService {
 
         user.setRecentlyViewed(recentlyViewed);
     }
+
+    @Transactional
+    public void deleteRecipe(UUID recipeId, UUID currentUserId) {
+        Recipe recipe = em.find(Recipe.class, recipeId);
+        if (recipe == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Recipe not found");
+        }
+
+        if (!recipe.getAuthor().getId().equals(currentUserId)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You can only delete your own recipes");
+        }
+
+        deleteReportsForRecipe(recipeId);
+        deleteReviewCommentsForRecipe(recipeId);
+
+        em.createNativeQuery("""
+                        DELETE FROM user_liked_recipe
+                        WHERE recipe_id = CAST(:id AS uuid)
+                        """)
+                .setParameter("id", recipeId)
+                .executeUpdate();
+
+        em.createNativeQuery("""
+                        UPDATE users
+                        SET recently_viewed = array_remove(recently_viewed, CAST(:id AS uuid))
+                        WHERE recently_viewed IS NOT NULL
+                          AND CAST(:id AS uuid) = ANY(recently_viewed)
+                        """)
+                .setParameter("id", recipeId)
+                .executeUpdate();
+
+        em.createNativeQuery("""
+                        UPDATE recipe
+                        SET original_recipe_id = NULL
+                        WHERE original_recipe_id = CAST(:id AS uuid)
+                        """)
+                .setParameter("id", recipeId)
+                .executeUpdate();
+
+        User author = recipe.getAuthor();
+        int recipeCount = author.getNumberOfRecipes() == null ? 0 : author.getNumberOfRecipes();
+        author.setNumberOfRecipes(Math.max(0, recipeCount - 1));
+
+        em.remove(recipe);
+    }
+
+    private void deleteReportsForRecipe(UUID recipeId) {
+        em.createNativeQuery("""
+                        DELETE FROM report
+                        WHERE reported_recipe_id = CAST(:id AS uuid)
+                        """)
+                .setParameter("id", recipeId)
+                .executeUpdate();
+
+        em.createNativeQuery("""
+                        DELETE FROM report
+                        WHERE reported_comment_id IN (
+                            SELECT id FROM review_comment WHERE recipe_id = CAST(:id AS uuid)
+                        )
+                        """)
+                .setParameter("id", recipeId)
+                .executeUpdate();
+    }
+
+    @SuppressWarnings("unchecked")
+    private void deleteReviewCommentsForRecipe(UUID recipeId) {
+        List<UUID> commentImageIds = em.createNativeQuery("""
+                        SELECT image_id FROM review_comment_image
+                        WHERE review_comment_id IN (
+                            SELECT id FROM review_comment WHERE recipe_id = CAST(:id AS uuid)
+                        )
+                        """)
+                .setParameter("id", recipeId)
+                .getResultList();
+
+        em.createNativeQuery("""
+                        UPDATE review_comment
+                        SET replies_to_id = NULL
+                        WHERE replies_to_id IN (
+                            SELECT id FROM review_comment WHERE recipe_id = CAST(:id AS uuid)
+                        )
+                        """)
+                .setParameter("id", recipeId)
+                .executeUpdate();
+
+        em.createNativeQuery("""
+                        DELETE FROM review_comment_image
+                        WHERE review_comment_id IN (
+                            SELECT id FROM review_comment WHERE recipe_id = CAST(:id AS uuid)
+                        )
+                        """)
+                .setParameter("id", recipeId)
+                .executeUpdate();
+
+        em.createNativeQuery("""
+                        DELETE FROM review_comment
+                        WHERE recipe_id = CAST(:id AS uuid)
+                        """)
+                .setParameter("id", recipeId)
+                .executeUpdate();
+
+        if (!commentImageIds.isEmpty()) {
+            for (UUID imageId : commentImageIds) {
+                em.createNativeQuery("DELETE FROM image WHERE id = :id")
+                        .setParameter("id", imageId)
+                        .executeUpdate();
+            }
+        }
+    }
 }
