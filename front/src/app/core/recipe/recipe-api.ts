@@ -48,4 +48,8 @@ export class RecipeApi {
   addRecentlyViewed(recipeId: string): Observable<void> {
     return this.http.post<void>(`${this.baseUrl}/${recipeId}/recently-viewed`, {});
   }
+
+  deleteRecipe(recipeId: string): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl}/${recipeId}`);
+  }
 }

@@ -53,7 +53,29 @@
             }
           </div>
 
+          @if (canManage()) {
+            <button
+              mat-icon-button
+              type="button"
+              [matMenuTriggerFor]="recipeMenu"
+              aria-label="Recipe options"
+              class="!text-subtitle hover:!bg-stone-100"
+            >
+              <mat-icon>more_vert</mat-icon>
+            </button>
 
+            <mat-menu #recipeMenu="matMenu">
+              <button mat-menu-item type="button" (click)="edit()">
+                <mat-icon>edit</mat-icon>
+                <span>Edit</span>
+              </button>
+
+              <button mat-menu-item type="button" (click)="deleteRecipe()">
+                <mat-icon class="text-danger!">delete</mat-icon>
+                <span>Delete</span>
+              </button>
+            </mat-menu>
+          }
         </div>
 
         <!-- Title, description, author -->

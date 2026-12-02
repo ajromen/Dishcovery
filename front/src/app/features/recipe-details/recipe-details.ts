@@ -5,8 +5,13 @@ import { ActivatedRoute, Params, Router, RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { MatButtonModule } from '@angular/material/button';
+import { MatMenuModule } from '@angular/material/menu';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { catchError, map, of, switchMap } from 'rxjs';
 import { RecipeApi } from '../../core/recipe/recipe-api';
+import { Auth } from '../../core/auth/auth';
+import { ConfirmDialog, ConfirmDialogData } from '../../shared/ui/confirm-dialog/confirm-dialog';
 
 const compactNumber = new Intl.NumberFormat('en', {
   notation: 'compact',
@@ -15,7 +20,16 @@ const compactNumber = new Intl.NumberFormat('en', {
 
 @Component({
   selector: 'app-recipe-details',
-  imports: [RouterLink, MatIconModule, MatProgressBarModule, DecimalPipe, DatePipe],
+  imports: [
+    RouterLink,
+    MatIconModule,
+    MatProgressBarModule,
+    MatButtonModule,
+    MatMenuModule,
+    MatDialogModule,
+    DecimalPipe,
+    DatePipe,
+  ],
   templateUrl: './recipe-details.html',
 })
 export class RecipeDetails {
@@ -23,6 +37,8 @@ export class RecipeDetails {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly snackBar = inject(MatSnackBar);
+  private readonly auth = inject(Auth);
+  private readonly dialog = inject(MatDialog);
 
   // undefined = loading, null = failed
   protected readonly recipe = toSignal(
@@ -36,6 +52,12 @@ export class RecipeDetails {
     const r = this.recipe();
     return r ? [r.coverImage, ...r.photos] : [];
   });
+
+  protected readonly canManage = computed(() => {
+    const r = this.recipe();
+    return !!r && r.author.id === this.auth.currentUserId();
+  });
+
   private readonly selectedImage = signal<string | null>(null);
   protected readonly activeImage = linkedSignal<string>(() => this.gallery()[0] ?? '');
 
@@ -97,6 +119,41 @@ export class RecipeDetails {
   }
   protected remix(): void {
     this.router.navigate(['/recipe/new'], { queryParams: { remixOf: this.recipe()?.id } });
+  }
+
+  protected edit(): void {
+    const r = this.recipe();
+    if (!r) return;
+    this.router.navigate(['/recipe', r.id, 'edit']);
+  }
+
+  protected deleteRecipe(): void {
+    const r = this.recipe();
+    if (!r) return;
+
+    this.dialog
+      .open<ConfirmDialog, ConfirmDialogData, boolean>(ConfirmDialog, {
+        width: '420px',
+        data: {
+          title: 'Delete recipe?',
+          message: `"${r.name}" will be permanently deleted. This cannot be undone.`,
+          confirmLabel: 'Delete',
+          destructive: true,
+        },
+      })
+      .afterClosed()
+      .subscribe((confirmed) => {
+        if (!confirmed) return;
+
+        this.api.deleteRecipe(r.id).subscribe({
+          next: () => {
+            this.snackBar.open('Recipe deleted.', undefined, { duration: 2500 });
+            this.router.navigate(['/profile', 'recipes']);
+          },
+          error: () =>
+            this.snackBar.open('Could not delete recipe.', 'Dismiss', { duration: 4000 }),
+        });
+      });
   }
   protected share(): void {
     navigator.clipboard
