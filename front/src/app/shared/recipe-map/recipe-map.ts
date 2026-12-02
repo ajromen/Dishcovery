@@ -1,10 +1,17 @@
 import {
-  afterNextRender, Component, DestroyRef, ElementRef,
-  effect, inject, input, signal, viewChild,
+  afterNextRender,
+  Component,
+  DestroyRef,
+  ElementRef,
+  effect,
+  inject,
+  input,
+  signal,
+  viewChild,
 } from '@angular/core';
 import { Router } from '@angular/router';
 import type * as Leaflet from 'leaflet';
-import { RecipeMapPoint } from '../../core/user/recipe-map.model';
+import { RecipeMapPoint } from '../../core/home/recipe-map-point';
 
 @Component({
   selector: 'app-recipe-map',
@@ -41,14 +48,19 @@ export class RecipeMap {
         const leaflet = await import('leaflet');
         if (this.destroyRef.destroyed) return;
         this.leaflet = leaflet;
-        this.map = leaflet.map(this.mapElement().nativeElement, {
-          scrollWheelZoom: false,
-        }).setView([20, 0], 2);
+        this.map = leaflet
+          .map(this.mapElement().nativeElement, {
+            scrollWheelZoom: false,
+          })
+          .setView([20, 0], 2);
 
-        leaflet.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-          maxZoom: 19,
-          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-        }).addTo(this.map);
+        leaflet
+          .tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution:
+              '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+          })
+          .addTo(this.map);
 
         this.markerLayer = leaflet.layerGroup().addTo(this.map);
         this.map.on('moveend', () => this.updateVisibleCounts());
@@ -69,9 +81,12 @@ export class RecipeMap {
   }
 
   private validLocations(): RecipeMapPoint[] {
-    return this.locations().filter(point =>
-      Number.isFinite(point.latitude) && Number.isFinite(point.longitude)
-      && Math.abs(point.latitude) <= 90 && Math.abs(point.longitude) <= 180
+    return this.locations().filter(
+      (point) =>
+        Number.isFinite(point.latitude) &&
+        Number.isFinite(point.longitude) &&
+        Math.abs(point.latitude) <= 90 &&
+        Math.abs(point.longitude) <= 180,
     );
   }
 
@@ -104,8 +119,14 @@ export class RecipeMap {
         const link = document.createElement('a');
         link.textContent = recipe.name + (recipe.canPrepare ? ' — Ready to cook' : '');
         link.href = this.router.serializeUrl(this.router.createUrlTree(['/recipe', recipe.id]));
-        link.addEventListener('click', event => {
-          if (event.button === 0 && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+        link.addEventListener('click', (event) => {
+          if (
+            event.button === 0 &&
+            !event.ctrlKey &&
+            !event.metaKey &&
+            !event.shiftKey &&
+            !event.altKey
+          ) {
             event.preventDefault();
             void this.router.navigate(['/recipe', recipe.id]);
           }
@@ -115,15 +136,18 @@ export class RecipeMap {
       }
       popup.append(list);
 
-      leaflet.marker([first.latitude, first.longitude], {
-        title: `${first.locationName}: ${recipes.length} recipes`,
-        icon: leaflet.divIcon({
-          className: 'recipe-map-marker',
-          html: String(recipes.length),
-          iconSize: [32, 32],
-          iconAnchor: [16, 16],
-        }),
-      }).bindPopup(popup).addTo(layer);
+      leaflet
+        .marker([first.latitude, first.longitude], {
+          title: `${first.locationName}: ${recipes.length} recipes`,
+          icon: leaflet.divIcon({
+            className: 'recipe-map-marker',
+            html: String(recipes.length),
+            iconSize: [32, 32],
+            iconAnchor: [16, 16],
+          }),
+        })
+        .bindPopup(popup)
+        .addTo(layer);
     }
     this.fitRecipes();
     this.updateVisibleCounts();
@@ -132,17 +156,19 @@ export class RecipeMap {
   private updateVisibleCounts(): void {
     if (!this.map) return;
     const bounds = this.map.getBounds();
-    const visible = this.validLocations().filter(point => bounds.contains([point.latitude, point.longitude]));
+    const visible = this.validLocations().filter((point) =>
+      bounds.contains([point.latitude, point.longitude]),
+    );
     this.nearbyCount.set(visible.length);
-    this.readyToCookCount.set(visible.filter(point => point.canPrepare).length);
+    this.readyToCookCount.set(visible.filter((point) => point.canPrepare).length);
   }
 
   private fitRecipes(): void {
     const points = this.validLocations();
     if (!this.map || !this.leaflet || points.length === 0) return;
-    const bounds = this.leaflet.latLngBounds(points.map(point =>
-      [point.latitude, point.longitude] as Leaflet.LatLngTuple
-    ));
+    const bounds = this.leaflet.latLngBounds(
+      points.map((point) => [point.latitude, point.longitude] as Leaflet.LatLngTuple),
+    );
     this.map.fitBounds(bounds, { padding: [24, 24], maxZoom: 13 });
   }
 
