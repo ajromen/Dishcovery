@@ -1,3 +1,74 @@
+@if (isHome()) {
+  <div class="recipe-card">
+    <div class="recipe-card-content">
+      <div class="recipe-image-wrapper">
+        <img [src]="recipe().coverImage || '/stakeReal.png'"
+             [alt]="recipe().name" class="recipe-image">
+        @if (recipe().prepTime !== null && recipe().prepTime !== undefined) {
+          <span class="prep-time">{{ recipe().prepTime }} min</span>
+        }
+      </div>
+
+      <div class="recipe-heading">
+        <h3 class="recipe-title">
+          <a class="recipe-link" [routerLink]="['/recipe', recipe().id]">
+            <span class="recipe-name" [title]="recipe().name">{{ recipe().name }}</span>
+          </a>
+        </h3>
+        <p class="recipe-author" [title]="'by ' + recipe().author.username">
+          by {{ recipe().author.username }}
+        </p>
+      </div>
+
+      <div class="grade-wrapper">
+        <div class="rating">
+          <span class="stars" role="img"
+                [attr.aria-label]="'Rating: ' + recipe().rating + ' out of 5'">
+            <span class="stars-empty" aria-hidden="true">★★★★★</span>
+            <span class="stars-filled" aria-hidden="true"
+                  [style.width.%]="ratingPercent()">★★★★★</span>
+          </span>
+          <span class="rating-value">{{ recipe().rating }}</span>
+        </div>
+        <div class="likes">
+          <span class="heart" aria-hidden="true">♥</span>
+          <span>{{ favoritesCount() }}</span>
+        </div>
+      </div>
+
+      <div class="tags-wrapper" aria-label="Recipe tags">
+        @for (item of tagLinks(); track item.tag.kind + ':' + item.tag.id) {
+          <span class="recipe-tag">{{ item.tag.name }}</span>
+        }
+        @if (hiddenTags().length > 0) {
+          <span class="recipe-tag recipe-tag-more"
+                [attr.aria-label]="hiddenTags().length + ' more tags. Open the recipe to see all tags.'"
+                title="Open the recipe to see all tags">+{{ hiddenTags().length }}</span>
+        }
+      </div>
+
+      @if (recipe().pantry; as pantry) {
+        <div class="ingredients-wrapper">
+          <div class="ingredients-summary">
+            <span>You have {{ pantryPercent() }} % of the required ingredients</span>
+          </div>
+          <div class="ingredients-progress" role="progressbar"
+               aria-label="Available ingredients" aria-valuemin="0" aria-valuemax="100"
+               [attr.aria-valuenow]="pantryPercent()">
+            <div class="ingredients-progress-fill" [style.width.%]="pantryPercent()"></div>
+          </div>
+          @if (pantry.total > 0 && pantry.missing.length === 0) {
+            <p>Ready to cook</p>
+          } @else if (pantry.missing.length > 0) {
+            <p class="missing-ingredients">
+              Missing: <span>{{ pantry.missing.join(', ') }}</span>
+            </p>
+          }
+        </div>
+      }
+    </div>
+  </div>
+} @else {
 <ng-template #likeButton>
   <button
     type="button"
@@ -178,8 +249,12 @@
             Missing:
             <span class="font-medium text-danger">{{ pantry.missing.join(', ') }}</span>
           </p>
+        } @else if (pantry.total > 0) {
+          <p class="text-sm font-medium text-title">Ready to cook</p>
         }
       </div>
     }
   </div>
 </article>
+
+}

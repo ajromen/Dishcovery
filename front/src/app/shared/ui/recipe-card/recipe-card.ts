@@ -2,9 +2,14 @@ import { Component, computed, input, linkedSignal, output } from '@angular/core'
 import { NgTemplateOutlet, DecimalPipe } from '@angular/common';
 import { Params, RouterLink } from '@angular/router';
 import { MatIcon } from '@angular/material/icon';
-import { LikeToggle, RecipeCardData } from './recipe-card-data';
+import { RecipeCardData } from '../../../core/recipe/recipe';
 import { MatButtonModule } from '@angular/material/button';
 import { MatMenuModule } from '@angular/material/menu';
+
+export interface LikeToggle {
+  recipeId: string;
+  liked: boolean;
+}
 
 const MAX_TAGS = 3;
 const compactNumber = new Intl.NumberFormat('en', {
@@ -16,11 +21,15 @@ const compactNumber = new Intl.NumberFormat('en', {
   selector: 'app-recipe-card',
   imports: [RouterLink, MatIcon, DecimalPipe, NgTemplateOutlet, MatButtonModule, MatMenuModule],
   templateUrl: './recipe-card.html',
+  styleUrl: './recipe-card.css',
+  host: { '[class.home-card]': 'isHome()' },
 })
 export class RecipeCard {
   readonly recipe = input.required<RecipeCardData>();
-  readonly variant = input<'compact' | 'wide'>('compact');
+  readonly variant = input<'compact' | 'wide' | 'home'>('compact');
   readonly likeToggled = output<LikeToggle>();
+
+  readonly isHome = computed(() => this.variant() === 'home');
 
   readonly isWide = computed(() => this.variant() === 'wide');
 

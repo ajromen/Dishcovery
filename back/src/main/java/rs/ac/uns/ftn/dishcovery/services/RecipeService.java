@@ -17,17 +17,20 @@ import rs.ac.uns.ftn.dishcovery.dto.recipe.RecipeSearchRequest;
 import rs.ac.uns.ftn.dishcovery.dto.recipe.RecipeSearchResult;
 import rs.ac.uns.ftn.dishcovery.models.Recipe;
 import rs.ac.uns.ftn.dishcovery.models.User;
+import rs.ac.uns.ftn.dishcovery.repositories.PantryRepository;
 import rs.ac.uns.ftn.dishcovery.repositories.RecipeRepository;
 
 @Service
 public class RecipeService {
-
     private final RecipeRepository recipeRepository;
+    private final PantryRepository pantryRepository;
     private final RecipeCardMapper cardMapper;
     private final EntityManager em;
 
-    public RecipeService(RecipeRepository recipeRepository, RecipeCardMapper cardMapper, EntityManager em) {
+    public RecipeService(RecipeRepository recipeRepository, PantryRepository pantryRepository,
+                         RecipeCardMapper cardMapper, EntityManager em) {
         this.recipeRepository = recipeRepository;
+        this.pantryRepository = pantryRepository;
         this.cardMapper = cardMapper;
         this.em = em;
     }
@@ -87,6 +90,95 @@ public class RecipeService {
                 .getResultList());
     }
 
+    @Transactional(readOnly = true)
+    public RecipeCardPage findNewest(int page, int size, UUID userId) {
+        if (page < 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "page must not be negative");
+        }
+        if (size < 1 || size > 100) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "page size must be between 1 and 100");
+        }
+
+        long offset = (long) page * size;
+        if (offset > Integer.MAX_VALUE) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Requested page is too large");
+        }
+
+        long totalElements = recipeRepository.countRecipes();
+        long totalPages = (totalElements + size - 1) / size;
+        if (offset >= totalElements) {
+            return new RecipeCardPage(List.of(), totalElements, totalPages, page, size);
+        }
+
+        List<Recipe> recipes = recipeRepository.findNewest(page, size);
+        List<RecipeCardResponse> content = toHomepageCards(recipes, userId);
+        return new RecipeCardPage(content, totalElements, totalPages, page, size);
+    }
+
+    @Transactional(readOnly = true)
+    public RecipeCardPage findMostPopular(int page, int size, UUID userId) {
+        if (page < 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "page must not be negative");
+        }
+        if (size < 1 || size > 100) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "page size must be between 1 and 100");
+        }
+
+        long offset = (long) page * size;
+        if (offset > Integer.MAX_VALUE) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Requested page is too large");
+        }
+
+        long totalElements = recipeRepository.countRecipes();
+        long totalPages = (totalElements + size - 1) / size;
+        if (offset >= totalElements) {
+            return new RecipeCardPage(List.of(), totalElements, totalPages, page, size);
+        }
+
+        List<Recipe> recipes = recipeRepository.findMostPopular(page, size);
+        List<RecipeCardResponse> content = toHomepageCards(recipes, userId);
+        return new RecipeCardPage(content, totalElements, totalPages, page, size);
+    }
+
+    @Transactional(readOnly = true)
+    public RecipeCardPage findReadyToCook(int page, int size, UUID userId) {
+        if (page < 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "page must not be negative");
+        }
+        if (size < 1 || size > 100) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "page size must be between 1 and 100");
+        }
+
+        long offset = (long) page * size;
+        if (offset > Integer.MAX_VALUE) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Requested page is too large");
+        }
+
+        long totalElements = recipeRepository.countReadyToCook(userId);
+        long totalPages = (totalElements + size - 1) / size;
+        if (offset >= totalElements) {
+            return new RecipeCardPage(List.of(), totalElements, totalPages, page, size);
+        }
+
+        List<Recipe> recipes = recipeRepository.findReadyToCook(userId, page, size);
+        List<RecipeCardResponse> content = toHomepageCards(recipes, userId);
+        return new RecipeCardPage(content, totalElements, totalPages, page, size);
+    }
+
+    private List<RecipeCardResponse> toHomepageCards(List<Recipe> recipes, UUID userId) {
+        Set<Long> availableIngredientIds = new HashSet<>(
+                pantryRepository.findAvailableIngredientsIds(userId));
+        List<UUID> recipeIds = recipes.stream().map(Recipe::getId).toList();
+        Set<UUID> liked = likedAmong(userId, recipeIds);
+
+        return recipes.stream().map(recipe -> {
+            Set<Long> missingIngredientIds = recipe.getIngredients().stream()
+                    .map(item -> item.getIngredient().getId())
+                    .filter(id -> !availableIngredientIds.contains(id))
+                    .collect(Collectors.toSet());
+            return cardMapper.toCard(recipe, liked.contains(recipe.getId()), missingIngredientIds);
+        }).toList();
+    }
 
     @Transactional
     public LikeResponse setLiked(UUID userId, UUID recipeId, boolean liked) {

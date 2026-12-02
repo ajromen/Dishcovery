@@ -16,7 +16,7 @@ import rs.ac.uns.ftn.dishcovery.services.RecipeService;
 @RequestMapping("/api/recipes")
 @RequiredArgsConstructor
 public class RecipeController {
-    public final RecipeService recipeService;
+    private final RecipeService recipeService;
     private final CurrentUserService currentUserService;
     private final RecipeDetailsService detailsService;
 
@@ -48,12 +48,30 @@ public class RecipeController {
         return detailsService.getById(recipeId, userId);
     }
 
+    @GetMapping("/newest")
+    public RecipeCardPage findNewest(@RequestParam (defaultValue = "0") int page, @RequestParam (defaultValue = "8") int size, Principal principal){
+        UUID userId=currentUserService.requireUserId(principal);
+        return recipeService.findNewest(page, size,userId);
+    }
+
+    @GetMapping("/popular")
+    public RecipeCardPage findMostPopular(@RequestParam (defaultValue="0") int page, @RequestParam (defaultValue="8") int size, Principal principal){
+        UUID userId=currentUserService.requireUserId(principal);
+        return recipeService.findMostPopular(page, size, userId);
+    }
+
+    @GetMapping("/ready-to-cook")
+    public RecipeCardPage findReadyToCook(@RequestParam (defaultValue = "0") int page, @RequestParam (defaultValue = "8") int size, Principal principal){
+        UUID userId=currentUserService.requireUserId(principal);
+        return recipeService.findReadyToCook(page, size, userId);
+    }
+
     @GetMapping("/user/{userId}")
     public RecipeCardPage byUser(@PathVariable UUID userId,
                                  @RequestParam(defaultValue = "0") int page,
                                  @RequestParam(defaultValue = "6") int size,
                                  Principal principal) {
-        return recipeService.findByAuthor(userId, UUID.fromString(principal.getName()), page, size);
+        return recipeService.findByAuthor(userId, currentUserService.requireUserId(principal), page, size);
     }
 
     @GetMapping("/liked")

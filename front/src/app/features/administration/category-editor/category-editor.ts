@@ -11,12 +11,12 @@ import { MatInputModule } from '@angular/material/input';
 import { MatListModule } from '@angular/material/list';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatToolbarModule } from '@angular/material/toolbar';
+import { AdministrationApi } from '../../../core/administration/administration-api';
 import {
-  AdministrationApi,
   AdditionRequest,
   AdminItem,
   AdminItemData,
-} from '../../../core/administration/administration-api';
+} from '../../../core/administration/administration';
 
 interface CategorySettings {
   title: string;

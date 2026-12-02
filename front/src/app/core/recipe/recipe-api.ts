@@ -1,38 +1,51 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { API_URL } from '../api/api-config';
-import { RecipePage } from '../../shared/ui/recipe-card/recipe-card-data';
 import { Observable } from 'rxjs';
-import { RecipeDetailsData } from '../../features/recipe-details/recipe-details-data';
+import { API_URL } from '../api-config';
+import { RecipeDetailsData, RecipePage } from './recipe';
 
 @Injectable({ providedIn: 'root' })
 export class RecipeApi {
-  private http = inject(HttpClient);
+  private readonly http = inject(HttpClient);
+  private readonly baseUrl = `${API_URL}/recipes`;
 
-  byUser(userId: string, page: number, size: number) {
-    const params = new HttpParams().set('page', page).set('size', size);
-    return this.http.get<RecipePage>(`${API_URL}/recipes/user/${userId}`, { params });
+  getNewest(page = 0, size = 8): Observable<RecipePage> {
+    return this.http.get<RecipePage>(`${this.baseUrl}/newest`, { params: { page, size } });
   }
 
-  likedByCurrentUser(page: number, size: number) {
-    const params = new HttpParams().set('page', page).set('size', size);
-    return this.http.get<RecipePage>(`${API_URL}/recipes/liked`, { params });
+  getMostPopular(page = 0, size = 8): Observable<RecipePage> {
+    return this.http.get<RecipePage>(`${this.baseUrl}/popular`, { params: { page, size } });
   }
 
-  setLike(recipeId: string, liked: boolean) {
-    return this.http.put(`${API_URL}/recipes/${recipeId}/like`, { liked });
+  getReadyToCook(page = 0, size = 8): Observable<RecipePage> {
+    return this.http.get<RecipePage>(`${this.baseUrl}/ready-to-cook`, { params: { page, size } });
   }
 
-  recentlyViewedByCurrentUser(page: number, size: number) {
-    const params = new HttpParams().set('page', page).set('size', size);
-    return this.http.get<RecipePage>(`${API_URL}/recipes/recently-viewed`, { params });
+  getByUser(userId: string, page: number, size: number): Observable<RecipePage> {
+    return this.http.get<RecipePage>(`${this.baseUrl}/user/${userId}`, {
+      params: { page, size },
+    });
+  }
+
+  getLiked(page: number, size: number): Observable<RecipePage> {
+    return this.http.get<RecipePage>(`${this.baseUrl}/liked`, { params: { page, size } });
+  }
+
+  getRecentlyViewed(page: number, size: number): Observable<RecipePage> {
+    return this.http.get<RecipePage>(`${this.baseUrl}/recently-viewed`, {
+      params: { page, size },
+    });
+  }
+
+  getById(id: string): Observable<RecipeDetailsData> {
+    return this.http.get<RecipeDetailsData>(`${this.baseUrl}/${id}`);
+  }
+
+  setLike(recipeId: string, liked: boolean): Observable<void> {
+    return this.http.put<void>(`${this.baseUrl}/${recipeId}/like`, { liked });
   }
 
   addRecentlyViewed(recipeId: string): Observable<void> {
-    return this.http.post<void>(`${API_URL}/${recipeId}/recently-viewed`, {});
-  }
-
-  getById(id: string) {
-    return this.http.get<RecipeDetailsData>(`${API_URL}/recipes/${id}`);
+    return this.http.post<void>(`${this.baseUrl}/${recipeId}/recently-viewed`, {});
   }
 }
