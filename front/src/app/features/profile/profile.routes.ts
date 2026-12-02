@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 import { ProfileLayout } from './profile-layout/profile-layout';
-import { ownProfileOnly } from './guards/own-profile-only.guard';
+import { ownProfileOnlyGuard } from './own-profile-only-guard';
 
 export const PROFILE_ROUTES: Routes = [
   {
@@ -12,33 +12,33 @@ export const PROFILE_ROUTES: Routes = [
       {
         path: 'info',
         title: 'Personal info',
-        loadComponent: () => import('./pages/info/info').then((m) => m.Info),
+        loadComponent: () => import('./info/info').then((m) => m.Info),
       },
       {
         path: 'recipes',
         title: 'Recipes',
-        loadComponent: () => import('./pages/recipes/recipes').then((m) => m.Recipes),
+        loadComponent: () => import('./recipes/recipes').then((m) => m.Recipes),
       },
 
       {
         path: '',
-        canActivate: [ownProfileOnly],
+        canActivate: [ownProfileOnlyGuard],
         children: [
           {
             path: 'history',
             title: 'History',
-            loadComponent: () => import('./pages/history/history').then((m) => m.History),
+            loadComponent: () => import('./history/history').then((m) => m.History),
           },
           {
             path: 'liked-recipes',
             title: 'Liked Recipes',
             loadComponent: () =>
-              import('./pages/liked-recipes/liked-recipes').then((m) => m.LikedRecipes),
+              import('./liked-recipes/liked-recipes').then((m) => m.LikedRecipes),
           },
           {
             path: 'pantry',
             title: 'My Pantry',
-            loadComponent: () => import('./pages/pantry/pantry').then((m) => m.Pantry),
+            loadComponent: () => import('./pantry/pantry').then((m) => m.Pantry),
           },
         ],
       },

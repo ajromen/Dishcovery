@@ -10,10 +10,10 @@ import {
 import { RecipeCard } from '../../shared/ui/recipe-card/recipe-card';
 import { RecipeMap } from '../../shared/recipe-map/recipe-map';
 import { RecipeApi } from '../../core/recipe/recipe-api';
-import { RecipeCardData } from '../../shared/ui/recipe-card/recipe-card-data';
-import { HomeApi } from '../../core/services/home-api.service';
-import { RecipeMapPoint } from '../../core/user/recipe-map.model';
-import { HomeStatsResponse } from '../../core/user/home-stats.model';
+import { RecipeCardData } from '../../core/recipe/recipe';
+import { HomeApi } from '../../core/home/home-api';
+import { RecipeMapPoint } from '../../core/home/recipe-map-point';
+import { HomeStatsResponse } from '../../core/home/home-stats';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 @Component({
   selector: 'app-home',
@@ -47,97 +47,90 @@ export class Home {
   private readonly recipeTracks = viewChildren<ElementRef<HTMLDivElement>>('recipeTrack');
   private readonly destroyRef = inject(DestroyRef);
 
+  private readonly recipeApi = inject(RecipeApi);
 
-  private readonly recipeApi=inject(RecipeApi);
+  protected readonly newestRecipes = signal<RecipeCardData[]>([]);
+  protected readonly newestLoading = signal(false);
+  protected readonly newestError = signal<string | null>(null);
 
-  protected readonly newestRecipes=signal<RecipeCardData[]>([]);
-  protected readonly newestLoading=signal(false);
-  protected readonly newestError=signal<string|null>(null);
+  protected readonly popularRecipes = signal<RecipeCardData[]>([]);
+  protected readonly popularLoading = signal(false);
+  protected readonly popularError = signal<string | null>(null);
 
-  protected readonly popularRecipes=signal<RecipeCardData[]>([]);
-  protected readonly popularLoading=signal(false);
-  protected readonly popularError=signal<string|null>(null);
-
-  protected readonly readyToCookRecipes=signal<RecipeCardData[]>([]);
-  protected readonly readyToCookLoading=signal(false);
-  protected readonly readyToCookError=signal<string | null>(null);
-
+  protected readonly readyToCookRecipes = signal<RecipeCardData[]>([]);
+  protected readonly readyToCookLoading = signal(false);
+  protected readonly readyToCookError = signal<string | null>(null);
 
   private readonly homeApi = inject(HomeApi);
 
-  protected readonly homeStats =signal<HomeStatsResponse | null>(null);
+  protected readonly homeStats = signal<HomeStatsResponse | null>(null);
 
   protected readonly statsLoading = signal(false);
   protected readonly statsError = signal<string | null>(null);
 
-  private loadNewestRecipes():void{
+  private loadNewestRecipes(): void {
     this.newestLoading.set(true);
     this.newestError.set(null);
 
     this.recipeApi.getNewest().subscribe({
-      next:(response)=>{
+      next: (response) => {
         this.newestRecipes.set(response.content);
         this.newestLoading.set(false);
       },
-      error:()=>{
+      error: () => {
         this.newestError.set('Could not load the newest recipes');
         this.newestLoading.set(false);
-      }
-    })
+      },
+    });
   }
 
-  private loadPopularRecipes():void{
+  private loadPopularRecipes(): void {
     this.popularLoading.set(true);
     this.popularError.set(null);
 
     this.recipeApi.getMostPopular().subscribe({
-      next:(response)=>{
+      next: (response) => {
         this.popularRecipes.set(response.content);
         this.popularLoading.set(false);
       },
-      error:()=>{
+      error: () => {
         this.popularError.set('Could not load the most popular recipes ');
         this.popularLoading.set(false);
-      }
-    })
+      },
+    });
   }
 
-  private loadReadyToCookRecipes():void{
+  private loadReadyToCookRecipes(): void {
     this.readyToCookLoading.set(true);
     this.readyToCookError.set(null);
 
     this.recipeApi.getReadyToCook().subscribe({
-      next:(response)=>{
+      next: (response) => {
         this.readyToCookRecipes.set(response.content);
         this.readyToCookLoading.set(false);
-
       },
-      error:()=>{
+      error: () => {
         this.readyToCookError.set('Could not load ready to cook recipes');
         this.readyToCookLoading.set(false);
-            }
-    })
+      },
+    });
   }
 
-
   private loadHomeStats(): void {
-  this.statsLoading.set(true);
-  this.statsError.set(null);
+    this.statsLoading.set(true);
+    this.statsError.set(null);
 
-  this.homeApi.getStats().subscribe({
-    next: (response) => {
-      this.homeStats.set(response);
-      this.statsLoading.set(false);
-    },
-    error: () => {
-      this.statsError.set('Could not load your statistics.');
-      this.statsLoading.set(false);
-    },
-  });
-}
-
-
-
+    this.homeApi.getStats().subscribe({
+      next: (response) => {
+        this.homeStats.set(response);
+        this.statsLoading.set(false);
+      },
+      error: () => {
+        this.statsError.set('Could not load your statistics.');
+        this.statsLoading.set(false);
+      },
+    });
+  }
 
   protected readonly mapRecipes = signal<RecipeMapPoint[]>([]);
   protected readonly mapLoading = signal(false);
@@ -146,16 +139,19 @@ export class Home {
   private loadMapRecipes(): void {
     this.mapLoading.set(true);
     this.mapError.set(null);
-    this.homeApi.getMapRecipes().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: recipes => {
-        this.mapRecipes.set(recipes);
-        this.mapLoading.set(false);
-      },
-      error: () => {
-        this.mapError.set('Could not load recipe locations.');
-        this.mapLoading.set(false);
-      }
-    });
+    this.homeApi
+      .getMapRecipes()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (recipes) => {
+          this.mapRecipes.set(recipes);
+          this.mapLoading.set(false);
+        },
+        error: () => {
+          this.mapError.set('Could not load recipe locations.');
+          this.mapLoading.set(false);
+        },
+      });
   }
 
   constructor() {
@@ -164,9 +160,6 @@ export class Home {
     this.loadPopularRecipes();
     this.loadReadyToCookRecipes();
     this.loadHomeStats();
-
-
-
 
     afterNextRender(() => {
       const observer = new ResizeObserver(() => {
