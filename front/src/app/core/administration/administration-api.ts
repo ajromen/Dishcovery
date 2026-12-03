@@ -14,12 +14,14 @@ export interface AdminItemRequest {
   timeRequired: boolean | undefined;
 }
 
+
 export interface AdditionRequest {
   id: number;
   proposedName: string;
   explanation: string;
   requestType: string;
 }
+
 
 @Injectable({ providedIn: 'root' })
 export class AdministrationApi {

@@ -23,12 +23,14 @@ public class AdditionRequestController {
         this.additionRequestService = additionRequestService;
     }
 
+
     @GetMapping
     public List<AdditionRequestResponse> getPendingRequests() {
         return additionRequestService.getPendingRequests().stream()
                 .map(this::toResponse)
                 .toList();
     }
+
 
     @PostMapping("/{id}/approve")
     public ResponseEntity<AdditionRequestResponse> approveRequest(@PathVariable Long id) {
@@ -39,6 +41,7 @@ public class AdditionRequestController {
         return ResponseEntity.ok(toResponse(request.get()));
     }
 
+
     @PostMapping("/{id}/reject")
     public ResponseEntity<AdditionRequestResponse> rejectRequest(@PathVariable Long id) {
         Optional<AdditionRequest> request = additionRequestService.rejectRequest(id);
@@ -48,6 +51,7 @@ public class AdditionRequestController {
         return ResponseEntity.ok(toResponse(request.get()));
     }
 
+    
     private AdditionRequestResponse toResponse(AdditionRequest request) {
         return new AdditionRequestResponse(
                 request.getId(),
