@@ -1,12 +1,14 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { map, Observable } from 'rxjs';
 import { API_URL } from '../api-config';
 import {
   CategoryOption,
   CategoryRequestData,
   CategoryRequestResult,
   MeasuringUnitData,
+  PreparationTypeData,
+  RecipeFiltersData,
 } from './category';
 
 @Injectable({ providedIn: 'root' })
@@ -27,6 +29,12 @@ export class CategoryApi {
 
   getMeasuringUnits(): Observable<MeasuringUnitData[]> {
     return this.http.get<MeasuringUnitData[]>(`${API_URL}/measuring-units`);
+  }
+
+  getPreparationTypes(): Observable<PreparationTypeData[]> {
+    return this.http
+      .get<RecipeFiltersData>(`${API_URL}/recipe-filters`)
+      .pipe(map((filters) => filters.preparationTypes ?? []));
   }
 
   requestCategory(data: CategoryRequestData): Observable<CategoryRequestResult> {

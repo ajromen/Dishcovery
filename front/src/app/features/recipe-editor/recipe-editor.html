@@ -216,6 +216,195 @@
           }
         </section>
 
+        <!-- Preparation steps -->
+        <section class="flex flex-col gap-4 rounded-xl border border-border bg-white p-5">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h2 class="font-heading text-xl font-bold text-title">Preparation steps</h2>
+              <p class="mt-1 text-sm text-subtitle">
+                Break the recipe into ordered steps. Add the method, timing and photos for each one.
+              </p>
+            </div>
+
+            <button mat-stroked-button type="button" (click)="addStep()">
+              <mat-icon>add</mat-icon>
+              Add step
+            </button>
+          </div>
+
+          @if (steps.length === 0) {
+            <p class="rounded-lg bg-background px-4 py-3 text-sm text-subtitle">
+              No preparation steps added yet.
+            </p>
+          } @else {
+            <div formArrayName="steps" class="flex flex-col gap-4">
+              @for (step of steps.controls; track step; let i = $index) {
+                <div
+                  [formGroupName]="i"
+                  class="flex flex-col gap-3 rounded-lg border border-border bg-background/60 p-3"
+                >
+                  <div class="flex items-center justify-between gap-2">
+                    <span
+                      class="flex items-center gap-2 font-heading text-base font-bold text-title"
+                    >
+                      <span
+                        class="flex size-7 items-center justify-center rounded-full bg-primary text-sm text-white"
+                      >
+                        {{ i + 1 }}
+                      </span>
+                      Step {{ i + 1 }}
+                    </span>
+
+                    <div class="flex items-center gap-1">
+                      <button
+                        mat-icon-button
+                        type="button"
+                        aria-label="Move step up"
+                        [disabled]="i === 0"
+                        (click)="moveStep(i, -1)"
+                      >
+                        <mat-icon>arrow_upward</mat-icon>
+                      </button>
+                      <button
+                        mat-icon-button
+                        type="button"
+                        aria-label="Move step down"
+                        [disabled]="i === steps.length - 1"
+                        (click)="moveStep(i, 1)"
+                      >
+                        <mat-icon>arrow_downward</mat-icon>
+                      </button>
+                      <button
+                        mat-icon-button
+                        type="button"
+                        class="!text-subtitle hover:!text-danger"
+                        aria-label="Remove step"
+                        (click)="removeStep(i)"
+                      >
+                        <mat-icon>delete</mat-icon>
+                      </button>
+                    </div>
+                  </div>
+
+                  <mat-form-field class="w-full">
+                    <mat-label>Step title</mat-label>
+                    <input
+                      matInput
+                      formControlName="title"
+                      maxlength="200"
+                      placeholder="e.g. Prepare the dough"
+                    />
+                    @if (step.controls.title.hasError('maxlength')) {
+                      <mat-error>At most 200 characters.</mat-error>
+                    }
+                  </mat-form-field>
+                  @if (step.controls.title.touched && !step.controls.title.value.trim()) {
+                    <p class="-mt-2 text-xs font-medium text-danger">Step title is required.</p>
+                  }
+
+                  <mat-form-field class="w-full">
+                    <mat-label>Explanation</mat-label>
+                    <textarea
+                      matInput
+                      rows="3"
+                      formControlName="description"
+                      maxlength="2000"
+                      placeholder="Describe what to do in this step."
+                    ></textarea>
+                    <mat-hint align="end"
+                      >{{ step.controls.description.value.length }} / 2000</mat-hint
+                    >
+                    @if (step.controls.description.hasError('maxlength')) {
+                      <mat-error>At most 2000 characters.</mat-error>
+                    }
+                  </mat-form-field>
+
+                  <div class="grid gap-3 sm:grid-cols-2">
+                    <mat-form-field>
+                      <mat-label>Preparation type</mat-label>
+                      <mat-select formControlName="preparationTypeId" placeholder="Select a type">
+                        @for (type of preparationTypes(); track type.id) {
+                          <mat-option [value]="type.id">{{ type.name }}</mat-option>
+                        }
+                      </mat-select>
+                    </mat-form-field>
+                    @if (
+                      step.controls.preparationTypeId.touched &&
+                      step.controls.preparationTypeId.value === null
+                    ) {
+                      <p class="text-xs font-medium text-danger">Preparation type is required.</p>
+                    }
+
+                    <mat-form-field>
+                      <mat-label>Duration</mat-label>
+                      <input matInput type="number" min="1" formControlName="duration" />
+                      <mat-hint>
+                        {{
+                          stepNeedsDuration(step.controls.preparationTypeId.value)
+                            ? 'Required for this preparation type'
+                            : 'Optional for this preparation type'
+                        }}
+                      </mat-hint>
+                    </mat-form-field>
+                  </div>
+                  @if (step.hasError('durationRequired')) {
+                    <p class="-mt-2 text-xs font-medium text-danger">
+                      Duration is required for this preparation type.
+                    </p>
+                  }
+
+                  <div class="flex flex-col gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="text-sm font-semibold text-subtitle">Step photos</span>
+                      <span class="text-xs text-muted">
+                        {{ stepPhotos(i).length }} / {{ maxStepPhotos }}
+                      </span>
+                    </div>
+
+                    <div class="flex flex-wrap gap-2">
+                      @for (photo of stepPhotos(i); track photo.id) {
+                        <div
+                          class="relative size-20 overflow-hidden rounded-lg border border-border"
+                        >
+                          <img [src]="photo.url" alt="" class="h-full w-full object-cover" />
+                          <button
+                            type="button"
+                            class="absolute right-1 top-1 rounded bg-black/60 p-0.5 text-white hover:bg-black/80"
+                            aria-label="Remove step photo"
+                            (click)="removeStepPhoto(i, photo.id)"
+                          >
+                            <mat-icon class="!size-3.5 !text-sm">close</mat-icon>
+                          </button>
+                        </div>
+                      }
+
+                      @if (stepPhotos(i).length < maxStepPhotos) {
+                        <button
+                          type="button"
+                          class="flex size-20 flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed border-border bg-white text-subtitle transition hover:border-primary hover:text-primary"
+                          (click)="stepPhotoInput.click()"
+                        >
+                          <mat-icon>add_photo_alternate</mat-icon>
+                          <span class="text-[11px] font-semibold">Add photo</span>
+                        </button>
+                      }
+                    </div>
+
+                    <input
+                      #stepPhotoInput
+                      type="file"
+                      class="hidden"
+                      multiple
+                      [accept]="accept"
+                      (change)="onStepPhotosSelected($event, i)"
+                    />
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        </section>
+
         <!-- Photos and video -->
         <section class="flex flex-col gap-4 rounded-xl border border-border bg-white p-5">
           <div class="flex flex-wrap items-start justify-between gap-3">
@@ -388,12 +577,6 @@
           </div>
 
           <div class="grid grid-cols-2 gap-3">
-            <mat-form-field>
-              <mat-label>Prep time</mat-label>
-              <input matInput type="number" min="0" formControlName="prepTime" />
-              <mat-hint>minutes</mat-hint>
-            </mat-form-field>
-
             <mat-form-field>
               <mat-label>Portions</mat-label>
               <input matInput type="number" min="1" max="1000" formControlName="portions" />

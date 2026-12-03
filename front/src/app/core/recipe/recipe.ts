@@ -63,6 +63,7 @@ export interface RecipeIngredient {
   brand?: string;
   amount: number | null;
   unit?: string;
+  inPantry?: boolean;
 }
 
 export interface RecipeStep {
@@ -107,6 +108,14 @@ export interface RecipeIngredientInput {
   unitId: number | null;
 }
 
+export interface RecipeStepInput {
+  title: string;
+  description?: string | null;
+  preparationTypeId: number;
+  duration: number | null;
+  photoIds: string[];
+}
+
 export interface RecipeUpsertData {
   name: string;
   description?: string | null;
@@ -117,6 +126,7 @@ export interface RecipeUpsertData {
   mealTypeIds: number[];
   dietIds: number[];
   ingredients: RecipeIngredientInput[];
+  steps: RecipeStepInput[];
   imageIds: string[];
   coverImageId: string;
   country?: string | null;

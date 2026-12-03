@@ -95,6 +95,15 @@ export class RecipeDetails {
     }));
   });
 
+  protected readonly isScaled = computed(() => {
+    const r = this.recipe();
+    return !!r && this.portions() !== r.portions;
+  });
+
+  protected readonly showsPantryStatus = computed(() =>
+    (this.recipe()?.ingredients ?? []).some((ingredient) => ingredient.inPantry !== undefined),
+  );
+
   protected changePortions(delta: number): void {
     this.portions.update((p) => Math.max(1, p + delta));
   }
