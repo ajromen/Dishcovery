@@ -29,8 +29,6 @@ services:
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
       SPRING_JPA_DEFER_DATASOURCE_INITIALIZATION: "true"
       SPRING_SQL_INIT_MODE: always
-      SPRING_MAIL_HOST: mailpit
-      SPRING_MAIL_PORT: 1025
       JWT_SECRET: ${JWT_SECRET}
     ports:
       - "8080:8080"
@@ -38,12 +36,6 @@ services:
       postgres:
         condition: service_healthy
 
-  mailpit:
-    image: axllent/mailpit
-    container_name: dishcovery-mailpit
-    ports:
-      - "1025:1025"
-      - "8025:8025"
 
 volumes:
   dishcovery-db-data:

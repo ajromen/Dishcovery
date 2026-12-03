@@ -1,6 +1,6 @@
-import { ChangeDetectorRef, Component, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormControl, FormGroup, FormGroupDirective, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatCheckboxModule } from '@angular/material/checkbox';
@@ -17,6 +17,7 @@ import {
   AdminItemResponse,
   AdminItemRequest,
 } from '../../../core/administration/administration-api';
+
 
 interface CategorySettings {
   title: string;
@@ -99,6 +100,7 @@ export class CategoryEditor {
   editingId: number | null = null;
   items: AdminItemResponse[] = [];
   additionRequests: AdditionRequest[] = [];
+  @ViewChild(FormGroupDirective) private formDirective?: FormGroupDirective;
 
   readonly form = new FormGroup({
     name: new FormControl('', {
@@ -193,9 +195,15 @@ export class CategoryEditor {
   }
 
   cancelEdit(): void {
-    this.editingId = null;
-    this.form.reset({ name: '', timeRequired: false });
+  this.editingId = null;
+  const emptyForm = { name: '', timeRequired: false };
+
+  if (this.formDirective) {
+    this.formDirective.resetForm(emptyForm);
+  } else {
+    this.form.reset(emptyForm);
   }
+}
 
   delete(item: AdminItemResponse): void {
     this.api.deleteItem(this.endpoint, item.id).subscribe({
