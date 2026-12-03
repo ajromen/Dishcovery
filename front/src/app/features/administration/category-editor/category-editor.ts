@@ -1,6 +1,6 @@
-import { ChangeDetectorRef, Component, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormControl, FormGroup, FormGroupDirective, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatCheckboxModule } from '@angular/material/checkbox';
@@ -11,12 +11,12 @@ import { MatInputModule } from '@angular/material/input';
 import { MatListModule } from '@angular/material/list';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatToolbarModule } from '@angular/material/toolbar';
-import { AdministrationApi } from '../../../core/administration/administration-api';
 import {
+  AdministrationApi,
   AdditionRequest,
-  AdminItem,
-  AdminItemData,
-} from '../../../core/administration/administration';
+  AdminItemResponse,
+  AdminItemRequest,
+} from '../../../core/administration/administration-api';
 
 interface CategorySettings {
   title: string;
@@ -97,8 +97,9 @@ export class CategoryEditor {
   isLoading = false;
   errorMessage = '';
   editingId: number | null = null;
-  items: AdminItem[] = [];
+  items: AdminItemResponse[] = [];
   additionRequests: AdditionRequest[] = [];
+  @ViewChild(FormGroupDirective) private formDirective?: FormGroupDirective;
 
   readonly form = new FormGroup({
     name: new FormControl('', {
@@ -164,7 +165,7 @@ export class CategoryEditor {
       return;
     }
 
-    const item: AdminItemData = {
+    const item: AdminItemRequest = {
       name: this.form.controls.name.value,
       timeRequired: undefined,
     };
@@ -187,17 +188,23 @@ export class CategoryEditor {
     });
   }
 
-  edit(item: AdminItem): void {
+  edit(item: AdminItemResponse): void {
     this.editingId = item.id;
     this.form.setValue({ name: item.name, timeRequired: item.timeRequired === true });
   }
 
   cancelEdit(): void {
-    this.editingId = null;
-    this.form.reset({ name: '', timeRequired: false });
-  }
+  this.editingId = null;
+  const emptyForm = { name: '', timeRequired: false };
 
-  delete(item: AdminItem): void {
+  if (this.formDirective) {
+    this.formDirective.resetForm(emptyForm);
+  } else {
+    this.form.reset(emptyForm);
+  }
+}
+
+  delete(item: AdminItemResponse): void {
     this.api.deleteItem(this.endpoint, item.id).subscribe({
       next: () => this.loadData(),
       error: () => this.showDeleteError(),

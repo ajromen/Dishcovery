@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import rs.ac.uns.ftn.dishcovery.dto.admin.AdminItemResponse;
 import rs.ac.uns.ftn.dishcovery.models.MealType;
 import rs.ac.uns.ftn.dishcovery.services.MealTypeService;
 
@@ -27,41 +28,41 @@ public class MealTypeController {
     }
 
     @GetMapping
-    public List<MealType> getAllMealTypes() {
-        return mealTypeService.getAllMealTypes();
+    public List<AdminItemResponse> getAllMealTypes() {
+        return mealTypeService.getAllMealTypes().stream().map(this::toResponse).toList();
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<MealType> getMealTypeById(@PathVariable("id") Long id) {
+    public ResponseEntity<AdminItemResponse> getMealTypeById(@PathVariable("id") Long id) {
         MealType mealType = mealTypeService.getMealTypeById(id);
         if (mealType == null) {
             return new ResponseEntity<>(HttpStatus.NOT_FOUND);
         }
-        return new ResponseEntity<>(mealType, HttpStatus.OK);
+        return new ResponseEntity<>(toResponse(mealType), HttpStatus.OK);
     }
 
     @PostMapping
-    public ResponseEntity<MealType> createMealType(@RequestBody MealType mealType) {
+    public ResponseEntity<?> createMealType(@RequestBody MealType mealType) {
         try {
             MealType createdMealType = mealTypeService.createMealType(mealType);
-            return new ResponseEntity<>(createdMealType, HttpStatus.CREATED);
+            return new ResponseEntity<>(toResponse(createdMealType), HttpStatus.CREATED);
         } catch (IllegalArgumentException e) {
-            return new ResponseEntity(e.getMessage(), HttpStatus.BAD_REQUEST);
+            return new ResponseEntity<>(e.getMessage(), HttpStatus.BAD_REQUEST);
         }
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<MealType> updateMealType(
+    public ResponseEntity<?> updateMealType(
             @PathVariable("id") Long id,
             @RequestBody MealType mealType
     ) {
         try {
             MealType updated = mealTypeService.updateMealType(id, mealType);
-            return new ResponseEntity<>(updated, HttpStatus.OK);
+            return new ResponseEntity<>(toResponse(updated), HttpStatus.OK);
         } catch (IllegalArgumentException e) {
-            return new ResponseEntity(e.getMessage(), HttpStatus.BAD_REQUEST);
+            return new ResponseEntity<>(e.getMessage(), HttpStatus.BAD_REQUEST);
         } catch (NoSuchElementException e) {
-            return new ResponseEntity(e.getMessage(), HttpStatus.NOT_FOUND);
+            return new ResponseEntity<>(e.getMessage(), HttpStatus.NOT_FOUND);
         }
     }
 
@@ -73,5 +74,9 @@ public class MealTypeController {
         } catch (NoSuchElementException e) {
             return new ResponseEntity(e.getMessage(), HttpStatus.NOT_FOUND);
         }
+    }
+
+    private AdminItemResponse toResponse(MealType mealType) {
+        return new AdminItemResponse(mealType.getId(), mealType.getName());
     }
 }

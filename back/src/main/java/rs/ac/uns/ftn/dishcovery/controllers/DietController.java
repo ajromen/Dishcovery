@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import rs.ac.uns.ftn.dishcovery.dto.admin.AdminItemResponse;
 import rs.ac.uns.ftn.dishcovery.models.Diet;
 import rs.ac.uns.ftn.dishcovery.services.DietService;
 
@@ -27,41 +28,41 @@ public class DietController {
     }
 
     @GetMapping
-    public List<Diet> getAllDiets() {
-        return dietService.getAllDiets();
+    public List<AdminItemResponse> getAllDiets() {
+        return dietService.getAllDiets().stream().map(this::toResponse).toList();
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Diet> getDietById(@PathVariable("id") Long id) {
+    public ResponseEntity<AdminItemResponse> getDietById(@PathVariable("id") Long id) {
         Diet diet = dietService.getDietById(id);
         if (diet == null) {
             return new ResponseEntity<>(HttpStatus.NOT_FOUND);
         }
-        return new ResponseEntity<>(diet, HttpStatus.OK);
+        return new ResponseEntity<>(toResponse(diet), HttpStatus.OK);
     }
 
     @PostMapping
-    public ResponseEntity<Diet> createDiet(@RequestBody Diet diet) {
+    public ResponseEntity<?> createDiet(@RequestBody Diet diet) {
         try {
             Diet createdDiet = dietService.createDiet(diet);
-            return new ResponseEntity<>(createdDiet, HttpStatus.CREATED);
+            return new ResponseEntity<>(toResponse(createdDiet), HttpStatus.CREATED);
         } catch (IllegalArgumentException e) {
-            return new ResponseEntity(e.getMessage(), HttpStatus.BAD_REQUEST);
+            return new ResponseEntity<>(e.getMessage(), HttpStatus.BAD_REQUEST);
         }
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Diet> updateDiet(
+    public ResponseEntity<?> updateDiet(
             @PathVariable("id") Long id,
             @RequestBody Diet diet
     ) {
         try {
             Diet updated = dietService.updateDiet(id, diet);
-            return new ResponseEntity<>(updated, HttpStatus.OK);
+            return new ResponseEntity<>(toResponse(updated), HttpStatus.OK);
         } catch (IllegalArgumentException e) {
-            return new ResponseEntity(e.getMessage(), HttpStatus.BAD_REQUEST);
+            return new ResponseEntity<>(e.getMessage(), HttpStatus.BAD_REQUEST);
         } catch (NoSuchElementException e) {
-            return new ResponseEntity(e.getMessage(), HttpStatus.NOT_FOUND);
+            return new ResponseEntity<>(e.getMessage(), HttpStatus.NOT_FOUND);
         }
     }
 
@@ -73,5 +74,9 @@ public class DietController {
         } catch (NoSuchElementException e) {
             return new ResponseEntity(e.getMessage(), HttpStatus.NOT_FOUND);
         }
+    }
+
+    private AdminItemResponse toResponse(Diet diet) {
+        return new AdminItemResponse(diet.getId(), diet.getName());
     }
 }

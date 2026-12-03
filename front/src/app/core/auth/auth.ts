@@ -31,6 +31,19 @@ export class Auth {
     }
   });
 
+  readonly isAdmin = computed<boolean>(() => {
+  const token = this.accessToken();
+
+  if (!token) return false;
+
+  try {
+    const payload = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    return JSON.parse(atob(payload)).role === 'ADMIN';
+  } catch {
+    return false;
+  }
+});
+
   private refreshing$: Observable<AuthResponse> | null = null;
 
   register(data: RegisterRequest) {

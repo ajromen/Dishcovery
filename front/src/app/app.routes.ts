@@ -1,7 +1,9 @@
 import { Routes } from '@angular/router';
+import { adminGuard } from './core/auth/guards/admin-guard';
 import { authGuard } from './core/auth/guards/auth-guard';
 import { guestGuard } from './core/auth/guards/guest-guard';
 import { ownUserProfileGuard } from './core/auth/guards/own-profile-guard';
+
 
 export const routes: Routes = [
   {
@@ -16,17 +18,15 @@ export const routes: Routes = [
     children: [
       {
         path: 'admin/:category',
-        canActivate: [authGuard],
-        loadComponent: () =>
-          import('./features/administration/category-editor/category-editor').then(
-            (m) => m.CategoryEditor,
-          ),
+
+        canActivate: [adminGuard],
+        loadComponent: () => import('./features/administration/category-editor/category-editor').then((m) => m.CategoryEditor),
       },
       {
         path: 'admin',
-        canActivate: [authGuard],
-        loadComponent: () =>
-          import('./features/administration/administration').then((m) => m.Administration),
+        canActivate: [adminGuard],
+        loadComponent: () => import('./features/administration/administration').then((m) => m.Administration),
+
       },
       {
         path: 'profile',

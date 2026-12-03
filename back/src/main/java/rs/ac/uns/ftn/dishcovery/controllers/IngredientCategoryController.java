@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import rs.ac.uns.ftn.dishcovery.dto.admin.AdminItemResponse;
 import rs.ac.uns.ftn.dishcovery.models.IngredientCategory;
 import rs.ac.uns.ftn.dishcovery.services.IngredientCategoryService;
 
@@ -27,43 +28,43 @@ public class IngredientCategoryController {
     }
 
     @GetMapping
-    public List<IngredientCategory> getAllIngredientCategories() {
-        return ingredientCategoryService.getAllIngredientCategories();
+    public List<AdminItemResponse> getAllIngredientCategories() {
+        return ingredientCategoryService.getAllIngredientCategories().stream().map(this::toResponse).toList();
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<IngredientCategory> getIngredientCategoryById(@PathVariable("id") Long id) {
+    public ResponseEntity<AdminItemResponse> getIngredientCategoryById(@PathVariable("id") Long id) {
         IngredientCategory category = ingredientCategoryService.getIngredientCategoryById(id);
         if (category == null) {
             return new ResponseEntity<>(HttpStatus.NOT_FOUND);
         }
-        return new ResponseEntity<>(category, HttpStatus.OK);
+        return new ResponseEntity<>(toResponse(category), HttpStatus.OK);
     }
 
     @PostMapping
-    public ResponseEntity<IngredientCategory> createIngredientCategory(
+    public ResponseEntity<?> createIngredientCategory(
             @RequestBody IngredientCategory category
     ) {
         try {
             IngredientCategory createdCategory = ingredientCategoryService.createIngredientCategory(category);
-            return new ResponseEntity<>(createdCategory, HttpStatus.CREATED);
+            return new ResponseEntity<>(toResponse(createdCategory), HttpStatus.CREATED);
         } catch (IllegalArgumentException e) {
-            return new ResponseEntity(e.getMessage(), HttpStatus.BAD_REQUEST);
+            return new ResponseEntity<>(e.getMessage(), HttpStatus.BAD_REQUEST);
         }
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<IngredientCategory> updateIngredientCategory(
+    public ResponseEntity<?> updateIngredientCategory(
             @PathVariable("id") Long id,
             @RequestBody IngredientCategory category
     ) {
         try {
             IngredientCategory updated = ingredientCategoryService.updateIngredientCategory(id, category);
-            return new ResponseEntity<>(updated, HttpStatus.OK);
+            return new ResponseEntity<>(toResponse(updated), HttpStatus.OK);
         } catch (IllegalArgumentException e) {
-            return new ResponseEntity(e.getMessage(), HttpStatus.BAD_REQUEST);
+            return new ResponseEntity<>(e.getMessage(), HttpStatus.BAD_REQUEST);
         } catch (NoSuchElementException e) {
-            return new ResponseEntity(e.getMessage(), HttpStatus.NOT_FOUND);
+            return new ResponseEntity<>(e.getMessage(), HttpStatus.NOT_FOUND);
         }
     }
 
@@ -75,5 +76,9 @@ public class IngredientCategoryController {
         } catch (NoSuchElementException e) {
             return new ResponseEntity(e.getMessage(), HttpStatus.NOT_FOUND);
         }
+    }
+
+    private AdminItemResponse toResponse(IngredientCategory category) {
+        return new AdminItemResponse(category.getId(), category.getName());
     }
 }
