@@ -10,6 +10,7 @@ import {
   Validators,
 } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -19,7 +20,7 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { filter, finalize, forkJoin, of, switchMap, tap } from 'rxjs';
+import { debounceTime, distinctUntilChanged, filter, finalize, forkJoin, of, switchMap, tap } from 'rxjs';
 import { Auth } from '../../core/auth/auth';
 import { CategoryApi } from '../../core/category/category-api';
 import {
@@ -35,6 +36,7 @@ import {
 } from '../../core/image/image-validation';
 import { LocationApi } from '../../core/location/location-api';
 import { RecipeApi } from '../../core/recipe/recipe-api';
+import { IngredientApi, IngredientSuggestion } from '../../core/recipe/ingredient-api';
 import {
   RecipeDetailsData,
   RecipeIngredientInput,
@@ -67,6 +69,7 @@ const MAX_IMAGES = 10;
   imports: [
     ReactiveFormsModule,
     RouterLink,
+    MatAutocompleteModule,
     MatButtonModule,
     MatFormFieldModule,
     MatIconModule,
@@ -85,6 +88,7 @@ export class RecipeEditor {
   private readonly auth = inject(Auth);
   private readonly recipeApi = inject(RecipeApi);
   private readonly categoryApi = inject(CategoryApi);
+  private readonly ingredientApi = inject(IngredientApi);
   private readonly dialog = inject(MatDialog);
   private readonly imageApi = inject(ImageApi);
   private readonly locationApi = inject(LocationApi);
@@ -115,6 +119,7 @@ export class RecipeEditor {
   protected readonly cities = signal<string[]>([]);
 
   protected readonly ingredients = this.fb.array<IngredientGroup>([]);
+  protected readonly ingredientSuggestionsByIndex = signal<Record<number, IngredientSuggestion[]>>({});
 
   protected readonly form = this.fb.group({
     name: ['', [Validators.required, Validators.maxLength(200)]],
@@ -143,6 +148,26 @@ export class RecipeEditor {
 
   protected removeIngredient(index: number): void {
     this.ingredients.removeAt(index);
+    this.rebuildIngredientSuggestions();
+  }
+
+  protected ingredientSuggestions(index: number): IngredientSuggestion[] {
+    return this.ingredientSuggestionsByIndex()[index] ?? [];
+  }
+
+  protected readonly displayIngredient = (value: string | IngredientSuggestion | null): string => {
+    if (!value) return '';
+    return typeof value === 'string' ? value : value.name;
+  };
+
+  protected onIngredientSelected(index: number, suggestion: IngredientSuggestion): void {
+    const group = this.ingredients.at(index);
+    if (!group) return;
+
+    group.patchValue({
+      name: suggestion.name,
+      brand: suggestion.brand ?? '',
+    });
   }
 
   protected setCover(imageId: string): void {
@@ -418,6 +443,7 @@ export class RecipeEditor {
 
   private setIngredients(recipe: RecipeDetailsData): void {
     this.ingredients.clear();
+    this.rebuildIngredientSuggestions();
 
     for (const ingredient of recipe.ingredients) {
       const group = this.createIngredient();
@@ -436,12 +462,45 @@ export class RecipeEditor {
   }
 
   private createIngredient(): IngredientGroup {
-    return this.fb.group({
+    const group = this.fb.group({
       name: this.fb.control('', Validators.maxLength(200)),
       brand: this.fb.control('', Validators.maxLength(200)),
       quantity: this.fb.control<number | null>(null, Validators.min(0)),
       unitId: this.fb.control<number | null>(null),
     });
+
+    this.watchIngredientName(group);
+    return group;
+  }
+
+  private watchIngredientName(group: IngredientGroup): void {
+    group.controls.name.valueChanges
+      .pipe(
+        debounceTime(200),
+        distinctUntilChanged(),
+        switchMap((value) => {
+          const name = typeof value === 'string' ? value : (value as any)?.name ?? '';
+          return this.ingredientApi.search(name);
+        }),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((suggestions) => {
+        const index = this.ingredients.controls.indexOf(group);
+        if (index === -1) return;
+
+        this.ingredientSuggestionsByIndex.update((current) => ({
+          ...current,
+          [index]: suggestions,
+        }));
+      });
+  }
+
+  private rebuildIngredientSuggestions(): void {
+    const next: Record<number, IngredientSuggestion[]> = {};
+    this.ingredients.controls.forEach((_, index) => {
+      next[index] = [];
+    });
+    this.ingredientSuggestionsByIndex.set(next);
   }
 
   private unitIdFor(abbreviation: string | undefined): number | null {

@@ -9,7 +9,12 @@ export interface MeasuringUnitData extends CategoryOption {
   factorToBase?: number;
 }
 
-export type CategoryRequestType = 'DISH_TYPE' | 'MEAL_TYPE' | 'DIET' | 'MEASURING_UNIT';
+export type CategoryRequestType =
+  | 'DISH_TYPE'
+  | 'MEAL_TYPE'
+  | 'DIET'
+  | 'MEASURING_UNIT'
+  | 'INGREDIENT_CATEGORY';
 
 export interface CategoryRequestData {
   proposedName: string;
