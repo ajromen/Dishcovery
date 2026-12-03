@@ -114,9 +114,6 @@ export class RecipeDetails {
     });
   }
 
-  protected startCooking(): void {
-    /* cooking mode, later */
-  }
   protected remix(): void {
     this.router.navigate(['/recipe/new'], { queryParams: { remixOf: this.recipe()?.id } });
   }
