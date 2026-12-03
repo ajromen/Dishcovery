@@ -1,28 +1,42 @@
 package rs.ac.uns.ftn.dishcovery.controllers;
 
+import jakarta.validation.Valid;
 import java.security.Principal;
 import java.util.UUID;
 
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import rs.ac.uns.ftn.dishcovery.dto.pantry.IngredientSearchRequest;
-import rs.ac.uns.ftn.dishcovery.dto.recipe.LikeRequest;
-import rs.ac.uns.ftn.dishcovery.dto.recipe.LikeResponse;
-import rs.ac.uns.ftn.dishcovery.dto.recipe.RecipeCardPage;
-import rs.ac.uns.ftn.dishcovery.dto.recipe.RecipeSearchRequest;
+import rs.ac.uns.ftn.dishcovery.dto.recipe.*;
 import rs.ac.uns.ftn.dishcovery.services.CurrentUserService;
+import rs.ac.uns.ftn.dishcovery.services.RecipeDetailsService;
+import rs.ac.uns.ftn.dishcovery.services.RecipeEditorService;
 import rs.ac.uns.ftn.dishcovery.services.RecipeService;
 
 @RestController
 @RequestMapping("/api/recipes")
+@RequiredArgsConstructor
 public class RecipeController {
     private final RecipeService recipeService;
     private final CurrentUserService currentUserService;
+    private final RecipeDetailsService detailsService;
+    private final RecipeEditorService editorService;
 
-    public RecipeController(RecipeService recipeService, CurrentUserService currentUserService) {
-        this.recipeService = recipeService;
-        this.currentUserService = currentUserService;
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public RecipeDetailsResponse create(@Valid @RequestBody RecipeUpsertRequest request,
+                                        Principal principal) {
+        return editorService.create(request, currentUserService.requireUserId(principal));
     }
+
+    @PutMapping("/{recipeId}")
+    public RecipeDetailsResponse update(@PathVariable UUID recipeId,
+                                        @Valid @RequestBody RecipeUpsertRequest request,
+                                        Principal principal) {
+        return editorService.update(recipeId, request, currentUserService.requireUserId(principal));
+    }
+
 
     @PostMapping("/search")
     public RecipeCardPage search(@RequestBody RecipeSearchRequest filters, Principal principal) {
@@ -43,6 +57,18 @@ public class RecipeController {
                                                  Principal principal) {
         return recipeService.searchByOwnIngredients(currentUserService.requireUserId(principal),
                 maxMissing, page, size);
+    }
+
+    @GetMapping("/{recipeId}")
+    public RecipeDetailsResponse getById(@PathVariable UUID recipeId, Principal principal) {
+        UUID userId = principal == null ? null : UUID.fromString(principal.getName());
+        return detailsService.getById(recipeId, userId);
+    }
+
+    @DeleteMapping("/{recipeId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@PathVariable UUID recipeId, Principal principal) {
+        recipeService.deleteRecipe(recipeId, currentUserService.requireUserId(principal));
     }
 
     @GetMapping("/newest")

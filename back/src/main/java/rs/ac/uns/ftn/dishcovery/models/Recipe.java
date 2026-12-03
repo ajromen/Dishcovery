@@ -4,8 +4,8 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.CreationTimestamp;
 import java.time.Instant;
-
 import java.util.*;
 
 @Entity
@@ -62,6 +62,10 @@ public class Recipe {
     @JoinColumn(name = "dish_type_id", nullable = false)
     private DishType dishType;
 
+    @CreationTimestamp
+    @Column(name = "created_at", nullable = false, updatable = false)
+    private Instant createdAt;
+
     @ManyToMany
     @JoinTable(
             name = "recipe_meal_type",
@@ -96,15 +100,6 @@ public class Recipe {
     @OneToMany(mappedBy = "recipe", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("stepNumber ASC")
     private List<PreparationStep> steps = new ArrayList<>();
-
-    @Column(name="created_at",updatable = false)
-    private Instant createdAt;
-
-    @PrePersist 
-    private void onCreate(){
-        createdAt=Instant.now();
-    }
-
 
     @Override
     public boolean equals(Object o) {

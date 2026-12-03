@@ -51,3 +51,77 @@ export interface RecipePage {
   page: number;
   size: number;
 }
+
+export interface RecipeNamedRef {
+  id: string;
+  name: string;
+}
+
+export interface RecipeIngredient {
+  id: number;
+  name: string;
+  brand?: string;
+  amount: number | null;
+  unit?: string;
+}
+
+export interface RecipeStep {
+  stepNumber: number;
+  title: string;
+  description: string;
+  preparationType: string;
+  duration?: number;
+  photos: string[];
+}
+
+export interface RecipeDetailsData {
+  id: string;
+  name: string;
+  description?: string;
+  coverImage: string;
+  photos: string[];
+  prepVideo?: string;
+  prepTime?: number;
+  cookingTime?: number;
+  portions: number;
+  rating: number;
+  rateCount: number;
+  favoritesCount: number;
+  liked: boolean;
+  createdAt: string;
+  author: RecipeAuthor;
+  location?: RecipeLocation;
+  dishType: RecipeNamedRef;
+  tags: TagData[];
+  isRemix: boolean;
+  originalRecipe?: RecipeNamedRef;
+  modifyDescription?: string;
+  ingredients: RecipeIngredient[];
+  steps: RecipeStep[];
+}
+
+export interface RecipeIngredientInput {
+  name: string;
+  brand?: string | null;
+  quantity: number | null;
+  unitId: number | null;
+}
+
+export interface RecipeUpsertData {
+  name: string;
+  description?: string | null;
+  portions: number;
+  prepTime?: number | null;
+  prepVideo?: string | null;
+  dishTypeId: number;
+  mealTypeIds: number[];
+  dietIds: number[];
+  ingredients: RecipeIngredientInput[];
+  imageIds: string[];
+  coverImageId: string;
+  country?: string | null;
+  region?: string | null;
+  city?: string | null;
+  originalRecipeId?: string | null;
+  modifyDescription?: string | null;
+}

@@ -8,6 +8,7 @@ import { RecipeApi } from '../../../core/recipe/recipe-api';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { catchError, of, switchMap } from 'rxjs';
+import { Router } from '@angular/router';
 
 @Component({
   imports: [
@@ -24,7 +25,10 @@ export class History {
   protected readonly viewMode = signal<'grid' | 'list'>('grid');
 
   private readonly api = inject(RecipeApi);
+  private readonly router = inject(Router);
   private readonly snackBar = inject(MatSnackBar);
+
+  private readonly reload = signal(0);
 
   protected readonly pageIndex = signal(0);
   protected readonly pageSize = signal(6);
@@ -34,6 +38,7 @@ export class History {
       computed(() => ({
         page: this.pageIndex(),
         size: this.pageSize(),
+        reload: this.reload(),
       })),
     ).pipe(
       switchMap(({ page, size }) =>
@@ -54,6 +59,20 @@ export class History {
   protected onLike({ recipeId, liked }: LikeToggle): void {
     this.api.setLike(recipeId, liked).subscribe({
       error: () => this.snackBar.open('Could not update favorite.', 'Dismiss', { duration: 4000 }),
+    });
+  }
+
+  protected onEdit(recipeId: string): void {
+    this.router.navigate(['/recipe', recipeId, 'edit']);
+  }
+
+  protected onDelete(recipeId: string): void {
+    this.api.deleteRecipe(recipeId).subscribe({
+      next: () => {
+        this.snackBar.open('Recipe deleted.', undefined, { duration: 2500 });
+        this.reload.update((value) => value + 1);
+      },
+      error: () => this.snackBar.open('Could not delete recipe.', 'Dismiss', { duration: 4000 }),
     });
   }
 }

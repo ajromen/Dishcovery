@@ -34,6 +34,8 @@
             [recipe]="recipe"
             [variant]="viewMode() === 'list' ? 'wide' : 'compact'"
             (likeToggled)="onLike($event)"
+            (edit)="onEdit($event)"
+            (delete)="onDelete($event)"
           />
         }
       </div>

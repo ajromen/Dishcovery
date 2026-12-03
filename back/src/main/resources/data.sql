@@ -122,7 +122,7 @@ FROM (VALUES
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO recipe (
     id, name, description, portions, prep_time, rating, rate_count,
-    favorite_count, author_id, dish_type_id, cover_image_id
+    favorite_count, author_id, dish_type_id, cover_image_id, created_at
 )
 SELECT
     v.id,
@@ -135,7 +135,8 @@ SELECT
     0,
     u.id,
     dt.id,
-    v.image_id
+    v.image_id,
+    v.created_at
 FROM users u
          CROSS JOIN (VALUES
                          (
@@ -144,7 +145,8 @@ FROM users u
                              'Classic Italian pizza with fresh mozzarella, tomato sauce and basil.',
                              2, 35, 4.8, 24,
                              'Main course',
-                             CAST('00000000-0000-0000-0000-0000000000a3' AS uuid)
+                             CAST('00000000-0000-0000-0000-0000000000a3' AS uuid),
+                             CAST('2026-10-12 18:30:00+00' AS timestamptz)
                          ),
                          (
                              CAST('00000000-0000-0000-0000-0000000000b4' AS uuid),
@@ -152,7 +154,8 @@ FROM users u
                              'Traditional layered lasagna with rich tomato sauce, cheese and herbs.',
                              6, 60, 4.9, 31,
                              'Main course',
-                             CAST('00000000-0000-0000-0000-0000000000a4' AS uuid)
+                             CAST('00000000-0000-0000-0000-0000000000a4' AS uuid),
+                             CAST('2026-10-20 12:15:00+00' AS timestamptz)
                          ),
                          (
                              CAST('00000000-0000-0000-0000-0000000000b5' AS uuid),
@@ -160,7 +163,8 @@ FROM users u
                              'Golden and crispy Belgian waffles served with fresh berries.',
                              4, 25, 4.7, 15,
                              'Breakfast dish',
-                             CAST('00000000-0000-0000-0000-0000000000a5' AS uuid)
+                             CAST('00000000-0000-0000-0000-0000000000a5' AS uuid),
+                             CAST('2026-11-03 08:45:00+00' AS timestamptz)
                          ),
                          (
                              CAST('00000000-0000-0000-0000-0000000000b6' AS uuid),
@@ -168,13 +172,14 @@ FROM users u
                              'Soft brioche slices dipped in cinnamon and egg, then pan-fried.',
                              2, 15, 4.5, 12,
                              'Breakfast dish',
-                             CAST('00000000-0000-0000-0000-0000000000a6' AS uuid)
+                             CAST('00000000-0000-0000-0000-0000000000a6' AS uuid),
+                             CAST('2026-11-18 09:10:00+00' AS timestamptz)
                          )
 ) AS v(id, name, description, portions, prep_time, rating, rate_count,
-       dish_type, image_id)
+       dish_type, image_id, created_at)
          JOIN dish_type dt ON dt.name = v.dish_type
 WHERE u.username = 'admin'
-ON CONFLICT (id) DO NOTHING;
+    ON CONFLICT (id) DO NOTHING;
 
 
 INSERT INTO recipe_meal_type (recipe_id, meal_type_id)

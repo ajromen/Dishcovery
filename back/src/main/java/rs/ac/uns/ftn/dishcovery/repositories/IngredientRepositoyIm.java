@@ -34,4 +34,19 @@ public class IngredientRepositoyIm implements IngredientRepository {
                 .replace("!", "!!").replace("%", "!%").replace("_", "!_")) + "%")
         .getResultList();
     }
+
+    @Override
+    public List<Ingredient> searchByName(String name, int limit) {
+        return entityManager.createQuery("""
+            select i
+            from Ingredient i
+            left join fetch i.category
+            where LOWER(i.name) like :name ESCAPE '!'
+            order by i.name
+        """, Ingredient.class)
+                .setParameter("name", "%" + (name == null ? "" : name.trim().toLowerCase(java.util.Locale.ROOT)
+                        .replace("!", "!!").replace("%", "!%").replace("_", "!_")) + "%")
+                .setMaxResults(limit)
+                .getResultList();
+    }
 }

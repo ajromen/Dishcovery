@@ -2,6 +2,7 @@ package rs.ac.uns.ftn.dishcovery.services;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import rs.ac.uns.ftn.dishcovery.enums.RequestType;
 import rs.ac.uns.ftn.dishcovery.enums.ReviewStatus;
 import rs.ac.uns.ftn.dishcovery.models.Allergen;
 import rs.ac.uns.ftn.dishcovery.models.AdditionRequest;
@@ -10,42 +11,85 @@ import rs.ac.uns.ftn.dishcovery.models.DishType;
 import rs.ac.uns.ftn.dishcovery.models.IngredientCategory;
 import rs.ac.uns.ftn.dishcovery.models.MealType;
 import rs.ac.uns.ftn.dishcovery.models.PreparationType;
+import rs.ac.uns.ftn.dishcovery.models.User;
 import rs.ac.uns.ftn.dishcovery.repositories.AdditionRequestRepository;
+import rs.ac.uns.ftn.dishcovery.repositories.UserRepository;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 @Service
 public class AdditionRequestService {
 
     private final AdditionRequestRepository additionRequestRepository;
+    private final UserRepository userRepository;
     private final AllergenService allergenService;
     private final DietService dietService;
     private final DishTypeService dishTypeService;
     private final IngredientCategoryService ingredientCategoryService;
     private final MealTypeService mealTypeService;
     private final PreparationTypeService preparationTypeService;
+    private final MeasuringUnitService measuringUnitService;
 
     public AdditionRequestService(
             AdditionRequestRepository additionRequestRepository,
+            UserRepository userRepository,
             AllergenService allergenService,
             DietService dietService,
             DishTypeService dishTypeService,
             IngredientCategoryService ingredientCategoryService,
             MealTypeService mealTypeService,
-            PreparationTypeService preparationTypeService
+            PreparationTypeService preparationTypeService,
+            MeasuringUnitService measuringUnitService
     ) {
         this.additionRequestRepository = additionRequestRepository;
+        this.userRepository = userRepository;
         this.allergenService = allergenService;
         this.dietService = dietService;
         this.dishTypeService = dishTypeService;
         this.ingredientCategoryService = ingredientCategoryService;
         this.mealTypeService = mealTypeService;
         this.preparationTypeService = preparationTypeService;
+        this.measuringUnitService = measuringUnitService;
     }
 
     public List<AdditionRequest> getPendingRequests() {
         return additionRequestRepository.findByStatusOrdered(ReviewStatus.NEW);
+    }
+
+    @Transactional
+    public AdditionRequest createRequest(String proposedName, String explanation,
+                                         RequestType requestType, UUID authorId) {
+        if (requestType == null) {
+            throw new IllegalArgumentException("Request type is required.");
+        }
+
+        String name = proposedName == null ? "" : proposedName.trim();
+        if (name.isEmpty()) {
+            throw new IllegalArgumentException("Proposed name is required.");
+        }
+        if (requestType == RequestType.MEASURING_UNIT && name.length() > 50) {
+            throw new IllegalArgumentException("Measuring unit names can have at most 50 characters.");
+        }
+
+        User author = userRepository.findById(authorId)
+                .orElseThrow(() -> new IllegalArgumentException("User not found."));
+
+        AdditionRequest request = new AdditionRequest();
+        request.setProposedName(name);
+        request.setExplanation(trimToNull(explanation));
+        request.setRequestType(requestType);
+        request.setReviewStatus(ReviewStatus.NEW);
+        request.setAuthor(author);
+
+        return additionRequestRepository.save(request);
+    }
+
+    private static String trimToNull(String value) {
+        if (value == null) return null;
+        String trimmed = value.trim();
+        return trimmed.isEmpty() ? null : trimmed;
     }
 
     @Transactional
@@ -108,9 +152,7 @@ public class AdditionRequestService {
                 diet.setName(proposedName);
                 dietService.createDiet(diet);
             }
-            case MEASURING_UNIT -> throw new IllegalArgumentException(
-                    "Measuring unit requests are not supported by this user story."
-            );
+            case MEASURING_UNIT -> measuringUnitService.createMeasuringUnit(proposedName);
         }
     }
 }

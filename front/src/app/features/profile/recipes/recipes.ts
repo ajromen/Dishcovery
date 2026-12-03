@@ -1,6 +1,6 @@
 import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
@@ -28,7 +28,10 @@ export class Recipes {
   private readonly api = inject(RecipeApi);
   private readonly auth = inject(Auth);
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private readonly snackBar = inject(MatSnackBar);
+
+  private readonly reload = signal(0);
 
   private readonly userId = toSignal(
     combineLatest(this.route.pathFromRoot.map((r) => r.paramMap)).pipe(
@@ -42,7 +45,12 @@ export class Recipes {
 
   protected readonly page = toSignal(
     toObservable(
-      computed(() => ({ id: this.userId()!, page: this.pageIndex(), size: this.pageSize() })),
+      computed(() => ({
+        id: this.userId()!,
+        page: this.pageIndex(),
+        size: this.pageSize(),
+        reload: this.reload(),
+      })),
     ).pipe(
       switchMap(({ id, page, size }) =>
         this.api.getByUser(id, page, size).pipe(catchError(() => of(null))),
@@ -62,6 +70,20 @@ export class Recipes {
   protected onLike({ recipeId, liked }: LikeToggle): void {
     this.api.setLike(recipeId, liked).subscribe({
       error: () => this.snackBar.open('Could not update favorite.', 'Dismiss', { duration: 4000 }),
+    });
+  }
+
+  protected onEdit(recipeId: string): void {
+    this.router.navigate(['/recipe', recipeId, 'edit']);
+  }
+
+  protected onDelete(recipeId: string): void {
+    this.api.deleteRecipe(recipeId).subscribe({
+      next: () => {
+        this.snackBar.open('Recipe deleted.', undefined, { duration: 2500 });
+        this.reload.update((value) => value + 1);
+      },
+      error: () => this.snackBar.open('Could not delete recipe.', 'Dismiss', { duration: 4000 }),
     });
   }
 }

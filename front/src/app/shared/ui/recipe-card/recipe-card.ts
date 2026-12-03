@@ -1,10 +1,13 @@
-import { Component, computed, input, linkedSignal, output } from '@angular/core';
+import { Component, computed, inject, input, linkedSignal, output } from '@angular/core';
 import { NgTemplateOutlet, DecimalPipe } from '@angular/common';
 import { Params, RouterLink } from '@angular/router';
 import { MatIcon } from '@angular/material/icon';
 import { RecipeCardData } from '../../../core/recipe/recipe';
 import { MatButtonModule } from '@angular/material/button';
 import { MatMenuModule } from '@angular/material/menu';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
+import { Auth } from '../../../core/auth/auth';
+import { ConfirmDialog, ConfirmDialogData } from '../confirm-dialog/confirm-dialog';
 
 export interface LikeToggle {
   recipeId: string;
@@ -19,12 +22,23 @@ const compactNumber = new Intl.NumberFormat('en', {
 
 @Component({
   selector: 'app-recipe-card',
-  imports: [RouterLink, MatIcon, DecimalPipe, NgTemplateOutlet, MatButtonModule, MatMenuModule],
+  imports: [
+    RouterLink,
+    MatIcon,
+    DecimalPipe,
+    NgTemplateOutlet,
+    MatButtonModule,
+    MatMenuModule,
+    MatDialogModule,
+  ],
   templateUrl: './recipe-card.html',
   styleUrl: './recipe-card.css',
   host: { '[class.home-card]': 'isHome()' },
 })
 export class RecipeCard {
+  private readonly auth = inject(Auth);
+  private readonly dialog = inject(MatDialog);
+
   readonly recipe = input.required<RecipeCardData>();
   readonly variant = input<'compact' | 'wide' | 'home'>('compact');
   readonly likeToggled = output<LikeToggle>();
@@ -32,6 +46,8 @@ export class RecipeCard {
   readonly isHome = computed(() => this.variant() === 'home');
 
   readonly isWide = computed(() => this.variant() === 'wide');
+
+  readonly canManage = computed(() => this.recipe().author.id === this.auth.currentUserId());
 
   readonly liked = linkedSignal(() => this.recipe().liked);
   readonly favoritesCount = linkedSignal(() => this.recipe().favoritesCount);
@@ -80,7 +96,22 @@ export class RecipeCard {
   }
 
   deleteRecipe(): void {
-    this.delete.emit(this.recipe().id);
+    const recipe = this.recipe();
+
+    this.dialog
+      .open<ConfirmDialog, ConfirmDialogData, boolean>(ConfirmDialog, {
+        width: '420px',
+        data: {
+          title: 'Delete recipe?',
+          message: `"${recipe.name}" will be permanently deleted. This cannot be undone.`,
+          confirmLabel: 'Delete',
+          destructive: true,
+        },
+      })
+      .afterClosed()
+      .subscribe((confirmed) => {
+        if (confirmed) this.delete.emit(recipe.id);
+      });
   }
 
   toggleLike(): void {

@@ -22,4 +22,8 @@ public class IngredientService {
     public List<Ingredient>findByName(String name){
         return ingredientRepository.findByName(name);
     }
+
+    public List<Ingredient> searchByName(String name, int limit) {
+        return ingredientRepository.searchByName(name, limit);
+    }
 }
