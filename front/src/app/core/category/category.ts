@@ -9,6 +9,14 @@ export interface MeasuringUnitData extends CategoryOption {
   factorToBase?: number;
 }
 
+export interface PreparationTypeData extends CategoryOption {
+  timeRequired: boolean;
+}
+
+export interface RecipeFiltersData {
+  preparationTypes: PreparationTypeData[];
+}
+
 export type CategoryRequestType =
   | 'DISH_TYPE'
   | 'MEAL_TYPE'

@@ -14,6 +14,8 @@ import rs.ac.uns.ftn.dishcovery.models.Image;
 import rs.ac.uns.ftn.dishcovery.models.Ingredient;
 import rs.ac.uns.ftn.dishcovery.models.MealType;
 import rs.ac.uns.ftn.dishcovery.models.MeasuringUnit;
+import rs.ac.uns.ftn.dishcovery.models.PreparationStep;
+import rs.ac.uns.ftn.dishcovery.models.PreparationType;
 import rs.ac.uns.ftn.dishcovery.models.Recipe;
 import rs.ac.uns.ftn.dishcovery.models.RecipeIngredient;
 import rs.ac.uns.ftn.dishcovery.models.User;
@@ -34,6 +36,7 @@ import java.util.UUID;
 public class RecipeEditorService {
 
     private static final int MAX_IMAGES = 10;
+    private static final int MAX_STEP_PHOTOS = 5;
 
     private final EntityManager em;
     private final DishTypeRepository dishTypeRepository;
@@ -63,6 +66,7 @@ public class RecipeEditorService {
         recipe.setPhotos(photosFrom(images, request.coverImageId()));
 
         addIngredients(recipe, request.ingredients());
+        addSteps(recipe, request.steps());
 
         em.persist(recipe);
         author.setNumberOfRecipes((author.getNumberOfRecipes() == null ? 0 : author.getNumberOfRecipes()) + 1);
@@ -90,6 +94,10 @@ public class RecipeEditorService {
 
         recipe.getIngredients().clear();
         addIngredients(recipe, request.ingredients());
+
+        recipe.getSteps().clear();
+        em.flush();
+        addSteps(recipe, request.steps());
 
         em.flush();
         replaceImages(recipeId, request.imageIds(), request.coverImageId());
@@ -184,6 +192,47 @@ public class RecipeEditorService {
             ingredient.setQuantity(request.quantity());
             ingredient.setUnit(unit);
             recipe.getIngredients().add(ingredient);
+        }
+    }
+
+    private void addSteps(Recipe recipe, List<RecipeUpsertRequest.RecipeStepRequest> requested) {
+        if (requested == null || requested.isEmpty()) return;
+
+        int stepNumber = 1;
+        for (RecipeUpsertRequest.RecipeStepRequest request : requested) {
+            if (request == null) continue;
+
+            PreparationType type = em.find(PreparationType.class, request.preparationTypeId());
+            if (type == null) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Preparation type not found");
+            }
+
+            if (type.isTimeRequired() && request.duration() == null) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                        "Duration is required for preparation type: " + type.getName());
+            }
+
+            List<UUID> photoIds = request.photoIds() == null ? List.of() : request.photoIds();
+            Set<UUID> uniquePhotoIds = new LinkedHashSet<>(photoIds);
+            if (uniquePhotoIds.size() != photoIds.size()) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                        "Duplicate step photo ids are not allowed");
+            }
+            if (photoIds.size() > MAX_STEP_PHOTOS) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                        "A preparation step can have at most " + MAX_STEP_PHOTOS + " photos");
+            }
+
+            PreparationStep step = new PreparationStep();
+            step.setRecipe(recipe);
+            step.setStepNumber(stepNumber++);
+            step.setTitle(request.title().trim());
+            step.setDescription(trimToNull(request.description()));
+            step.setPreparationType(type);
+            step.setDuration(request.duration());
+            step.setPhotos(loadImages(photoIds));
+
+            recipe.getSteps().add(step);
         }
     }
 

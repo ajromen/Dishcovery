@@ -7,7 +7,10 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import rs.ac.uns.ftn.dishcovery.dto.recipe.RecipeDetailsResponse;
 import rs.ac.uns.ftn.dishcovery.models.Recipe;
+import rs.ac.uns.ftn.dishcovery.repositories.PantryRepository;
 
+import java.util.HashSet;
+import java.util.Set;
 import java.util.UUID;
 
 @Service
@@ -15,10 +18,13 @@ public class RecipeDetailsService {
 
     private final EntityManager em;
     private final RecipeDetailsMapper mapper;
+    private final PantryRepository pantryRepository;
 
-    public RecipeDetailsService(EntityManager em, RecipeDetailsMapper mapper) {
+    public RecipeDetailsService(EntityManager em, RecipeDetailsMapper mapper,
+                                PantryRepository pantryRepository) {
         this.em = em;
         this.mapper = mapper;
+        this.pantryRepository = pantryRepository;
     }
 
     @Transactional(readOnly = true)
@@ -35,6 +41,10 @@ public class RecipeDetailsService {
                 .setParameter("rid", recipeId)
                 .getSingleResult();
 
-        return mapper.toDetails(recipe, liked);
+        Set<Long> pantryIngredientIds = currentUserId == null
+                ? null
+                : new HashSet<>(pantryRepository.findAvailableIngredientsIds(currentUserId));
+
+        return mapper.toDetails(recipe, liked, pantryIngredientIds);
     }
 }

@@ -22,6 +22,7 @@ public record RecipeUpsertRequest(
         List<Long> mealTypeIds,
         List<Long> dietIds,
         @Valid @Size(max = 100) List<RecipeIngredientRequest> ingredients,
+        @Valid @Size(max = 50) List<RecipeStepRequest> steps,
         @NotEmpty @Size(max = 10) List<UUID> imageIds,
         @NotNull UUID coverImageId,
         String country,
@@ -35,6 +36,15 @@ public record RecipeUpsertRequest(
             @Size(max = 200) String brand,
             @PositiveOrZero Double quantity,
             Long unitId
+    ) {
+    }
+
+    public record RecipeStepRequest(
+            @NotBlank @Size(max = 200) String title,
+            @Size(max = 2000) String description,
+            @NotNull Long preparationTypeId,
+            @Min(1) @Max(100000) Integer duration,
+            @Size(max = 5) List<UUID> photoIds
     ) {
     }
 }

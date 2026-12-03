@@ -41,7 +41,7 @@ public class PreparationStep {
     @JoinColumn(name = "preparation_type_id", nullable = false)
     private PreparationType preparationType;
 
-    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     @JoinTable(
             name = "preparation_step_image",
             joinColumns = @JoinColumn(name = "preparation_step_id"),

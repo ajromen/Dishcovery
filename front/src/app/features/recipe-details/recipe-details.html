@@ -214,14 +214,6 @@
         <div class="flex w-full gap-3">
           <button
             type="button"
-            class="flex w-full text-nowrap items-center justify-center gap-2 rounded-lg bg-primary px-6 py-2.5 text-base font-semibold text-white hover:brightness-95"
-            (click)="startCooking()"
-          >
-            Start cooking
-            <mat-icon>play_arrow</mat-icon>
-          </button>
-          <button
-            type="button"
             class="flex  w-full items-center justify-center gap-2 rounded-lg border border-subtitle bg-white px-5 py-2.5 text-base font-semibold text-subtitle hover:bg-stone-100"
             (click)="share()"
           >
@@ -244,20 +236,45 @@
     <section class="grid gap-4 lg:grid-cols-[1fr_2fr]">
       <!-- Ingredients -->
       <div class="flex h-fit flex-col gap-3 rounded-lg bg-white p-5">
-        <h2 class="font-heading text-2xl font-bold leading-tight text-[#004E1D]">Ingredients</h2>
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="font-heading text-2xl font-bold leading-tight text-[#004E1D]">Ingredients</h2>
+          <span class="text-sm text-subtitle">
+            {{ portions() }} {{ portions() === 1 ? 'portion' : 'portions' }}
+          </span>
+        </div>
 
         <ul class="flex flex-col divide-y divide-border">
           @for (ing of scaledIngredients(); track ing.id) {
-            <li class="flex items-baseline justify-between gap-4 py-2">
-              <span class="text-base text-title">
-                {{ ing.name }}
-                @if (ing.brand) {
-                  <span class="text-sm text-subtitle">({{ ing.brand }})</span>
+            <li class="flex items-center justify-between gap-4 py-2">
+              <span class="flex min-w-0 items-center gap-2 text-base text-title">
+                @if (ing.inPantry === true) {
+                  <mat-icon
+                    class="!size-5 shrink-0 !text-[20px] !leading-5 text-primary"
+                    title="You have this ingredient in your pantry"
+                  >
+                    check_circle
+                  </mat-icon>
+                } @else if (ing.inPantry === false) {
+                  <mat-icon
+                    class="!size-5 shrink-0 !text-[20px] !leading-5 text-danger"
+                    title="You do not have this ingredient in your pantry"
+                  >
+                    cancel
+                  </mat-icon>
                 }
+                <span class="min-w-0">
+                  {{ ing.name }}
+                  @if (ing.brand) {
+                    <span class="text-sm text-subtitle">({{ ing.brand }})</span>
+                  }
+                </span>
               </span>
               <span class="shrink-0 text-base font-semibold text-[#004E1D]">
                 @if (ing.amount != null) {
                   {{ ing.amount | number: '1.0-2' }} {{ ing.unit }}
+                  @if (isScaled()) {
+                    <span aria-hidden="true">*</span>
+                  }
                 } @else {
                   to taste
                 }
@@ -265,6 +282,30 @@
             </li>
           }
         </ul>
+
+        @if (isScaled()) {
+          <p class="text-xs italic leading-relaxed text-subtitle">
+            * Quantities are scaled for {{ portions() }}
+            {{ portions() === 1 ? 'portion' : 'portions' }} and are only an approximation.
+          </p>
+        }
+
+        @if (showsPantryStatus()) {
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-[14px] text-subtitle">
+            <span class="inline-flex items-center gap-1">
+              <mat-icon class="!size-4 shrink-0 !text-[16px] !leading-4 text-primary">
+                check_circle
+              </mat-icon>
+              In your pantry
+            </span>
+            <span class="inline-flex items-center gap-1">
+              <mat-icon class="!size-4 shrink-0 !text-[16px] !leading-4 text-danger">
+                cancel
+              </mat-icon>
+              Missing
+            </span>
+          </div>
+        }
 
         <button
           type="button"
@@ -279,6 +320,12 @@
       <!-- Steps -->
       <div class="flex flex-col gap-4 rounded-lg bg-white p-5">
         <h2 class="font-heading text-2xl font-bold leading-tight text-[#004E1D]">Steps</h2>
+
+        @if (r.steps.length === 0) {
+          <p class="rounded-lg bg-background px-4 py-3 text-sm text-subtitle">
+            No preparation steps have been added for this recipe yet.
+          </p>
+        }
 
         <ol class="flex flex-col gap-5">
           @for (step of r.steps; track step.stepNumber) {

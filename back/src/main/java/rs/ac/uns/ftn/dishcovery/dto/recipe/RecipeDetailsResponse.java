@@ -39,7 +39,14 @@ public record RecipeDetailsResponse(
     public record OriginalRef(UUID id, String name) {}
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
-    public record IngredientLine(Long id, String name, String brand, Double amount, String unit) {}
+    public record IngredientLine(
+            Long id,
+            String name,
+            String brand,
+            Double amount,
+            String unit,
+            Boolean inPantry
+    ) {}
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record StepResponse(

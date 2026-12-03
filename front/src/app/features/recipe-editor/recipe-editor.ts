@@ -2,11 +2,14 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
+  AbstractControl,
   FormArray,
   FormControl,
   FormGroup,
   NonNullableFormBuilder,
   ReactiveFormsModule,
+  ValidationErrors,
+  ValidatorFn,
   Validators,
 } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -20,13 +23,23 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { debounceTime, distinctUntilChanged, filter, finalize, forkJoin, of, switchMap, tap } from 'rxjs';
+import {
+  debounceTime,
+  distinctUntilChanged,
+  filter,
+  finalize,
+  forkJoin,
+  of,
+  switchMap,
+  tap,
+} from 'rxjs';
 import { Auth } from '../../core/auth/auth';
 import { CategoryApi } from '../../core/category/category-api';
 import {
   CategoryOption,
   CategoryRequestType,
   MeasuringUnitData,
+  PreparationTypeData,
 } from '../../core/category/category';
 import { ImageApi } from '../../core/image/image-api';
 import {
@@ -41,6 +54,8 @@ import {
   RecipeDetailsData,
   RecipeIngredientInput,
   RecipeNamedRef,
+  RecipeStep,
+  RecipeStepInput,
   RecipeUpsertData,
   TagKind,
 } from '../../core/recipe/recipe';
@@ -62,7 +77,16 @@ type IngredientGroup = FormGroup<{
   unitId: FormControl<number | null>;
 }>;
 
+type StepGroup = FormGroup<{
+  title: FormControl<string>;
+  description: FormControl<string>;
+  preparationTypeId: FormControl<number | null>;
+  duration: FormControl<number | null>;
+  photos: FormControl<EditorImage[]>;
+}>;
+
 const MAX_IMAGES = 10;
+const MAX_STEP_PHOTOS = 5;
 
 @Component({
   selector: 'app-recipe-editor',
@@ -96,6 +120,7 @@ export class RecipeEditor {
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly maxImages = MAX_IMAGES;
+  protected readonly maxStepPhotos = MAX_STEP_PHOTOS;
   protected readonly accept = imageAccept(DEFAULT_IMAGE_CONSTRAINTS);
   protected readonly recipeId = this.route.snapshot.paramMap.get('id');
   protected readonly isEdit = this.recipeId !== null;
@@ -104,6 +129,7 @@ export class RecipeEditor {
   protected readonly dishTypes = signal<CategoryOption[]>([]);
   protected readonly mealTypes = signal<CategoryOption[]>([]);
   protected readonly diets = signal<CategoryOption[]>([]);
+  protected readonly preparationTypes = signal<PreparationTypeData[]>([]);
   protected readonly measuringUnits = signal<MeasuringUnitData[]>([]);
   protected readonly images = signal<EditorImage[]>([]);
   protected readonly coverId = signal<string | null>(null);
@@ -119,7 +145,10 @@ export class RecipeEditor {
   protected readonly cities = signal<string[]>([]);
 
   protected readonly ingredients = this.fb.array<IngredientGroup>([]);
-  protected readonly ingredientSuggestionsByIndex = signal<Record<number, IngredientSuggestion[]>>({});
+  protected readonly ingredientSuggestionsByIndex = signal<Record<number, IngredientSuggestion[]>>(
+    {},
+  );
+  protected readonly steps = this.fb.array<StepGroup>([]);
 
   protected readonly form = this.fb.group({
     name: ['', [Validators.required, Validators.maxLength(200)]],
@@ -128,6 +157,7 @@ export class RecipeEditor {
     dishTypeId: this.fb.control<number | null>(null, Validators.required),
     mealTypeIds: this.fb.control<number[]>([]),
     dietIds: this.fb.control<number[]>([]),
+    // Kept hidden in the editor so existing recipes retain their prep time.
     prepTime: this.fb.control<number | null>(null, Validators.min(0)),
     portions: [1, [Validators.required, Validators.min(1), Validators.max(1000)]],
     country: this.fb.control<string | null>(null),
@@ -135,6 +165,7 @@ export class RecipeEditor {
     city: this.fb.control<string | null>({ value: null, disabled: true }),
     modifyDescription: ['', [Validators.maxLength(2000)]],
     ingredients: this.ingredients,
+    steps: this.steps,
   });
 
   constructor() {
@@ -168,6 +199,75 @@ export class RecipeEditor {
       name: suggestion.name,
       brand: suggestion.brand ?? '',
     });
+  }
+
+  protected addStep(): void {
+    this.steps.push(this.createStep());
+  }
+
+  protected removeStep(index: number): void {
+    this.steps.removeAt(index);
+  }
+
+  protected moveStep(index: number, delta: number): void {
+    const target = index + delta;
+    if (target < 0 || target >= this.steps.length) return;
+
+    const group = this.steps.at(index);
+    this.steps.removeAt(index);
+    this.steps.insert(target, group);
+    this.steps.markAsDirty();
+  }
+
+  protected stepPhotos(index: number): EditorImage[] {
+    return this.steps.at(index)?.controls.photos.value ?? [];
+  }
+
+  protected async onStepPhotosSelected(event: Event, index: number): Promise<void> {
+    const input = event.target as HTMLInputElement;
+    const files = Array.from(input.files ?? []);
+    input.value = '';
+
+    const group = this.steps.at(index);
+    if (!group || !files.length) return;
+
+    const available = MAX_STEP_PHOTOS - (group.controls.photos.value.length + this.uploading());
+    if (available <= 0) {
+      this.error.set(`A step can have at most ${MAX_STEP_PHOTOS} photos.`);
+      return;
+    }
+
+    const selected = files.slice(0, available);
+    if (files.length > available) {
+      this.error.set(
+        `You can only add ${available} more step ${available === 1 ? 'photo' : 'photos'}.`,
+      );
+    }
+
+    for (const file of selected) {
+      const problem = await validateImage(file, DEFAULT_IMAGE_CONSTRAINTS);
+      if (problem) {
+        this.error.set(problem);
+        continue;
+      }
+      this.uploadStepPhoto(group, file);
+    }
+  }
+
+  protected removeStepPhoto(index: number, imageId: string): void {
+    const group = this.steps.at(index);
+    if (!group) return;
+
+    group.controls.photos.setValue(
+      group.controls.photos.value.filter((photo) => photo.id !== imageId),
+    );
+  }
+
+  protected stepNeedsDuration(preparationTypeId: number | null): boolean {
+    if (preparationTypeId == null) return false;
+    return (
+      this.preparationTypes().find((type) => type.id === preparationTypeId)?.timeRequired ?? false
+    );
   }
 
   protected setCover(imageId: string): void {
@@ -258,6 +358,31 @@ export class RecipeEditor {
         unitId: ingredient.unitId,
       }));
 
+    const stepsWithContent = raw.steps.filter((step) => this.stepHasContent(step));
+    const invalidStep = stepsWithContent.some(
+      (step) =>
+        !step.title.trim() ||
+        step.preparationTypeId == null ||
+        (this.stepNeedsDuration(step.preparationTypeId) &&
+          (step.duration == null || step.duration < 1)),
+    );
+
+    if (invalidStep) {
+      this.steps.markAllAsTouched();
+      this.error.set(
+        'Every preparation step needs a title, a preparation type and a duration when the type requires it.',
+      );
+      return;
+    }
+
+    const steps: RecipeStepInput[] = stepsWithContent.map((step) => ({
+      title: step.title.trim(),
+      description: step.description.trim() || null,
+      preparationTypeId: step.preparationTypeId!,
+      duration: step.duration,
+      photoIds: step.photos.map((photo) => photo.id),
+    }));
+
     const original = this.originalRecipe();
     const payload: RecipeUpsertData = {
       name: raw.name.trim(),
@@ -269,6 +394,7 @@ export class RecipeEditor {
       mealTypeIds: raw.mealTypeIds,
       dietIds: raw.dietIds,
       ingredients,
+      steps,
       imageIds: images.map((image) => image.id),
       coverImageId: coverId,
       country: raw.country?.trim() || null,
@@ -312,17 +438,15 @@ export class RecipeEditor {
     return `${unit.name} (${unit.abbreviation})`;
   }
 
-  protected requestCategory(
-    requestType: CategoryRequestType,
-    categoryLabel: string,
-  ): void {
+  protected requestCategory(requestType: CategoryRequestType, categoryLabel: string): void {
     const data: CategoryRequestDialogData = { requestType, categoryLabel };
 
     this.dialog
-      .open<CategoryRequestDialog, CategoryRequestDialogData, boolean>(
-        CategoryRequestDialog,
-        { data, width: '540px', maxWidth: '95vw' },
-      )
+      .open<CategoryRequestDialog, CategoryRequestDialogData, boolean>(CategoryRequestDialog, {
+        data,
+        width: '540px',
+        maxWidth: '95vw',
+      })
       .afterClosed()
       .pipe(
         filter((created) => created === true),
@@ -341,36 +465,38 @@ export class RecipeEditor {
     const categories$ = this.loadCategories();
 
     if (this.isEdit && this.recipeId) {
-      forkJoin({ categories: categories$, recipe: this.recipeApi.getById(this.recipeId) }).subscribe(
-        {
-          next: ({ categories, recipe }) => {
-            if (recipe.author.id !== this.auth.currentUserId()) {
-              this.forbidden.set(true);
-              this.loading.set(false);
-              return;
-            }
-
-            this.setCategories(categories);
-            this.applyRecipe(recipe, false);
+      forkJoin({
+        categories: categories$,
+        recipe: this.recipeApi.getById(this.recipeId),
+      }).subscribe({
+        next: ({ categories, recipe }) => {
+          if (recipe.author.id !== this.auth.currentUserId()) {
+            this.forbidden.set(true);
             this.loading.set(false);
-          },
-          error: () => this.failToLoad(),
+            return;
+          }
+
+          this.setCategories(categories);
+          this.applyRecipe(recipe, false);
+          this.loading.set(false);
         },
-      );
+        error: () => this.failToLoad(),
+      });
       return;
     }
 
     if (this.remixOfId) {
-      forkJoin({ categories: categories$, recipe: this.recipeApi.getById(this.remixOfId) }).subscribe(
-        {
-          next: ({ categories, recipe }) => {
-            this.setCategories(categories);
-            this.applyRecipe(recipe, true);
-            this.loading.set(false);
-          },
-          error: () => this.failToLoad(),
+      forkJoin({
+        categories: categories$,
+        recipe: this.recipeApi.getById(this.remixOfId),
+      }).subscribe({
+        next: ({ categories, recipe }) => {
+          this.setCategories(categories);
+          this.applyRecipe(recipe, true);
+          this.loading.set(false);
         },
-      );
+        error: () => this.failToLoad(),
+      });
       return;
     }
 
@@ -378,6 +504,7 @@ export class RecipeEditor {
       next: (categories) => {
         this.setCategories(categories);
         this.addIngredient();
+        this.addStep();
         this.loading.set(false);
       },
       error: () => this.failToLoad(),
@@ -390,6 +517,7 @@ export class RecipeEditor {
       mealTypes: this.categoryApi.getMealTypes(),
       diets: this.categoryApi.getDiets(),
       measuringUnits: this.categoryApi.getMeasuringUnits(),
+      preparationTypes: this.categoryApi.getPreparationTypes(),
     });
   }
 
@@ -398,11 +526,14 @@ export class RecipeEditor {
     mealTypes: CategoryOption[];
     diets: CategoryOption[];
     measuringUnits: MeasuringUnitData[];
+    preparationTypes: PreparationTypeData[];
   }): void {
     this.dishTypes.set(categories.dishTypes);
     this.mealTypes.set(categories.mealTypes);
     this.diets.set(categories.diets);
     this.measuringUnits.set(categories.measuringUnits);
+    this.preparationTypes.set(categories.preparationTypes);
+    this.steps.controls.forEach((step) => step.updateValueAndValidity({ emitEvent: false }));
   }
 
   private applyRecipe(recipe: RecipeDetailsData, asRemix: boolean): void {
@@ -428,6 +559,7 @@ export class RecipeEditor {
 
     this.prefillLocation(recipe);
     this.setIngredients(recipe);
+    this.setSteps(recipe.steps);
 
     if (asRemix) {
       this.images.set([]);
@@ -461,6 +593,105 @@ export class RecipeEditor {
     }
   }
 
+  private setSteps(steps: RecipeStep[]): void {
+    this.steps.clear();
+
+    for (const step of steps) {
+      const group = this.createStep();
+      group.patchValue({
+        title: step.title,
+        description: step.description ?? '',
+        preparationTypeId: this.preparationTypeIdFor(step.preparationType),
+        duration: step.duration ?? null,
+        photos: step.photos
+          .map((photo) => ({ id: this.imageId(photo), url: photo }))
+          .filter((photo): photo is EditorImage => photo.id !== null),
+      });
+      this.steps.push(group);
+    }
+
+    if (this.steps.length === 0) {
+      this.addStep();
+    }
+  }
+
+  private createStep(): StepGroup {
+    const group = this.fb.group(
+      {
+        title: this.fb.control('', Validators.maxLength(200)),
+        description: this.fb.control('', Validators.maxLength(2000)),
+        preparationTypeId: this.fb.control<number | null>(null),
+        duration: this.fb.control<number | null>(null, Validators.min(1)),
+        photos: this.fb.control<EditorImage[]>([]),
+      },
+      { validators: this.stepDurationValidator },
+    );
+
+    group.controls.preparationTypeId.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => group.updateValueAndValidity({ emitEvent: false }));
+
+    return group;
+  }
+
+  private readonly stepDurationValidator: ValidatorFn = (
+    control: AbstractControl,
+  ): ValidationErrors | null => {
+    const preparationTypeId = control.get('preparationTypeId')?.value;
+    if (preparationTypeId == null || !this.stepNeedsDuration(Number(preparationTypeId))) {
+      return null;
+    }
+
+    const duration = control.get('duration')?.value;
+    return duration == null || duration < 1 ? { durationRequired: true } : null;
+  };
+
+  private preparationTypeIdFor(name: string): number | null {
+    const normalized = name.trim().toLowerCase();
+    return (
+      this.preparationTypes().find((type) => type.name.trim().toLowerCase() === normalized)?.id ??
+      null
+    );
+  }
+
+  private stepHasContent(step: {
+    title: string;
+    description: string;
+    preparationTypeId: number | null;
+    duration: number | null;
+    photos: EditorImage[];
+  }): boolean {
+    return (
+      !!step.title.trim() ||
+      !!step.description.trim() ||
+      step.preparationTypeId !== null ||
+      step.duration !== null ||
+      step.photos.length > 0
+    );
+  }
+
+  private uploadStepPhoto(group: StepGroup, file: File): void {
+    this.error.set(null);
+    this.uploading.update((count) => count + 1);
+
+    this.imageApi
+      .upload(file)
+      .pipe(finalize(() => this.uploading.update((count) => count - 1)))
+      .subscribe({
+        next: (response) => {
+          const url = this.imageApi.url(response.id);
+          if (!url || !this.steps.controls.includes(group)) return;
+
+          group.controls.photos.setValue([
+            ...group.controls.photos.value,
+            { id: response.id, url },
+          ]);
+          group.markAsDirty();
+        },
+        error: () => this.error.set('Could not upload the step photo. Please try again.'),
+      });
+  }
+
   private createIngredient(): IngredientGroup {
     const group = this.fb.group({
       name: this.fb.control('', Validators.maxLength(200)),
@@ -479,7 +710,7 @@ export class RecipeEditor {
         debounceTime(200),
         distinctUntilChanged(),
         switchMap((value) => {
-          const name = typeof value === 'string' ? value : (value as any)?.name ?? '';
+          const name = typeof value === 'string' ? value : ((value as any)?.name ?? '');
           return this.ingredientApi.search(name);
         }),
         takeUntilDestroyed(this.destroyRef),
