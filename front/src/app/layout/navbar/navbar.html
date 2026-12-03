@@ -1,7 +1,6 @@
 <mat-toolbar class="sticky top-0 z-50 h-[76px]! border-b border-border bg-surface! text-title!">
   <div class="mx-auto flex w-full max-w-7xl items-center justify-between gap-8 px-4 sm:px-6">
 
-    <!-- Left side -->
     <div class="flex items-center gap-8">
 
       <a routerLink="/home" class="flex shrink-0 items-center">
@@ -23,10 +22,8 @@
 
     </div>
 
-    <!-- Right side -->
     <div class="hidden items-center gap-3 lg:flex">
 
-      <!-- Search -->
       <div class="flex  h-11 w-64 items-center gap-2 rounded-xl border border-border bg-white px-3 text-muted">
         <mat-icon class="shrink-0">search</mat-icon>
         <input
@@ -36,7 +33,6 @@
         >
       </div>
 
-      <!-- Add recipe -->
       @if (auth.isLoggedIn()) {
         <button
           mat-flat-button
@@ -47,7 +43,6 @@
           Add Recipe
         </button>
       }
-      <!-- Actions -->
       <div class="flex items-center gap-1">
 
         @if (auth.isLoggedIn()) {
@@ -75,7 +70,6 @@
 
     </div>
 
-    <!-- Mobile menu -->
     <button
       mat-icon-button
       class="!flex !text-title lg:!hidden"

@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import rs.ac.uns.ftn.dishcovery.dto.admin.AdminItemResponse;
 import rs.ac.uns.ftn.dishcovery.models.DishType;
 import rs.ac.uns.ftn.dishcovery.services.DishTypeService;
 
@@ -27,41 +28,41 @@ public class DishTypeController {
     }
 
     @GetMapping
-    public List<DishType> getAllDishTypes() {
-        return dishTypeService.getAllDishTypes();
+    public List<AdminItemResponse> getAllDishTypes() {
+        return dishTypeService.getAllDishTypes().stream().map(this::toResponse).toList();
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<DishType> getDishTypeById(@PathVariable("id") Long id) {
+    public ResponseEntity<AdminItemResponse> getDishTypeById(@PathVariable("id") Long id) {
         DishType dishType = dishTypeService.getDishTypeById(id);
         if (dishType == null) {
             return new ResponseEntity<>(HttpStatus.NOT_FOUND);
         }
-        return new ResponseEntity<>(dishType, HttpStatus.OK);
+        return new ResponseEntity<>(toResponse(dishType), HttpStatus.OK);
     }
 
     @PostMapping
-    public ResponseEntity<DishType> createDishType(@RequestBody DishType dishType) {
+    public ResponseEntity<?> createDishType(@RequestBody DishType dishType) {
         try {
             DishType createdDishType = dishTypeService.createDishType(dishType);
-            return new ResponseEntity<>(createdDishType, HttpStatus.CREATED);
+            return new ResponseEntity<>(toResponse(createdDishType), HttpStatus.CREATED);
         } catch (IllegalArgumentException e) {
-            return new ResponseEntity(e.getMessage(), HttpStatus.BAD_REQUEST);
+            return new ResponseEntity<>(e.getMessage(), HttpStatus.BAD_REQUEST);
         }
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<DishType> updateDishType(
+    public ResponseEntity<?> updateDishType(
             @PathVariable("id") Long id,
             @RequestBody DishType dishType
     ) {
         try {
             DishType updated = dishTypeService.updateDishType(id, dishType);
-            return new ResponseEntity<>(updated, HttpStatus.OK);
+            return new ResponseEntity<>(toResponse(updated), HttpStatus.OK);
         } catch (IllegalArgumentException e) {
-            return new ResponseEntity(e.getMessage(), HttpStatus.BAD_REQUEST);
+            return new ResponseEntity<>(e.getMessage(), HttpStatus.BAD_REQUEST);
         } catch (NoSuchElementException e) {
-            return new ResponseEntity(e.getMessage(), HttpStatus.NOT_FOUND);
+            return new ResponseEntity<>(e.getMessage(), HttpStatus.NOT_FOUND);
         }
     }
 
@@ -73,5 +74,9 @@ public class DishTypeController {
         } catch (NoSuchElementException e) {
             return new ResponseEntity(e.getMessage(), HttpStatus.NOT_FOUND);
         }
+    }
+
+    private AdminItemResponse toResponse(DishType dishType) {
+        return new AdminItemResponse(dishType.getId(), dishType.getName());
     }
 }

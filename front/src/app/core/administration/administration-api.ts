@@ -2,22 +2,41 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { API_URL } from '../api-config';
-import { AdditionRequest, AdminItem, AdminItemData } from './administration';
+
+export interface AdminItemResponse {
+  id: number;
+  name: string;
+  timeRequired: boolean | undefined;
+}
+
+export interface AdminItemRequest {
+  name: string;
+  timeRequired: boolean | undefined;
+}
+
+
+export interface AdditionRequest {
+  id: number;
+  proposedName: string;
+  explanation: string;
+  requestType: string;
+}
+
 
 @Injectable({ providedIn: 'root' })
 export class AdministrationApi {
   private readonly http = inject(HttpClient);
 
-  getItems(endpoint: string): Observable<AdminItem[]> {
-    return this.http.get<AdminItem[]>(`${API_URL}/admin/${endpoint}`);
+  getItems(endpoint: string): Observable<AdminItemResponse[]> {
+    return this.http.get<AdminItemResponse[]>(`${API_URL}/admin/${endpoint}`);
   }
 
-  createItem(endpoint: string, item: AdminItemData): Observable<AdminItem> {
-    return this.http.post<AdminItem>(`${API_URL}/admin/${endpoint}`, item);
+  createItem(endpoint: string, item: AdminItemRequest): Observable<AdminItemResponse> {
+    return this.http.post<AdminItemResponse>(`${API_URL}/admin/${endpoint}`, item);
   }
 
-  updateItem(endpoint: string, id: number, item: AdminItemData): Observable<AdminItem> {
-    return this.http.put<AdminItem>(`${API_URL}/admin/${endpoint}/${id}`, item);
+  updateItem(endpoint: string, id: number, item: AdminItemRequest): Observable<AdminItemResponse> {
+    return this.http.put<AdminItemResponse>(`${API_URL}/admin/${endpoint}/${id}`, item);
   }
 
   deleteItem(endpoint: string, id: number): Observable<void> {

@@ -36,7 +36,7 @@ export class Login {
     this.errorMessage.set('');
 
     this.auth.login(this.form.getRawValue()).subscribe({
-      next: () => this.router.navigate(['/home']),
+      next: () => this.router.navigate([this.auth.isAdmin() ? '/admin' : '/home']),
       error: (err: HttpErrorResponse) => {
         this.loading.set(false);
         this.errorMessage.set(this.messageFor(err));

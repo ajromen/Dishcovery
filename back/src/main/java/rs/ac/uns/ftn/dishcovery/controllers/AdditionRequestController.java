@@ -6,6 +6,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import rs.ac.uns.ftn.dishcovery.dto.admin.AdditionRequestResponse;
 import rs.ac.uns.ftn.dishcovery.models.AdditionRequest;
 import rs.ac.uns.ftn.dishcovery.services.AdditionRequestService;
 
@@ -22,26 +23,41 @@ public class AdditionRequestController {
         this.additionRequestService = additionRequestService;
     }
 
+
     @GetMapping
-    public List<AdditionRequest> getPendingRequests() {
-        return additionRequestService.getPendingRequests();
+    public List<AdditionRequestResponse> getPendingRequests() {
+        return additionRequestService.getPendingRequests().stream()
+                .map(this::toResponse)
+                .toList();
     }
 
+
     @PostMapping("/{id}/approve")
-    public ResponseEntity<AdditionRequest> approveRequest(@PathVariable Long id) {
+    public ResponseEntity<AdditionRequestResponse> approveRequest(@PathVariable Long id) {
         Optional<AdditionRequest> request = additionRequestService.approveRequest(id);
         if (request.isEmpty()) {
             return ResponseEntity.notFound().build();
         }
-        return ResponseEntity.ok(request.get());
+        return ResponseEntity.ok(toResponse(request.get()));
     }
 
+
     @PostMapping("/{id}/reject")
-    public ResponseEntity<AdditionRequest> rejectRequest(@PathVariable Long id) {
+    public ResponseEntity<AdditionRequestResponse> rejectRequest(@PathVariable Long id) {
         Optional<AdditionRequest> request = additionRequestService.rejectRequest(id);
         if (request.isEmpty()) {
             return ResponseEntity.notFound().build();
         }
-        return ResponseEntity.ok(request.get());
+        return ResponseEntity.ok(toResponse(request.get()));
+    }
+
+    
+    private AdditionRequestResponse toResponse(AdditionRequest request) {
+        return new AdditionRequestResponse(
+                request.getId(),
+                request.getProposedName(),
+                request.getExplanation(),
+                request.getRequestType()
+        );
     }
 }

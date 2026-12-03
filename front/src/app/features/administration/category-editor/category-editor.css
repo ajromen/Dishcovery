@@ -24,30 +24,6 @@ mat-list-item { height: auto; min-height: 64px; }
   background: var(--color-surface);
 }
 
-.editor-logo {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  text-decoration: none;
-  font-family: var(--font-heading);
-  font-size: 19px;
-  font-weight: 700;
-}
-
-.editor-logo-symbol {
-  display: block;
-  width: 25px;
-  color: var(--primary);
-}
-
-.editor-back {
-  margin-left: auto;
-  color: var(--primary);
-  font-size: 13px;
-  font-weight: 700;
-  text-decoration: none;
-}
-
 .editor-content {
   width: min(1000px, calc(100% - 48px));
   margin: 0 auto;
