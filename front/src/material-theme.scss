@@ -118,3 +118,35 @@ html {
     divider-height: 0px,
   ));
 }
+
+@include mat.button-toggle-overrides((
+  height: 40px,
+  shape: 10px,
+  selected-state-background-color: #e6f7ec,
+  selected-state-text-color: #16a34a,
+  text-color: #496052,
+  divider-color: #e5e7eb,
+  state-layer-color: #16a34a,
+  hover-state-layer-opacity: 0.08,
+  focus-state-layer-opacity: 0.12,
+));
+
+@include mat.paginator-overrides((
+  container-background-color: #ffffff,
+  container-text-color: #496052,
+
+  enabled-icon-color: #16a34a,
+  disabled-icon-color: #d1d5db,
+
+  container-text-font: 'Plus Jakarta Sans, sans-serif',
+  container-text-size: 13px,
+  container-text-weight: 500,
+
+  form-field-container-height: 40px,
+  form-field-container-vertical-padding: 8px,
+
+  page-size-select-width: 76px,
+  page-size-select-touch-target-height: 40px,
+
+  touch-target-display: block,
+));

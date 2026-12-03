@@ -13,11 +13,11 @@ import jakarta.persistence.EntityManager;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.HashSet;
 import java.util.Locale;
-import rs.ac.uns.ftn.dishcovery.dto.PreparationTimeUnit;
-import rs.ac.uns.ftn.dishcovery.dto.RecipeSearchRequest;
-import rs.ac.uns.ftn.dishcovery.dto.RecipeSearchPage;
-import rs.ac.uns.ftn.dishcovery.dto.RecipeSearchResult;
-import rs.ac.uns.ftn.dishcovery.dto.RecipeSearchResult.MissingIngredient;
+import rs.ac.uns.ftn.dishcovery.enums.PreparationTimeUnit;
+import rs.ac.uns.ftn.dishcovery.dto.recipe.RecipeSearchRequest;
+import rs.ac.uns.ftn.dishcovery.dto.recipe.RecipeSearchPage;
+import rs.ac.uns.ftn.dishcovery.dto.recipe.RecipeSearchResult;
+import rs.ac.uns.ftn.dishcovery.dto.recipe.RecipeSearchResult.MissingIngredient;
 import rs.ac.uns.ftn.dishcovery.models.Ingredient;
 import rs.ac.uns.ftn.dishcovery.models.Recipe;
 
@@ -311,5 +311,130 @@ public class RecipeRepositoryImpl implements RecipeRepository {
         } catch (ArithmeticException exception) {
             throw new IllegalArgumentException("Preparation time is too large", exception);
         }
+    }
+
+    @Override
+    public List<Recipe>findNewest(int page,int size){
+        return entityManager.createQuery("""
+                SELECT r
+                FROM Recipe r
+                ORDER BY r.createdAt DESC NULLS LAST, r.id ASC
+                """,Recipe.class).setFirstResult(Math.toIntExact((long)page*size)).setMaxResults(size).getResultList();
+    }
+
+    @Override
+    public long countRecipes(){
+        return entityManager.createQuery("select count(r) from Recipe r",Long.class).getSingleResult();
+    }
+
+    @Override
+    public Map<UUID,Long>findLikesCount(List<UUID>recipeIds){
+        if (recipeIds.isEmpty()){
+            return Map.of();
+        }
+
+        List<Object[]> rows=entityManager.createQuery("""
+            SELECT recipeId, COUNT(u)
+            FROM User u
+            JOIN u.likedRecipes recipeId
+            WHERE recipeId IN :recipeIds
+            GROUP BY recipeId
+        """,Object[].class).setParameter("recipeIds", recipeIds).getResultList();
+
+        Map<UUID,Long> counts=new HashMap<>();
+
+        for (Object[] row :rows){
+            UUID recipeId=(UUID) row[0];
+            Long likesCount=(Long) row[1];
+
+            counts.put(recipeId,likesCount);
+        }
+        return counts;
+    }
+    @Override
+    public List<Recipe> findMostPopular(int page,int size){
+        return entityManager.createQuery("""
+                SELECT r
+                FROM Recipe r
+                ORDER BY(
+                SELECT COUNT(u)
+                FROM User u
+                JOIN u.likedRecipes likedRecipeId
+                WHERE likedRecipeId=r.id) DESC,
+                r.createdAt DESC NULLS LAST,
+                r.id ASC
+
+                """,Recipe.class).setFirstResult(Math.toIntExact((long) page*size)).setMaxResults(size).getResultList();
+    }
+
+    @Override
+    public List<Recipe>findReadyToCook(UUID userId, int page,int size){
+
+        return entityManager.createQuery("""
+            SELECT r
+            FROM Recipe r
+            WHERE r.ingredients IS NOT EMPTY
+            AND NOT EXISTS(
+            SELECT ri.id
+            FROM RecipeIngredient ri
+            WHERE ri.recipe=r
+            AND NOT EXISTS(
+            SELECT p.id
+            FROM Pantry p
+            WHERE p.user.id=:userId
+            AND p.ingredient=ri.ingredient
+            AND p.quantity>0)) ORDER BY r.createdAt DESC NULLS LAST,r.id ASC
+        """,Recipe.class).setParameter("userId", userId).setFirstResult(Math.toIntExact((long)page*size)).setMaxResults(size).getResultList();
+    }
+
+    @Override
+    public long countReadyToCook(UUID userId) {
+        return entityManager.createQuery("""
+                SELECT COUNT(r)
+                FROM Recipe r
+                WHERE r.ingredients IS NOT EMPTY
+                AND NOT EXISTS (
+                    SELECT ri.id
+                    FROM RecipeIngredient ri
+                    WHERE ri.recipe = r
+                    AND NOT EXISTS (
+                        SELECT p.id
+                        FROM Pantry p
+                        WHERE p.user.id = :userId
+                        AND p.ingredient = ri.ingredient
+                        AND p.quantity > 0
+                    )
+                )
+                """, Long.class)
+            .setParameter("userId", userId)
+            .getSingleResult();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public RecipeSearchPage findByAuthor(UUID authorId, int page, int size) {
+        if (page < 0 || size < 1 || size > 100) {
+            throw new IllegalArgumentException("Invalid page or size");
+        }
+
+        long total = entityManager.createQuery(
+                        "SELECT COUNT(r) FROM Recipe r WHERE r.author.id = :authorId", Long.class)
+                .setParameter("authorId", authorId)
+                .getSingleResult();
+
+        List<RecipeSearchResult> content = entityManager.createQuery(
+                        "SELECT r FROM Recipe r WHERE r.author.id = :authorId ORDER BY r.name, r.id",
+                        Recipe.class)
+                .setParameter("authorId", authorId)
+                .setFirstResult(page * size)
+                .setMaxResults(size)
+                .getResultList()
+                .stream()
+                .map(r -> new RecipeSearchResult(
+                        r.getId(), r.getName(), r.getPrepTime(), r.getRating(),
+                        false, null, null, List.of()))
+                .toList();
+
+        return new RecipeSearchPage(content, total, (total + size - 1) / size, page, size);
     }
 }

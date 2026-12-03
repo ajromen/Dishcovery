@@ -18,7 +18,6 @@ import {
   AdminItemRequest,
 } from '../../../core/administration/administration-api';
 
-
 interface CategorySettings {
   title: string;
   endpoint: string;

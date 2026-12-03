@@ -1,0 +1,72 @@
+import { HttpErrorResponse } from '@angular/common/http';
+import { Component, inject, signal } from '@angular/core';
+import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+
+import { Auth } from '../../../core/auth/auth';
+import { PasswordInput } from '../../../shared/ui/password-input/password-input';
+import { ResetPasswordRequest } from '../../../core/auth/contracts/reset-password-request';
+import { MatButton } from '@angular/material/button';
+import { passwordMatchValidator } from './password-match';
+
+@Component({
+  selector: 'app-change-password',
+  imports: [ReactiveFormsModule, RouterLink, PasswordInput, MatButton],
+  templateUrl: './change-password.html',
+  host: { class: 'block w-full max-w-md animate-fade' },
+})
+export class ChangePassword {
+  private fb = inject(NonNullableFormBuilder);
+  private auth = inject(Auth);
+  private router = inject(Router);
+  private route = inject(ActivatedRoute);
+
+  private token = this.route.snapshot.queryParamMap.get('token');
+
+  loading = signal(false);
+  errorMessage = signal('');
+  success = signal(false);
+
+  form = this.fb.group(
+    {
+      password: ['', [Validators.required, Validators.minLength(8)]],
+      confirmPassword: ['', [Validators.required]],
+    },
+    { validators: passwordMatchValidator },
+  );
+
+  submit() {
+    if (!this.token) {
+      this.errorMessage.set('Invalid or missing password reset link.');
+      return;
+    }
+
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      return;
+    }
+
+    this.loading.set(true);
+    this.errorMessage.set('');
+
+    const { password } = this.form.getRawValue();
+    const data: ResetPasswordRequest = { token: this.token, newPassword: password };
+    this.auth.resetPassword(data).subscribe({
+      next: () => {
+        this.loading.set(false);
+        this.success.set(true);
+      },
+      error: (err: HttpErrorResponse) => {
+        this.loading.set(false);
+
+        this.errorMessage.set(
+          err.status === 400
+            ? 'This reset link is invalid or has expired. Request a new one.'
+            : err.status === 0
+              ? "Can't reach the server. Please try again."
+              : 'Something went wrong. Please try again.',
+        );
+      },
+    });
+  }
+}
