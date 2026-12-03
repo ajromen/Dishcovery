@@ -1,0 +1,9 @@
+<div class="flex w-full gap-2">
+  @for (s of steps(); track s) {
+    @if (step() >= s) {
+      <div class="h-1 flex-1 rounded-full bg-primary"></div>
+    } @else {
+      <div class="h-1 flex-1 rounded-full bg-border"></div>
+    }
+  }
+</div>

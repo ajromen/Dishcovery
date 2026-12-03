@@ -1,3 +1,162 @@
-/* You can add global styles to this file, and also import other style files */
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=Plus+Jakarta+Sans:wght@200..800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,1,0');
+@import 'tailwindcss/utilities.css';
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/preflight.css' layer(base);
+@import 'leaflet/dist/leaflet.css';
+@layer theme, base, components, utilities;
 
-@import 'tailwindcss';
+@theme {
+  --font-heading: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+
+  /* Brand */
+  --color-primary: #16a34a;
+
+  /* Typography */
+  --color-title: #004e1d;
+  --color-subtitle: #6b7280;
+  --color-muted: #6b7280;
+  --color-disabled: #e6e6e6;
+  --color-border: #e6e6e6;
+
+  /* Backgrounds & surfaces */
+  --color-background: #f6f8fb;
+  --color-surface: #ffffff;
+
+  /* Card gradient */
+  --color-card-start: #cdefd9;
+  --color-card-end: #e6f7ec;
+
+  /* Tags */
+  --color-tag-primary-bg: #e6f7ec;
+  --color-tag-primary-fg: #004e1d;
+  --color-tag-warning-bg: #fef3c7;
+  --color-tag-warning-fg: #b75912;
+  --color-tag-info-bg: #c7d8fe;
+  --color-tag-info-fg: #1246b7;
+  --color-tag-danger-bg: #fec7c7;
+  --color-tag-danger-fg: #b71212;
+
+  --color-stars: #ff9800;
+
+  /* Danger */
+  --color-danger: #df433c;
+
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-fade: fade 0.35s ease both;
+}
+
+@layer base {
+  :root {
+    background-color: var(--color-background);
+  }
+
+  * {
+    @apply border-border outline-primary/50;
+  }
+
+  body {
+    @apply font-sans text-title bg-background;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-heading;
+  }
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-2%);
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.mat-mdc-icon-button:hover:not(:disabled) {
+  color: #16a34a;
+}
+
+.mat-mdc-menu-panel {
+  --mat-menu-container-color: #ffffff !important;
+  background-color: #ffffff !important;
+}
+
+.mat-mdc-menu-content {
+  background-color: #ffffff !important;
+}
+
+/* Leaflet creates marker elements outside Angular's scoped template styles. */
+.recipe-map-marker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: #005526;
+  color: #fff;
+  font: 600 13px/1 sans-serif;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 20%);
+}
+
+.mat-button-toggle-group {
+  border: 1px solid #e5e7eb !important;
+  border-radius: 10px !important;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+.mat-button-toggle {
+  border: none !important;
+  font-family: 'Plus Jakarta Sans', sans-serif !important;
+}
+
+.mat-button-toggle-checked {
+  background-color: #e6f7ec !important;
+  color: #16a34a !important;
+}
+
+.mat-button-toggle:not(.mat-button-toggle-checked):hover {
+  background-color: #f6f8fb !important;
+}
+
+.mat-button-toggle .mat-icon {
+  margin: 0;
+}
+
+.mat-mdc-paginator {
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  overflow: hidden;
+}
+
+.mat-mdc-paginator-page-size-select {
+  width: 76px;
+}
+
+.mat-mdc-paginator-range-label {
+  color: #496052;
+  font-size: 13px;
+}
+
+.mat-icon {
+  margin: 0 !important;
+  padding: 0 !important;
+  flex-shrink: 0;
+}

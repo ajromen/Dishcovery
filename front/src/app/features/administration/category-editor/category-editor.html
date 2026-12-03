@@ -1,0 +1,122 @@
+<mat-toolbar class="editor-nav">
+  <span class="spacer"></span>
+  <a mat-button routerLink="/admin">
+    <mat-icon>arrow_back</mat-icon>
+    All categories
+  </a>
+</mat-toolbar>
+
+<main class="editor-page">
+  <section class="editor-content">
+    <h1 class="text-4xl font-bold leading-tight tracking-tight text-title">{{ categoryTitle }}</h1>
+    <p class="editor-intro">Manage existing items and add new ones.</p>
+
+    @if (errorMessage) {
+      <p class="editor-error">{{ errorMessage }}</p>
+    }
+
+    @if (isAdditionRequests) {
+      <mat-card class="request-list" appearance="outlined">
+        <mat-card-header>
+          <mat-card-title>Pending requests</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          @if (isLoading) {
+            <mat-spinner diameter="32" />
+          } @else if (additionRequests.length === 0) {
+            <p class="editor-state">There are no pending requests.</p>
+          } @else {
+            <mat-list>
+              @for (request of additionRequests; track request.id) {
+                <mat-list-item lines="2">
+                  <span matListItemTitle>{{ request.proposedName }}</span>
+                  <span matListItemLine>{{ request.requestType }} · {{ request.explanation }}</span>
+                  <span matListItemMeta class="row-actions">
+                    <button mat-button type="button" (click)="reviewRequest(request, true)">
+                      <mat-icon>check</mat-icon>
+                      Approve
+                    </button>
+                    <button mat-button type="button" class="reject" (click)="reviewRequest(request, false)">
+                      <mat-icon>close</mat-icon>
+                      Reject
+                    </button>
+                  </span>
+                </mat-list-item>
+                <mat-divider />
+              }
+            </mat-list>
+          }
+        </mat-card-content>
+      </mat-card>
+    } @else {
+      <div class="editor-grid">
+        <mat-card class="editor-form" appearance="outlined">
+          <mat-card-header>
+            <mat-card-title>{{ editingId === null ? 'Add new item' : 'Edit item' }}</mat-card-title>
+          </mat-card-header>
+          <mat-card-content>
+            <form [formGroup]="form" (ngSubmit)="save()">
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Name</mat-label>
+                <input matInput formControlName="name" placeholder="Enter a name" />
+                @if (form.controls.name.hasError('required')) {
+                  <mat-error>Name is required.</mat-error>
+                } @else if (form.controls.name.hasError('maxlength')) {
+                  <mat-error>Name can have at most 200 characters.</mat-error>
+                }
+              </mat-form-field>
+
+              @if (hasTimeRequired) {
+                <mat-checkbox formControlName="timeRequired">
+                  This preparation type requires a time.
+                </mat-checkbox>
+              }
+
+              <div class="form-actions">
+                <button mat-flat-button type="submit">
+                  {{ editingId === null ? 'Add item' : 'Save changes' }}
+                </button>
+                @if (editingId !== null) {
+                  <button mat-button type="button" (click)="cancelEdit()">Cancel</button>
+                }
+              </div>
+            </form>
+          </mat-card-content>
+        </mat-card>
+
+        <mat-card class="item-list" appearance="outlined">
+          <mat-card-header>
+            <mat-card-title>Existing items</mat-card-title>
+          </mat-card-header>
+          <mat-card-content>
+            @if (isLoading) {
+              <mat-spinner diameter="32" />
+            } @else if (items.length === 0) {
+              <p class="editor-state">There are no items yet.</p>
+            } @else {
+              <mat-list>
+                @for (item of items; track item.id) {
+                  <mat-list-item [lines]="hasTimeRequired ? 2 : 1">
+                    <span matListItemTitle>{{ item.name }}</span>
+                    @if (hasTimeRequired) {
+                      <span matListItemLine>{{ item.timeRequired ? 'Time required' : 'No time required' }}</span>
+                    }
+                    <span matListItemMeta class="row-actions">
+                      <button mat-icon-button type="button" aria-label="Edit" (click)="edit(item)">
+                        <mat-icon>edit</mat-icon>
+                      </button>
+                      <button mat-icon-button type="button" aria-label="Delete" class="reject" (click)="delete(item)">
+                        <mat-icon>delete</mat-icon>
+                      </button>
+                    </span>
+                  </mat-list-item>
+                  <mat-divider />
+                }
+              </mat-list>
+            }
+          </mat-card-content>
+        </mat-card>
+      </div>
+    }
+  </section>
+</main>

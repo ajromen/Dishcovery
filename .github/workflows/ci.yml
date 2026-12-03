@@ -1,17 +1,36 @@
+
 name: CI
+
 on:
   push:
-    branches: [ main ]
+    branches: [main]
   pull_request:
-    branches: [ main ]
+    branches: [main]
 
 jobs:
   back:
     name: Back (Maven build)
     runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: dishcovery
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d dishcovery"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
     defaults:
       run:
         working-directory: ./back
+
     steps:
       - uses: actions/checkout@v4
 
@@ -24,6 +43,8 @@ jobs:
 
       - name: Build and test
         run: mvn -B verify
+        env:
+          JWT_SECRET: ${{ secrets.JWT_SECRET }}
 
       - name: Build Docker image
         run: docker build .
@@ -31,9 +52,11 @@ jobs:
   frontend:
     name: Frontend (Angular build)
     runs-on: ubuntu-latest
+
     defaults:
       run:
         working-directory: ./front
+
     steps:
       - uses: actions/checkout@v4
 
@@ -49,10 +72,12 @@ jobs:
       - name: Build
         run: npm run build
 
-
   compose:
     name: Validate compose file
     runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@v4
+
       - run: docker compose config -q
+

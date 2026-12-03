@@ -1,0 +1,95 @@
+<main class="homepage page-layout">
+  <section class="hero">
+    <div class="hero-container">
+      <div class="hero-content">
+        <h1 class="hero-header">What's Cooking?</h1>
+        <p>Discover new recipes, cook with what you already have and share your own twist.</p>
+        <div class="hero-stats">
+          @if (statsLoading()) {
+            <p>Loading your statistics...</p>
+          } @else if (statsError()) {
+            <p role="alert">{{ statsError() }}</p>
+          } @else if (homeStats(); as stats) {
+            <div class="stat-card">
+              <span class="stat-number">{{ stats.pantryItemCount }}</span>
+              <span class="stat-label">Items in pantry</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-number">{{ stats.savedRecipeCount }}</span>
+              <span class="stat-label">Saved recipes</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-number">{{ stats.readyToCookCount }}</span>
+              <span class="stat-label">Ready to cook</span>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  @for (section of recipeSections; track section.id; let index = $index) {
+    <section class="recipes-section" [attr.aria-labelledby]="section.id + '-title'">
+      <div class="recipes-list">
+        <h2 class="h2-main" [id]="section.id + '-title'">{{ section.title }}</h2>
+        <p class="p-main">{{ section.description }}</p>
+      </div>
+      <div class="recipe-carousel" role="region" [attr.aria-label]="section.title">
+        <div #recipeTrack [id]="section.id" class="recipe-track"
+             tabindex="0" aria-label="Recipe cards" (scroll)="updateScrollState(index)">
+          @if (section.id === 'newest-recipes') {
+            @if (newestLoading()) {
+              <p>Loading recipes...</p>
+            } @else if (newestError()) {
+              <p role="alert">{{ newestError() }}</p>
+            } @else {
+              @for (recipe of newestRecipes(); track recipe.id) {
+                <app-recipe-card [recipe]="recipe" variant="home" />
+              } @empty {
+                <p>No recipes yet.</p>
+              }
+            }
+          } @else if (section.id === 'popular-recipes') {
+            @if (popularLoading()) {
+              <p>Loading recipes...</p>
+            } @else if (popularError()) {
+              <p role="alert">{{ popularError() }}</p>
+            } @else {
+              @for (recipe of popularRecipes(); track recipe.id) {
+                <app-recipe-card [recipe]="recipe" variant="home" />
+              } @empty {
+                <p>No popular recipes yet.</p>
+              }
+            }
+          } @else if (section.id === 'pantry-recipes') {
+            @if (readyToCookLoading()) {
+              <p>Loading recipes...</p>
+            } @else if (readyToCookError()) {
+              <p role="alert">{{ readyToCookError() }}</p>
+            } @else {
+              @for (recipe of readyToCookRecipes(); track recipe.id) {
+                <app-recipe-card [recipe]="recipe" variant="home" />
+              } @empty {
+                <p>No recipes match your pantry yet. Add more ingredients to get started.</p>
+              }
+            }
+          }
+        </div>
+        <div class="carousel-controls">
+          <button type="button" class="carousel-arrow" aria-label="Previous recipes"
+                  [attr.aria-controls]="section.id" [disabled]="!scrollStates()[index].back"
+                  (click)="scrollRecipes(index, -1)">←</button>
+          <button type="button" class="carousel-arrow" aria-label="Next recipes"
+                  [attr.aria-controls]="section.id" [disabled]="!scrollStates()[index].forward"
+                  (click)="scrollRecipes(index, 1)">→</button>
+        </div>
+      </div>
+    </section>
+    @if (section.id === 'newest-recipes') {
+      <app-recipe-map
+        [locations]="mapRecipes()"
+        [loading]="mapLoading()"
+        [error]="mapError()" />
+    }
+  }
+</main>

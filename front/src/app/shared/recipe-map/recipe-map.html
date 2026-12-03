@@ -1,0 +1,52 @@
+<section class="map-banner" aria-labelledby="map-title">
+  <div class="map-panel">
+    <div
+      #mapElement
+      class="recipe-map"
+      aria-label="Recipe locations" tabindex="0">
+    </div>
+  </div>
+
+  <div class="map-content">
+    <h2 id="map-title">Explore the world</h2>
+
+    <p class="map-description">
+      Discover recipes and flavors in the area shown on the map.
+    </p>
+
+    <div class="map-stats">
+      <div class="map-stat">
+        <strong>{{ loading() || error() || !mapReady() ? '—' : nearbyCount() }}</strong>
+        <span>Recipes nearby</span>
+      </div>
+
+      <div class="map-stat">
+        <strong>{{ loading() || error() || !mapReady() ? '—' : readyToCookCount() }}</strong>
+        <span>Ready to cook</span>
+      </div>
+    </div>
+
+    <p class="map-status" aria-live="polite">
+      @if (error()) {
+        {{ error() }}
+      } @else if (mapError()) {
+        {{ mapError() }}
+      } @else if (loading()) {
+        Loading recipe locations...
+      } @else if (locations().length === 0) {
+        No recipes with map coordinates yet.
+      } @else {
+        Counts refer to recipes in the visible map area. Move or zoom the map to explore.
+      }
+    </p>
+
+    <button
+      type="button"
+      class="explore-button"
+      [disabled]="!mapReady() || loading() || !!error() || locations().length === 0"
+      (click)="exploreMap()">
+      Show all recipes
+      <span aria-hidden="true">↗</span>
+    </button>
+  </div>
+</section>
