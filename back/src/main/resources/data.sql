@@ -46,6 +46,21 @@ SELECT v.name FROM (VALUES
                    ) AS v(name)
 WHERE NOT EXISTS (SELECT 1 FROM meal_type t WHERE t.name = v.name);
 
+INSERT INTO preparation_type (name, is_time_required)
+SELECT v.name, v.is_time_required
+FROM (VALUES
+          ('Cooking', TRUE),
+          ('Baking', TRUE),
+          ('Frying', TRUE),
+          ('Stewing', TRUE),
+          ('Grilling', TRUE),
+          ('Breading', TRUE),
+          ('Steaming', TRUE),
+          ('No thermal processing', FALSE),
+          ('Other', FALSE)
+     ) AS v(name, is_time_required)
+WHERE NOT EXISTS (SELECT 1 FROM preparation_type t WHERE t.name = v.name);
+
 -- INGREDIENT_CATEGORY
 INSERT INTO ingredient_category (name)
 SELECT v.name FROM (VALUES

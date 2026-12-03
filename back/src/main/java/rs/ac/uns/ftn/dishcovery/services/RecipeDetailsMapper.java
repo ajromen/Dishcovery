@@ -30,6 +30,10 @@ public class RecipeDetailsMapper {
     }
 
     public RecipeDetailsResponse toDetails(Recipe r, boolean liked) {
+        return toDetails(r, liked, null);
+    }
+
+    public RecipeDetailsResponse toDetails(Recipe r, boolean liked, Set<Long> pantryIngredientIds) {
         int cooking = r.getSteps().stream()
                 .filter(s -> s.getDuration() != null && isCooking(s))
                 .mapToInt(PreparationStep::getDuration)
@@ -68,20 +72,22 @@ public class RecipeDetailsMapper {
                 orig != null,
                 orig != null ? new OriginalRef(orig.getId(), orig.getName()) : null,
                 r.getModifyDescription(),
-                r.getIngredients().stream().map(this::toLine).toList(),
+                r.getIngredients().stream().map(line -> toLine(line, pantryIngredientIds)).toList(),
                 r.getSteps().stream().map(this::toStep).toList()
         );
     }
 
 
-    private IngredientLine toLine(RecipeIngredient ri) {
+    private IngredientLine toLine(RecipeIngredient ri, Set<Long> pantryIngredientIds) {
         Ingredient i = ri.getIngredient();
+        Boolean inPantry = pantryIngredientIds == null ? null : pantryIngredientIds.contains(i.getId());
         return new IngredientLine(
                 ri.getId(),
                 i.getName(),
                 i.getBrand(),
                 ri.getQuantity(),
-                ri.getUnit() != null ? ri.getUnit().getAbbreviation() : null);
+                ri.getUnit() != null ? ri.getUnit().getAbbreviation() : null,
+                inPantry);
     }
 
     private StepResponse toStep(PreparationStep s) {
