@@ -1,0 +1,149 @@
+<section class="search-page" aria-labelledby="search-title">
+  <header class="search-header">
+    <p class="eyebrow">Find your next meal</p>
+    <h1 id="search-title">Search recipes</h1>
+    <p>Discover a favorite or cook with what you already have.</p>
+  </header>
+  <form class="search-form" [formGroup]="form" (ngSubmit)="search()">
+    <label class="search-label" for="recipe-name">Recipe name</label>
+    <div class="name-search">
+      <input id="recipe-name" type="search" formControlName="name" placeholder="What would you like to cook?">
+      <button class="primary-button" type="submit">Search recipes</button>
+    </div>
+    <details class="advanced-filters" open>
+      <summary>Advanced filters <span>Combine filters to find the right recipe</span></summary>
+      @if (filtersError()) {
+        <p class="error" role="alert">{{ filtersError() }} <button type="button" class="text-button" (click)="loadFilters()">Try again</button></p>
+      }
+      @if (filters(); as options) {
+        <div class="filter-grid">
+          <mat-form-field appearance="outline">
+            <mat-label>Dish type</mat-label>
+            <mat-select formControlName="dishTypeIds" multiple>
+              @for (item of options.dishTypes; track item.id) { <mat-option [value]="item.id">{{ item.name }}</mat-option> }
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Diet</mat-label>
+            <mat-select formControlName="dietIds" multiple>
+              @for (item of options.diets; track item.id) { <mat-option [value]="item.id">{{ item.name }}</mat-option> }
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Meal type</mat-label>
+            <mat-select formControlName="mealTypeIds" multiple>
+              @for (item of options.mealTypes; track item.id) { <mat-option [value]="item.id">{{ item.name }}</mat-option> }
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Preparation type</mat-label>
+            <mat-select formControlName="preparationTypeIds" multiple>
+              @for (item of options.preparationTypes; track item.id) { <mat-option [value]="item.id">{{ item.name }}</mat-option> }
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="allergen-field">
+            <mat-label>Exclude allergens</mat-label>
+            <mat-select formControlName="excludedAllergenIds" multiple>
+              @for (item of options.allergens; track item.id) { <mat-option [value]="item.id">{{ item.name }}</mat-option> }
+            </mat-select>
+            <mat-hint>Recipes containing any selected allergen are excluded.</mat-hint>
+          </mat-form-field>
+        </div>
+      } @else if (!filtersError()) { <p role="status">Loading filter options...</p> }
+      <div class="preparation-grid">
+        <fieldset>
+          <legend>Minimum preparation time</legend>
+          <div class="time-inputs">
+            <input type="number" min="0" step="1" formControlName="minPrepTime" aria-label="Minimum preparation time" placeholder="Any">
+            <select formControlName="minPrepTimeUnit" aria-label="Minimum time unit">
+              <option value="MINUTES">Minutes</option><option value="HOURS">Hours</option>
+            </select>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Maximum preparation time</legend>
+          <div class="time-inputs">
+            <input type="number" min="0" step="1" formControlName="maxPrepTime" aria-label="Maximum preparation time" placeholder="Any">
+            <select formControlName="maxPrepTimeUnit" aria-label="Maximum time unit">
+              <option value="MINUTES">Minutes</option><option value="HOURS">Hours</option>
+            </select>
+          </div>
+        </fieldset>
+      </div>
+      <fieldset class="ingredient-filter">
+        <legend>Available ingredients</legend>
+        <div class="ingredient-modes">
+          <label><input type="radio" formControlName="mode" value="any"> Don't check ingredients</label>
+          <label><input type="radio" formControlName="mode" value="manual"> Choose ingredients</label>
+          <label><input type="radio" formControlName="mode" value="pantry"> Use my pantry</label>
+        </div>
+        @if (ingredientMode() === 'manual') {
+          <label for="ingredient-name">Find ingredients you have</label>
+          <input #ingredientInput id="ingredient-name" type="search" autocomplete="off"
+                 placeholder="Type at least 2 characters..." [value]="ingredientQuery()"
+                 (input)="findIngredients(ingredientInput.value)"
+                 (keydown.enter)="$event.preventDefault()" aria-describedby="ingredient-help">
+          <p class="hint" id="ingredient-help">Choose ingredients from the list. Select Search recipes to apply your changes.</p>
+          <div class="ingredient-selected">
+            @for (item of selectedIngredients(); track item.id) {
+              <button type="button" class="ingredient-chip" (click)="removeIngredient(item.id)"
+                      [attr.aria-label]="'Remove ' + item.name">{{ item.name }} <span aria-hidden="true">×</span></button>
+            }
+          </div>
+          @if (ingredientsLoading()) { <p role="status">Loading ingredients...</p> }
+          @else if (ingredientError()) { <p role="alert" class="error">{{ ingredientError() }}</p> }
+          @else if (ingredientQuery().trim().length >= 2) {
+            <ul class="ingredient-suggestions" aria-label="Ingredient suggestions">
+              @for (item of suggestions(); track item.id) {
+                <li><button type="button" [disabled]="isSelected(item.id)" (click)="selectIngredient(item)">
+                  {{ item.name }} @if (item.brand) { <small>{{ item.brand }}</small> }
+                  @if (isSelected(item.id)) { <small>Selected</small> }
+                </button></li>
+              } @empty { <li class="hint">No matching ingredients.</li> }
+            </ul>
+          }
+        } @else if (ingredientMode() === 'pantry') {
+          <p class="hint">Your current pantry is checked when you search. <a routerLink="/profile/pantry">View or edit my pantry</a></p>
+        }
+        @if (ingredientMode() !== 'any') {
+          <label class="missing-limit" for="max-missing">Maximum missing ingredients
+            <input id="max-missing" type="number" min="0" step="1" formControlName="maxMissingIngredients">
+          </label>
+          <p class="hint">Use 0 to show only recipes you can prepare right away.</p>
+        }
+      </fieldset>
+      @if (validationError()) { <p class="error" role="alert">{{ validationError() }}</p> }
+      <div class="filter-actions">
+        <button type="button" class="secondary-button" (click)="reset()">Clear filters</button>
+        <button type="submit" class="primary-button">Apply filters</button>
+      </div>
+    </details>
+  </form>
+  <section class="results" aria-labelledby="results-title" [attr.aria-busy]="loading()">
+    <div class="results-header">
+      <h2 id="results-title">Recipes</h2>
+      @if (result(); as page) { <span aria-live="polite">{{ page.totalElements }} {{ page.totalElements === 1 ? 'recipe found' : 'recipes found' }}</span> }
+    </div>
+    @if (loading()) { <p class="result-message" role="status">Finding your recipes...</p> }
+    @else if (error()) {
+      <div class="result-message" role="alert">
+        <p>{{ error() }}</p>
+        <button type="button" class="secondary-button" (click)="retry()">Try again</button>
+      </div>
+    } @else if (result(); as page) {
+      <div class="recipe-grid">
+        @for (recipe of page.content; track recipe.id) { <app-recipe-card [recipe]="recipe" variant="home" /> }
+        @empty {
+          <div class="result-message empty-results"><h3>No recipes found</h3><p>Try another name or remove a few filters.</p></div>
+        }
+      </div>
+      @if (page.totalPages > 1) {
+        <nav class="pagination" aria-label="Recipe result pages">
+          <button type="button" class="secondary-button" [disabled]="page.page === 0" (click)="changePage(page.page - 1)">← Previous</button>
+          <span aria-live="polite">Page {{ page.page + 1 }} of {{ page.totalPages }}</span>
+          <button type="button" class="secondary-button" [disabled]="page.page + 1 >= page.totalPages" (click)="changePage(page.page + 1)">Next →</button>
+        </nav>
+      }
+    }
+  </section>
+</section>

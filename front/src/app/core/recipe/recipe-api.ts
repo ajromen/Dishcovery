@@ -2,12 +2,21 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { API_URL } from '../api-config';
+import { RecipeSearchRequest, SearchFilterOptions } from './recipe-search';
 import { RecipeDetailsData, RecipePage, RecipeUpsertData } from './recipe';
 
 @Injectable({ providedIn: 'root' })
 export class RecipeApi {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = `${API_URL}/recipes`;
+
+  search(filters: RecipeSearchRequest): Observable<RecipePage> {
+    return this.http.post<RecipePage>(`${this.baseUrl}/search`, filters);
+  }
+
+  getSearchFilters(): Observable<SearchFilterOptions> {
+    return this.http.get<SearchFilterOptions>(`${API_URL}/recipe-filters`);
+  }
 
   getNewest(page = 0, size = 8): Observable<RecipePage> {
     return this.http.get<RecipePage>(`${this.baseUrl}/newest`, { params: { page, size } });
