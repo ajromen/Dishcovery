@@ -24,14 +24,17 @@
 
     <div class="hidden items-center gap-3 lg:flex">
 
-      <div class="flex  h-11 w-64 items-center gap-2 rounded-xl border border-border bg-white px-3 text-muted">
+      <form role="search" (submit)="searchRecipes($event, searchInput.value)"
+            class="flex h-11 w-64 items-center gap-2 rounded-xl border border-border bg-white px-3 text-muted">
         <mat-icon class="shrink-0">search</mat-icon>
         <input
+          #searchInput
           type="search"
-          placeholder="Search recipes, ingredients..."
+          aria-label="Search recipes by name"
+          placeholder="Search recipes..."
           class="min-w-0 flex-1 bg-transparent text-sm text-title outline-none placeholder:text-muted"
         >
-      </div>
+      </form>
 
       @if (auth.isLoggedIn()) {
         <button
@@ -80,6 +83,10 @@
     </button>
 
     <mat-menu #menu="matMenu">
+      <a mat-menu-item routerLink="/search">
+        <mat-icon>search</mat-icon>
+        Search recipes
+      </a>
       @if (auth.isLoggedIn()) {
         <a mat-menu-item routerLink="/recipe/new">
           <mat-icon>add</mat-icon>

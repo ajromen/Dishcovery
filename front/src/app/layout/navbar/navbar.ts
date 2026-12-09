@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -20,6 +20,13 @@ import { Auth } from '../../core/auth/auth';
 })
 export class Navbar {
   protected auth = inject(Auth);
+  private readonly router = inject(Router);
+
+  protected searchRecipes(event: Event, value: string): void {
+    event.preventDefault();
+    void this.router.navigate(['/search'], { queryParams: { q: value.trim() || null } });
+  }
+
   links = [
     { label: 'Home', path: '/home' },
     { label: 'Maps', path: '/profile/settings' },

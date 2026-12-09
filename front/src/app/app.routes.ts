@@ -41,6 +41,12 @@ export const routes: Routes = [
           import('./features/profile/profile.routes').then((m) => m.PROFILE_ROUTES),
       },
       {
+        path: 'search',
+        title: 'Search recipes',
+        canActivate: [authGuard],
+        loadComponent: () => import('./features/recipe-search/recipe-search').then((m) => m.RecipeSearch),
+      },
+      {
         path: 'home',
         loadComponent: () => import('./features/home/home').then((m) => m.Home),
       },
