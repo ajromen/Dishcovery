@@ -21,29 +21,31 @@ public class DishTypeService {
     }
 
     public DishType getDishTypeById(Long id) {
+        if (id == null) throw new IllegalArgumentException("Id can't be null.");
         return dishTypeRepository.findById(id).orElse(null);
     }
 
     public DishType createDishType(DishType dishType) {
-        if (dishType == null) throw new IllegalArgumentException("DishType ne sme biti null.");
-        if (dishType.getId() != null) throw new IllegalArgumentException("Id mora biti null pri kreiranju.");
+        if (dishType == null) throw new IllegalArgumentException("DishType cannot be null.");
+        if (dishType.getId() != null) throw new IllegalArgumentException("Id must be null when creating.");
         return dishTypeRepository.save(dishType);
     }
 
     public DishType updateDishType(Long id, DishType dishType) {
-        if (dishType == null) throw new IllegalArgumentException("DishType ne sme biti null.");
+        if (id == null || dishType == null) throw new IllegalArgumentException("Parameters can't be null.");
         DishType existing = dishTypeRepository.findById(id).orElse(null);
         if (existing == null) {
-            throw new NoSuchElementException("Trazeni entitet nije pronadjen.");
+            throw new NoSuchElementException("Requested entity was not found.");
         }
         existing.setName(dishType.getName());
         return dishTypeRepository.save(existing);
     }
 
     public void deleteDishType(Long id) {
+        if (id == null) throw new IllegalArgumentException("Id can't be null.");
         DishType entity = dishTypeRepository.findById(id).orElse(null);
         if (entity == null) {
-            throw new NoSuchElementException("Trazeni entitet nije pronadjen.");
+            throw new NoSuchElementException("Requested entity was not found.");
         }
         dishTypeRepository.deleteById(id);
     }

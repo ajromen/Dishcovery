@@ -21,20 +21,21 @@ public class PreparationTypeService {
     }
 
     public PreparationType getPreparationTypeById(Long id) {
+        if (id == null) throw new IllegalArgumentException("Id can't be null.");
         return preparationTypeRepository.findById(id).orElse(null);
     }
 
     public PreparationType createPreparationType(PreparationType preparationType) {
-        if (preparationType == null) throw new IllegalArgumentException("PreparationType ne sme biti null.");
-        if (preparationType.getId() != null) throw new IllegalArgumentException("Id mora biti null pri kreiranju.");
+        if (preparationType == null) throw new IllegalArgumentException("PreparationType cannot be null.");
+        if (preparationType.getId() != null) throw new IllegalArgumentException("Id must be null when creating.");
         return preparationTypeRepository.save(preparationType);
     }
 
     public PreparationType updatePreparationType(Long id, PreparationType preparationType) {
-        if (preparationType == null) throw new IllegalArgumentException("PreparationType ne sme biti null.");
+        if (id == null || preparationType == null) throw new IllegalArgumentException("Parameters can't be null.");
         PreparationType existing = preparationTypeRepository.findById(id).orElse(null);
         if (existing == null) {
-            throw new NoSuchElementException("Trazeni entitet nije pronadjen.");
+            throw new NoSuchElementException("Requested entity was not found.");
         }
         existing.setName(preparationType.getName());
         existing.setTimeRequired(preparationType.isTimeRequired());
@@ -42,9 +43,10 @@ public class PreparationTypeService {
     }
 
     public void deletePreparationType(Long id) {
+        if (id == null) throw new IllegalArgumentException("Id can't be null.");
         PreparationType entity = preparationTypeRepository.findById(id).orElse(null);
         if (entity == null) {
-            throw new NoSuchElementException("Trazeni entitet nije pronadjen.");
+            throw new NoSuchElementException("Requested entity was not found.");
         }
         preparationTypeRepository.deleteById(id);
     }

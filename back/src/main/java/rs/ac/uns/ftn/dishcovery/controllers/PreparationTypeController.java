@@ -27,8 +27,9 @@ public class PreparationTypeController {
     }
 
     @GetMapping
-    public List<PreparationType> getAllPreparationTypes() {
-        return preparationTypeService.getAllPreparationTypes();
+    public ResponseEntity<List<PreparationType>> getAllPreparationTypes() {
+        List<PreparationType> preparationTypes = preparationTypeService.getAllPreparationTypes();
+        return new ResponseEntity<>(preparationTypes, HttpStatus.OK);
     }
 
     @GetMapping("/{id}")

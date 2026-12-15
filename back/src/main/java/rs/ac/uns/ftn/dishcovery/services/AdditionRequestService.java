@@ -61,11 +61,17 @@ public class AdditionRequestService {
     @Transactional
     public AdditionRequest createRequest(String proposedName, String explanation,
                                          RequestType requestType, UUID authorId) {
+        if (proposedName == null) {
+            throw new IllegalArgumentException("Proposed name can't be null.");
+        }
         if (requestType == null) {
             throw new IllegalArgumentException("Request type is required.");
         }
+        if (authorId == null) {
+            throw new IllegalArgumentException("Author id can't be null.");
+        }
 
-        String name = proposedName == null ? "" : proposedName.trim();
+        String name = proposedName.trim();
         if (name.isEmpty()) {
             throw new IllegalArgumentException("Proposed name is required.");
         }
@@ -94,6 +100,9 @@ public class AdditionRequestService {
 
     @Transactional
     public Optional<AdditionRequest> approveRequest(Long requestId) {
+        if (requestId == null) {
+            throw new IllegalArgumentException("Request id can't be null.");
+        }
         return additionRequestRepository.findById(requestId).map(request -> {
             ensurePending(request);
             createRequestedEntity(request);
@@ -104,6 +113,9 @@ public class AdditionRequestService {
 
     @Transactional
     public Optional<AdditionRequest> rejectRequest(Long requestId) {
+        if (requestId == null) {
+            throw new IllegalArgumentException("Request id can't be null.");
+        }
         return additionRequestRepository.findById(requestId).map(request -> {
             ensurePending(request);
             request.setReviewStatus(ReviewStatus.REJECTED);

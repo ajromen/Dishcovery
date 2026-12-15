@@ -1,5 +1,6 @@
 package rs.ac.uns.ftn.dishcovery.controllers;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -10,6 +11,7 @@ import rs.ac.uns.ftn.dishcovery.dto.admin.AdditionRequestResponse;
 import rs.ac.uns.ftn.dishcovery.models.AdditionRequest;
 import rs.ac.uns.ftn.dishcovery.services.AdditionRequestService;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -25,10 +27,13 @@ public class AdditionRequestController {
 
 
     @GetMapping
-    public List<AdditionRequestResponse> getPendingRequests() {
-        return additionRequestService.getPendingRequests().stream()
-                .map(this::toResponse)
-                .toList();
+    public ResponseEntity<List<AdditionRequestResponse>> getPendingRequests() {
+        List<AdditionRequest> entities = additionRequestService.getPendingRequests();
+        List<AdditionRequestResponse> requests = new ArrayList<>();
+        for (AdditionRequest request : entities) {
+            requests.add(toResponse(request));
+        }
+        return new ResponseEntity<>(requests, HttpStatus.OK);
     }
 
 
