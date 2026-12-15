@@ -50,6 +50,13 @@ public class ReviewComment {
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
+    @Column(name = "updated_at")
+    private Instant updatedAt;
+
+    @org.hibernate.annotations.ColumnDefault("false")
+    @Column(name = "deleted", nullable = false)
+    private boolean deleted = false;
+
     @PrePersist
     private void onCreate() {
         createdAt = Instant.now();

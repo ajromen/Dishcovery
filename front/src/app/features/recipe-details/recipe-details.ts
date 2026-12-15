@@ -10,6 +10,8 @@ import { MatMenuModule } from '@angular/material/menu';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { catchError, map, of, switchMap } from 'rxjs';
 import { RecipeApi } from '../../core/recipe/recipe-api';
+import { RecipeRating } from './rating/recipe-rating';
+import { RecipeDiscussion } from './discussion/recipe-discussion';
 import { Auth } from '../../core/auth/auth';
 import { ConfirmDialog, ConfirmDialogData } from '../../shared/ui/confirm-dialog/confirm-dialog';
 
@@ -29,6 +31,8 @@ const compactNumber = new Intl.NumberFormat('en', {
     MatDialogModule,
     DecimalPipe,
     DatePipe,
+    RecipeRating,
+    RecipeDiscussion,
   ],
   templateUrl: './recipe-details.html',
 })
@@ -47,6 +51,16 @@ export class RecipeDetails {
       switchMap((id) => this.api.getById(id).pipe(catchError(() => of(null)))),
     ),
   );
+
+  protected readonly ratingSummary = linkedSignal(() => ({
+    average: this.recipe()?.rating ?? 0,
+    count: this.recipe()?.rateCount ?? 0,
+  }));
+
+  protected readonly currentUserRating = linkedSignal<number | null | undefined>(() => {
+    this.recipe()?.id;
+    return undefined;
+  });
 
   protected readonly gallery = computed(() => {
     const r = this.recipe();
@@ -76,7 +90,7 @@ export class RecipeDetails {
   );
 
   protected readonly starsFill = computed(() => {
-    const pct = ((this.recipe()?.rating ?? 0) / 5) * 100;
+    const pct = (this.ratingSummary().average / 5) * 100;
     return `linear-gradient(90deg, var(--color-stars) ${pct}%, var(--color-disabled) ${pct}%)`;
   });
 
