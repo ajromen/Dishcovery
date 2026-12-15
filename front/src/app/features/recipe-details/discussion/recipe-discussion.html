@@ -1,0 +1,75 @@
+<section class="discussion" aria-labelledby="discussion-title">
+  <header class="discussion-header">
+    <div>
+      <h2 id="discussion-title">Discussion</h2>
+      <p class="hint">{{ commentCount() }} {{ commentCount() === 1 ? 'comment' : 'comments' }} · Share your experience and photos.</p>
+    </div>
+    <label class="sort-label">Sort by
+      <select #sortSelect [value]="sort()" (change)="changeSort(sortSelect.value)" [disabled]="busy()">
+        <option value="newest">Newest first</option>
+        <option value="oldest">Oldest first</option>
+      </select>
+    </label>
+  </header>
+
+  @if (auth.isLoggedIn()) {
+    <form class="comment-form" (submit)="$event.preventDefault(); saveComment()">
+      <fieldset [disabled]="busy()">
+        <legend>
+          @if (editing()) { Edit your comment }
+          @else if (replyingTo(); as parent) { Reply to {{ parent.deleted ? 'deleted comment' : parent.username }} }
+          @else { Leave a comment }
+        </legend>
+        @if (replyingTo(); as parent) {
+          @if (!parent.deleted) { <blockquote>{{ parent.text }}</blockquote> }
+        }
+        <label class="sr-only" for="comment-text">Comment text</label>
+        <textarea #commentText id="comment-text" rows="4" maxlength="2200" [formControl]="text"
+                  placeholder="How did it turn out? Share your tips..."></textarea>
+        <p class="character-count">{{ text.value.length }}/2200</p>
+        <div class="drop-zone" (dragover)="$event.preventDefault()" (drop)="dropPhotos($event)">
+          <p>Drag & drop photos here or <label class="file-label" for="comment-photos">choose files</label></p>
+          <input #photoInput id="comment-photos" type="file" multiple accept="image/jpeg,image/png,image/webp"
+                 (change)="chooseFiles(photoInput)">
+          <p class="hint">Optional · Up to 6 photos · JPEG, PNG or WebP · 5 MB each</p>
+        </div>
+        @if (retainedPhotos().length || pendingPhotos().length) {
+          <div class="photo-previews">
+            @for (photo of retainedPhotos(); track photo.id) {
+              <div class="photo-preview">
+                <img [src]="photo.url" alt="Attached photo">
+                <button type="button" class="remove-photo" aria-label="Remove attached photo" (click)="removeRetained(photo.id)">×</button>
+              </div>
+            }
+            @for (photo of pendingPhotos(); track photo.url; let index = $index) {
+              <div class="photo-preview">
+                <img [src]="photo.url" [alt]="photo.file.name">
+                <button type="button" class="remove-photo" [attr.aria-label]="'Remove ' + photo.file.name" (click)="removePending(index)">×</button>
+              </div>
+            }
+          </div>
+        }
+        <div class="form-actions">
+          @if (editing() || replyingTo()) {
+            <button type="button" class="secondary" (click)="cancelEdit()">Cancel</button>
+          }
+          <button type="submit" class="primary">{{ saving() ? 'Saving...' : editing() ? 'Save changes' : replyingTo() ? 'Post reply' : 'Post comment' }}</button>
+        </div>
+      </fieldset>
+    </form>
+  } @else { <p class="sign-in"><a routerLink="/auth/login">Sign in</a> to join the discussion.</p> }
+
+  @if (actionError()) { <p class="error" role="alert">{{ actionError() }}</p> }
+  @if (message()) { <p class="success" role="status">{{ message() }}</p> }
+  <div class="comments-list" [attr.aria-busy]="loading()">
+    @if (loading()) { <p class="hint" role="status">Loading discussion...</p> }
+    @else if (loadError()) {
+      <p class="error" role="alert">{{ loadError() }} <button type="button" class="text-button" (click)="retry()">Try again</button></p>
+    } @else {
+      @for (thread of threads(); track thread.id) {
+        <app-comment-item [comment]="thread" [currentUserId]="auth.currentUserId()" [busy]="busy()"
+                          (reply)="replyTo($event)" (edit)="editComment($event)" (remove)="deleteComment($event)" />
+      } @empty { <p class="empty">No comments yet. Be the first to share how it turned out!</p> }
+    }
+  </div>
+</section>

@@ -1,0 +1,29 @@
+<section class="rating-panel" aria-labelledby="rate-recipe-title">
+  <h2 id="rate-recipe-title">Rate this recipe</h2>
+  @if (auth.isLoggedIn()) {
+    @if (loading()) { <p role="status">Loading your rating...</p> }
+    @else {
+      <fieldset [disabled]="saving()">
+        <legend>{{ savedRating() === null ? 'Choose a rating from 1 to 5 stars' : 'You can change your previous rating' }}</legend>
+        <div class="rating-actions">
+          <div class="rating-stars">
+            @for (star of stars; track star) {
+              <label [class.filled]="star <= (selected() ?? 0)">
+                <input type="radio" name="recipe-rating" [value]="star"
+                       [checked]="selected() === star" (change)="selected.set(star)"
+                       [attr.aria-label]="star + (star === 1 ? ' star' : ' stars')">
+                <span aria-hidden="true">★</span>
+              </label>
+            }
+          </div>
+          <button type="button" (click)="save()" [disabled]="selected() === null || saving() || selected() === savedRating()">
+            {{ saving() ? 'Saving...' : savedRating() === null ? 'Save rating' : 'Update rating' }}
+          </button>
+        </div>
+        @if (savedRating() !== null) { <p class="hint">Your current rating: {{ savedRating() }}/5</p> }
+      </fieldset>
+    }
+    @if (error()) { <p class="error" role="alert">{{ error() }} <button type="button" class="retry" (click)="retry()" [disabled]="saving()">Retry</button></p> }
+    @if (message()) { <p class="hint" role="status">{{ message() }}</p> }
+  } @else { <p><a routerLink="/auth/login">Sign in</a> to rate this recipe.</p> }
+</section>

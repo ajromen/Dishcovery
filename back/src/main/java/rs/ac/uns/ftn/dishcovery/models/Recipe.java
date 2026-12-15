@@ -101,6 +101,9 @@ public class Recipe {
     @OrderBy("stepNumber ASC")
     private List<PreparationStep> steps = new ArrayList<>();
 
+    @OneToMany(mappedBy = "recipe", cascade = CascadeType.REMOVE)
+    private List<RecipeRating> ratings = new ArrayList<>();
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;

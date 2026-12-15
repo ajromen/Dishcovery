@@ -1,0 +1,20 @@
+:host { display: block; min-width: 0; }
+.comment { padding: 18px 0; border-bottom: 1px solid #e6e6e6; }
+header { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 12px; }
+header > a, header > strong { font-size: 14px; font-weight: 600; color: #004e1d; }
+header > a:hover { text-decoration: underline; }
+time, .edited { color: #6b7280; font-size: 11px; }
+.comment-text { margin-top: 8px; white-space: pre-wrap; overflow-wrap: anywhere; color: #252525; font-size: 14px; line-height: 1.7; }
+.deleted-text { font-size: 13px; color: #6b7280; font-style: italic; margin-top: 8px; }
+.comment-photos { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.comment-photos img { width: 100px; height: 100px; border-radius: 8px; object-fit: cover; }
+.comment-actions { display: flex; gap: 16px; margin-top: 10px; }
+button { padding: 0; border: 0; background: transparent; color: #12843c; font-size: 12px; cursor: pointer; }
+button:hover { text-decoration: underline; }
+button.delete { color: #b42318; }
+button:disabled { opacity: .45; cursor: default; }
+.replies { padding-left: 20px; border-left: 2px solid #e6f7ec; margin-left: 8px; }
+.replies.flat { padding-left: 0; border-left: 0; margin-left: 0; }
+
+.comment-rating { display: inline-flex; align-items: center; gap: 4px; color: #955600; background: #fff5df; border-radius: 6px; padding: 2px 7px; font-size: 12px; font-weight: 600; }
+.comment-rating > span { color: #ff9800; font-size: 15px; }

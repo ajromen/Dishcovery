@@ -1,0 +1,43 @@
+<article class="comment">
+  <header>
+    @if (comment().deleted) { <strong>Deleted comment</strong> }
+    @else { <a [routerLink]="['/users', comment().authorId]">{{ comment().username }}</a> }
+    @if (!comment().deleted && comment().authorRating; as rating) {
+      <span class="comment-rating" [attr.aria-label]="'Author rated this recipe ' + rating + ' out of 5'">
+        <span aria-hidden="true">★</span> {{ rating }}/5
+      </span>
+    }
+    <time [attr.datetime]="comment().createdAt">{{ comment().createdAt | date: 'MMM d, y, HH:mm' }}</time>
+    @if (comment().updatedAt && !comment().deleted) { <span class="edited">Edited</span> }
+  </header>
+  @if (comment().deleted) { <p class="deleted-text">This comment has been deleted.</p> }
+  @else {
+    <p class="comment-text">{{ comment().text }}</p>
+    @if (comment().photos.length) {
+      <div class="comment-photos">
+        @for (photo of comment().photos; track photo.id) {
+          <a [href]="photo.url" target="_blank" rel="noopener noreferrer" aria-label="Open comment photo">
+            <img [src]="photo.url" [alt]="'Dish prepared by ' + comment().username" loading="lazy">
+          </a>
+        }
+      </div>
+    }
+  }
+  @if (currentUserId()) {
+    <div class="comment-actions">
+      <button type="button" [disabled]="busy()" (click)="reply.emit(comment())">Reply</button>
+      @if (own()) {
+        <button type="button" [disabled]="busy()" (click)="edit.emit(comment())">Edit</button>
+        <button type="button" class="delete" [disabled]="busy()" (click)="remove.emit(comment())">Delete</button>
+      }
+    </div>
+  }
+</article>
+@if (comment().replies.length) {
+  <div class="replies" [class.flat]="depth() >= 3">
+    @for (child of comment().replies; track child.id) {
+      <app-comment-item [comment]="child" [currentUserId]="currentUserId()" [busy]="busy()" [depth]="depth() + 1"
+                        (reply)="reply.emit($event)" (edit)="edit.emit($event)" (remove)="remove.emit($event)" />
+    }
+  </div>
+}

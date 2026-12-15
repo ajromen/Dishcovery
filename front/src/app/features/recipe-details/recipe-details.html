@@ -144,9 +144,9 @@
               <span class="bg-clip-text leading-none text-transparent" [style.background-image]="starsFill()">
                 <mat-icon>star</mat-icon><mat-icon>star</mat-icon><mat-icon>star</mat-icon><mat-icon>star</mat-icon><mat-icon>star</mat-icon>
               </span>
-              <span class="font-heading text-lg font-semibold">{{ r.rating | number: '1.1-1' }}</span>
+              <span class="font-heading text-lg font-semibold">{{ ratingSummary().average | number: '1.1-1' }}</span>
             </div>
-            <span class="text-sm text-[#878C98]">{{ r.rateCount }} {{ r.rateCount === 1 ? 'review' : 'reviews' }}</span>
+            <span class="text-sm text-[#878C98]">{{ ratingSummary().count }} {{ ratingSummary().count === 1 ? 'rating' : 'ratings' }}</span>
           </div>
 
           <button
@@ -163,6 +163,8 @@
             <span class="font-medium">{{ favoritesLabel() }} {{ favoritesCount() === 1 ? 'like' : 'likes' }}</span>
           </button>
         </div>
+
+        <app-recipe-rating [recipeId]="r.id" (ratingChanged)="ratingSummary.set($event); currentUserRating.set($event.userRating)" />
 
         <!-- Stats -->
         <div class="flex flex-wrap gap-3">
@@ -365,6 +367,7 @@
         </ol>
       </div>
     </section>
+    <app-recipe-discussion [recipeId]="r.id" [currentUserRating]="currentUserRating()" />
   } @else if (recipe() === null) {
     <p class="py-12 text-center text-subtitle">Could not load recipe.</p>
   } @else {
