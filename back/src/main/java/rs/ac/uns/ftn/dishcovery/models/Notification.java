@@ -32,6 +32,12 @@ public class Notification {
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
+    @Column(name = "target_path", length = 255)
+    private String targetPath;
+
+    @Column(name = "event_key", length = 180, unique = true)
+    private String eventKey;
+
     @PrePersist
     private void onCreate() {
         createdAt = Instant.now();

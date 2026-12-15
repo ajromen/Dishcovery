@@ -52,7 +52,7 @@ export class NotificationMenu {
   protected openNotification(event: Event, notice: AppNotification): void {
     event.stopPropagation();
     if (this.opening() !== null) return;
-    if (notice.seen) { this.goToReports(notice.id); return; }
+    if (notice.seen) { this.goToNotification(notice); return; }
     this.opening.set(notice.id);
     this.error.set(null);
     this.api.markSeen(notice.id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
@@ -60,7 +60,7 @@ export class NotificationMenu {
         this.notifications.update(notices => notices.map(item => item.id === notice.id ? { ...item, seen: true } : item));
         this.opening.set(null);
         this.api.refresh();
-        this.goToReports(notice.id);
+        this.goToNotification(notice);
       },
       error: () => {
         this.opening.set(null);
@@ -69,8 +69,9 @@ export class NotificationMenu {
     });
   }
 
-  private goToReports(notificationId: number): void {
+  private goToNotification(notice: AppNotification): void {
     this.trigger()?.closeMenu();
-    void this.router.navigate(['/profile/reports'], { queryParams: { notification: notificationId } });
+    const path = notice.targetPath === '/profile/pantry' ? '/profile/pantry' : '/profile/reports';
+    void this.router.navigate([path], { queryParams: { notification: notice.id } });
   }
 }

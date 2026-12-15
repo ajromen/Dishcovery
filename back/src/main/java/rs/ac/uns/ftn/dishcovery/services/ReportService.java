@@ -89,6 +89,7 @@ public class ReportService {
         report.setReviewStatus(decision);
         Notification notification = new Notification();
         notification.setUser(report.getAuthor());
+        notification.setTargetPath("/profile/reports");
         notification.setContent("Your report #" + report.getId() + " has been "
                 + (decision == ReviewStatus.ACCEPTED ? "accepted." : "rejected."));
         // The status change and notification are committed together.

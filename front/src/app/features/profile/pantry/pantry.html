@@ -1,1 +1,117 @@
-<p>pantry works!</p>
+<section class="pantry-page" aria-labelledby="pantry-title">
+  <header class="page-heading">
+    <div><p class="eyebrow">Your kitchen</p><h2 id="pantry-title">My pantry</h2>
+      <p>Keep track of what you have and find recipes you can prepare.</p></div>
+    <button type="button" class="secondary" [disabled]="loading() || busy()" (click)="load()">Refresh</button>
+  </header>
+
+  <form #editor class="pantry-form" [formGroup]="form" (ngSubmit)="save()">
+    <fieldset [disabled]="busy()">
+      <legend>{{ editing() === null ? 'Add an ingredient' : 'Edit pantry entry' }}</legend>
+      <p class="hint">Choose an ingredient from the predefined list. All other fields are optional.</p>
+      <div class="form-grid">
+        <div class="ingredient-field">
+          <label for="pantry-ingredient">Ingredient <span aria-hidden="true">*</span></label>
+          <input id="pantry-ingredient" type="search" [formControl]="ingredientName" autocomplete="off"
+                 placeholder="Choose or type to filter ingredients..." (focus)="openIngredients()"
+                 (keydown.enter)="$event.preventDefault()" (keydown.escape)="showSuggestions.set(false)"
+                 aria-required="true" aria-describedby="pantry-ingredient-help">
+          <p class="hint" id="pantry-ingredient-help">Select a name from the suggestions below.</p>
+          @if (selected()) { <span class="selected-label">✓ {{ selected()!.name }} selected</span> }
+          @if (showSuggestions()) {
+            <div class="ingredient-results">
+              <div class="suggestions-heading"><span>Ingredients</span><button type="button" class="text-button" (click)="showSuggestions.set(false)">Close list</button></div>
+              @if (lookupLoading()) { <p class="hint" role="status">Loading ingredients...</p> }
+              @else if (lookupError()) { <p class="error" role="alert">{{ lookupError() }} <button type="button" class="text-button" (click)="openIngredients()">Retry</button></p> }
+              @else {
+                <ul class="suggestions" aria-label="Predefined ingredients">
+                  @for (item of suggestions(); track item.id) {
+                    <li><button type="button" (click)="choose(item)"><span>{{ item.name }}</span>
+                      @if (item.brand) { <small>{{ item.brand }}</small> }
+                    </button></li>
+                  } @empty { <li class="hint">No matching ingredients. Try another name.</li> }
+                </ul>
+                @if (suggestions().length === 50) { <p class="hint">Showing the first 50 matches. Type a more specific name to narrow the list.</p> }
+              }
+            </div>
+          }
+        </div>
+        <div>
+          <label for="pantry-brand">Brand</label>
+          <input id="pantry-brand" type="text" formControlName="brand" maxlength="200" placeholder="Optional brand">
+        </div>
+        <div>
+          <label for="pantry-quantity">Quantity</label>
+          <input id="pantry-quantity" type="number" formControlName="quantity" min="0" step="any" placeholder="Not specified">
+        </div>
+        <div>
+          <label for="pantry-unit">Measuring unit</label>
+          <select id="pantry-unit" formControlName="unitId">
+            <option [ngValue]="null">Not specified</option>
+            @for (unit of units(); track unit.id) { <option [ngValue]="unit.id">{{ unit.name }} ({{ unit.abbreviation }})</option> }
+          </select>
+          @if (unitsError()) { <p class="error" role="alert">{{ unitsError() }} <button type="button" class="text-button" (click)="loadUnits()">Retry</button></p> }
+        </div>
+        <div>
+          <label for="pantry-expiry">Expiry date</label>
+          <input id="pantry-expiry" type="date" formControlName="expiryDate">
+        </div>
+      </div>
+      <p class="reminder-note">With an expiry date, you'll receive an in-app reminder seven days before expiry. Ingredients added with less than a week remaining are checked immediately.</p>
+      @if (formError()) { <p class="error" role="alert">{{ formError() }}</p> }
+      <div class="form-actions">
+        @if (editing() !== null) { <button type="button" class="secondary" (click)="cancel()">Cancel edit</button> }
+        <button type="submit" class="primary">{{ saving() ? 'Saving...' : editing() === null ? 'Add to pantry' : 'Save changes' }}</button>
+      </div>
+    </fieldset>
+  </form>
+
+  @if (message()) { <p class="success" role="status">{{ message() }}</p> }
+  <section class="pantry-list" aria-labelledby="pantry-list-title" [attr.aria-busy]="loading()">
+    <div class="list-heading"><h3 id="pantry-list-title">Your ingredients <span>{{ entries().length }}</span></h3>
+      <label class="list-filter" for="pantry-filter"><span class="sr-only">Filter your pantry by name or brand</span>
+        <input #filterInput id="pantry-filter" type="search" placeholder="Filter by name or brand..." [value]="filter()" (input)="filter.set(filterInput.value)">
+      </label>
+    </div>
+    @if (listError()) { <p class="error" role="alert">{{ listError() }} <button type="button" class="text-button" (click)="load()">Try again</button></p> }
+    @if (loading()) { <p class="empty" role="status">Loading your pantry...</p> }
+    @else if (visibleEntries().length) {
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Your pantry ingredients">
+        <table>
+          <thead><tr><th scope="col">Ingredient</th><th scope="col">Brand</th><th scope="col">Quantity</th><th scope="col">Expiry date</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+          <tbody>
+            @for (entry of visibleEntries(); track entry.id) {
+              <tr [class.editing]="editing() === entry.id">
+                <th scope="row">{{ entry.ingredientName }}</th>
+                <td>{{ entry.brand || '—' }}</td>
+                <td>
+                  @if (entry.quantity === null) { <span class="muted">Not specified</span> }
+                  @else { {{ entry.quantity | number: '1.0-3' }} }
+                  {{ entry.unitAbbreviation || entry.unitName || '' }}
+                  @if (entry.quantity === 0) { <span class="stock-label">Out of stock</span> }
+                </td>
+                <td>
+                  @if (entry.expiryDate) {
+                    <time [attr.datetime]="entry.expiryDate">{{ entry.expiryDate | date: 'MMM d, y' }}</time>
+                    @if (expiryDays(entry.expiryDate)! < 0) { <span class="expiry-badge expired">Expired</span> }
+                    @else if (expiryDays(entry.expiryDate) === 0) { <span class="expiry-badge soon">Expires today</span> }
+                    @else if (expiryDays(entry.expiryDate)! <= 7) { <span class="expiry-badge soon">In {{ expiryDays(entry.expiryDate) }} {{ expiryDays(entry.expiryDate) === 1 ? 'day' : 'days' }}</span> }
+                  } @else { <span class="muted">Not specified</span> }
+                </td>
+                <td><div class="row-actions">
+                  <button type="button" class="text-button" [disabled]="busy()" (click)="edit(entry)" [attr.aria-label]="'Edit ' + entry.ingredientName">Edit</button>
+                  <button type="button" class="text-button danger" [disabled]="busy()" (click)="remove(entry)" [attr.aria-label]="'Remove ' + entry.ingredientName">{{ deleting() === entry.id ? 'Removing...' : 'Remove' }}</button>
+                </div></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else if (!listError()) {
+      <div class="empty">
+        @if (filter().trim()) { <h4>No matching ingredients</h4><p>Try a different name or brand.</p> }
+        @else { <h4>Your pantry is empty</h4><p>Add your first ingredient using the form above.</p> }
+      </div>
+    }
+  </section>
+</section>

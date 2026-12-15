@@ -1,0 +1,55 @@
+:host { display: block; }
+.pantry-page { padding: 20px 0; }
+.page-heading, .list-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 22px; }
+.eyebrow { text-transform: uppercase; letter-spacing: .1em; font-size: 11px; font-weight: 700; color: #16a34a; margin-bottom: 5px; }
+h2 { margin: 0 0 6px; color: #004e1d; font-size: 30px; font-weight: 600; }
+.page-heading p:last-child { font-size: 13px; color: #6b7280; }
+.pantry-form { padding: 22px; border: 1px solid #dce8df; border-radius: 12px; background: #fafcfb; }
+fieldset { padding: 0; border: 0; min-width: 0; }
+legend { margin-bottom: 4px; font-size: 18px; font-weight: 600; color: #004e1d; }
+.hint, .reminder-note { font-size: 12px; line-height: 1.6; color: #6b7280; }
+.form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 18px; }
+label { display: block; font-size: 13px; font-weight: 600; color: #004e1d; margin-bottom: 6px; }
+input, select { width: 100%; box-sizing: border-box; border: 1px solid #d5dfd8; border-radius: 8px; background: #fff; padding: 10px 12px; color: #252525; font: inherit; font-size: 13px; min-height: 42px; }
+input:focus-visible, select:focus-visible, button:focus-visible, .table-wrap:focus-visible { outline: 2px solid #16a34a; outline-offset: 2px; }
+.ingredient-field { grid-column: 1 / -1; }
+.ingredient-field .hint { margin-top: 5px; }
+.selected-label { display: inline-block; margin-top: 6px; color: #12843c; font-size: 12px; }
+.ingredient-results { margin-top: 8px; padding: 8px; border: 1px solid #d5dfd8; border-radius: 8px; background: #fff; }
+.suggestions-heading { display: flex; justify-content: space-between; gap: 12px; padding: 3px 6px 8px; font-size: 12px; color: #6b7280; }
+.suggestions { list-style: none; margin: 0; padding: 0; max-height: 230px; overflow-y: auto; }
+.suggestions li > button { display: flex; justify-content: space-between; gap: 12px; width: 100%; padding: 10px; border: 0; border-radius: 6px; text-align: left; background: #fff; color: #004e1d; }
+.suggestions li > button:hover { background: #e6f7ec; }
+.suggestions small { color: #6b7280; }
+.reminder-note { margin-top: 18px; padding-left: 10px; border-left: 3px solid #a8cdb4; }
+button { font: inherit; font-size: 13px; cursor: pointer; }
+button:disabled { opacity: .5; cursor: default; }
+.primary, .secondary { padding: 9px 16px; border-radius: 8px; }
+.primary { background: #16a34a; color: #fff; border: 1px solid #16a34a; }
+.primary:hover:not(:disabled) { background: #12843c; }
+.secondary { background: #fff; color: #004e1d; border: 1px solid #d5dfd8; }
+.form-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+.text-button { background: transparent; border: 0; padding: 0; color: #12843c; text-decoration: underline; }
+.text-button.danger { color: #b42318; }
+.error { color: #b42318; font-size: 13px; margin-top: 10px; }
+.success { color: #12843c; font-size: 13px; margin-top: 14px; }
+.pantry-list { margin-top: 28px; }
+h3 { color: #004e1d; font-size: 22px; font-weight: 600; margin: 0; }
+h3 > span { display: inline-block; padding: 2px 8px; border-radius: 8px; background: #e6f7ec; font-size: 13px; vertical-align: middle; }
+.list-filter { margin: 0; width: min(100%, 280px); }
+.table-wrap { width: 100%; overflow-x: auto; border: 1px solid #e6e6e6; border-radius: 10px; }
+table { border-collapse: collapse; width: 100%; min-width: 620px; font-size: 13px; text-align: left; }
+th, td { padding: 14px; border-bottom: 1px solid #e6e6e6; vertical-align: middle; }
+thead { background: #f6f8fb; color: #496052; font-size: 12px; }
+tbody th { color: #004e1d; font-weight: 600; }
+tbody tr:last-child > * { border-bottom: 0; }
+tr.editing { background: #f0faf3; }
+.row-actions { display: flex; gap: 12px; }
+.muted, .stock-label { color: #6b7280; }
+.stock-label { display: block; font-size: 10px; }
+.expiry-badge { display: block; width: fit-content; margin-top: 4px; padding: 2px 6px; border-radius: 5px; font-size: 10px; }
+.expiry-badge.soon { background: #fff5df; color: #955600; }
+.expiry-badge.expired { background: #fef0ef; color: #b42318; }
+.empty { padding: 30px; text-align: center; color: #6b7280; font-size: 13px; }
+.empty h4 { color: #004e1d; font-size: 18px; margin-bottom: 6px; }
+@media (max-width: 600px) { .pantry-form { padding: 16px; } .form-grid { grid-template-columns: 1fr; } .list-filter { width: 100%; } }

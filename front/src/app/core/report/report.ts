@@ -22,7 +22,7 @@ export interface ContentReport {
   contextRecipeId: string | null;
   contentAvailable: boolean;
 }
-export interface AppNotification { id: number; content: string; createdAt: string; seen: boolean; }
+export interface AppNotification { id: number; content: string; createdAt: string; seen: boolean; targetPath?: string | null; }
 
 export const REPORT_STATUS_LABELS: Record<ReportStatus, string> = {
   NEW: 'New', ACCEPTED: 'Accepted', REJECTED: 'Rejected', WITHDRAWN: 'Withdrawn',
