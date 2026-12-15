@@ -16,7 +16,7 @@ public class NotificationService {
     @Transactional(readOnly = true)
     public List<NotificationResponse> mine(UUID userId) {
         return notifications.findByUser_IdOrderByCreatedAtDescIdDesc(userId).stream()
-                .map(n -> new NotificationResponse(n.getId(), n.getContent(), n.getCreatedAt(), n.isSeen())).toList();
+                .map(n -> new NotificationResponse(n.getId(), n.getContent(), n.getCreatedAt(), n.isSeen(), n.getTargetPath())).toList();
     }
 
     @Transactional(readOnly = true)

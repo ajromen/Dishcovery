@@ -1,11 +1,11 @@
 package rs.ac.uns.ftn.dishcovery.dto.pantry;
-
 import java.time.LocalDate;
 import jakarta.validation.constraints.*;
 
 public record PantryEntryRequest(
         @NotNull @Positive Long ingredientId,
-        @NotNull @PositiveOrZero Double quantity,
+        @PositiveOrZero Double quantity,
         @Positive Long unitId,
-        LocalDate expiryDate
+        LocalDate expiryDate,
+        @Size(max = 200) String brand
 ) {}

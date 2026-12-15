@@ -24,6 +24,9 @@ public class Pantry extends IngredientUsage {
     @Column(name = "expiry_date")
     private LocalDate expiryDate;
 
+    @Column(name = "brand", length = 200)
+    private String brand;
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;

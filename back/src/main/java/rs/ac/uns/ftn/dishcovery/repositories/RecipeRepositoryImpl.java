@@ -261,7 +261,7 @@ public class RecipeRepositoryImpl implements RecipeRepository {
                         SELECT DISTINCT p.ingredient.id
                         FROM Pantry p
                         WHERE p.user.id = :userId
-                        AND p.quantity > 0
+                        AND (p.quantity IS NULL OR p.quantity > 0)
                         """, Long.class)
                         .setParameter("userId", currentUserId)
                         .getResultList()
@@ -383,7 +383,7 @@ public class RecipeRepositoryImpl implements RecipeRepository {
             FROM Pantry p
             WHERE p.user.id=:userId
             AND p.ingredient=ri.ingredient
-            AND p.quantity>0)) ORDER BY r.createdAt DESC NULLS LAST,r.id ASC
+            AND (p.quantity IS NULL OR p.quantity > 0))) ORDER BY r.createdAt DESC NULLS LAST,r.id ASC
         """,Recipe.class).setParameter("userId", userId).setFirstResult(Math.toIntExact((long)page*size)).setMaxResults(size).getResultList();
     }
 
@@ -402,7 +402,7 @@ public class RecipeRepositoryImpl implements RecipeRepository {
                         FROM Pantry p
                         WHERE p.user.id = :userId
                         AND p.ingredient = ri.ingredient
-                        AND p.quantity > 0
+                        AND (p.quantity IS NULL OR p.quantity > 0)
                     )
                 )
                 """, Long.class)

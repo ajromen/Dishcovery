@@ -47,7 +47,7 @@ public class PantryRepositoryImpl implements PantryRepository {
             SELECT DISTINCT p.ingredient.id
             from Pantry p
             WHERE p.user.id=:userId
-            AND p.quantity>0
+            AND (p.quantity IS NULL OR p.quantity > 0)
         """,Long.class).setParameter("userId", userId).getResultList();
     }
 
@@ -57,7 +57,7 @@ public class PantryRepositoryImpl implements PantryRepository {
                 SELECT COUNT(DISTINCT p.ingredient.id)
                 FROM Pantry p
                 WHERE p.user.id = :userId
-                AND p.quantity > 0
+                AND (p.quantity IS NULL OR p.quantity > 0)
                 """, Long.class)
             .setParameter("userId", userId)
             .getSingleResult();

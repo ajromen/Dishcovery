@@ -21,6 +21,12 @@ public class PantryController {
         this.currentUserService = currentUserService;
     }
 
+    @GetMapping("/ingredients")
+    public List<rs.ac.uns.ftn.dishcovery.dto.ingredient.IngredientSuggestionResponse> ingredients(
+            @RequestParam(defaultValue = "") String name) {
+        return pantryService.findIngredients(name);
+    }
+
     @GetMapping
     public List<PantryEntryResponse> findAll(Principal principal) {
         return pantryService.findAll(currentUserService.requireUserId(principal));
