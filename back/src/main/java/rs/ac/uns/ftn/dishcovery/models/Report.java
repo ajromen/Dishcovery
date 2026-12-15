@@ -52,30 +52,68 @@ public class Report {
     private ReviewComment reportedComment;
 
     @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "reported_image_id")
+    private Image reportedImage;
+
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "reported_user_id")
     private User reportedUser;
+
+    @Column(name = "target_id", length = 36)
+    private String targetId;
+
+    @Column(name = "target_label", length = 256)
+    private String targetLabel;
+
+    @Column(name = "context_recipe_id")
+    private java.util.UUID contextRecipeId;
+
+    // Keep a reference in report history even if the original content is later removed.
+    public void captureTarget() {
+        if (targetId != null) return;
+        if (reportedRecipe != null) {
+            targetId = reportedRecipe.getId().toString();
+            targetLabel = reportedRecipe.getName();
+            contextRecipeId = reportedRecipe.getId();
+        } else if (reportedComment != null) {
+            targetId = reportedComment.getId().toString();
+            targetLabel = reportedComment.getText();
+            contextRecipeId = reportedComment.getRecipe().getId();
+        } else if (reportedImage != null) {
+            targetId = reportedImage.getId().toString();
+            targetLabel = reportedImage.getFileName();
+        } else if (reportedUser != null) {
+            targetId = reportedUser.getId().toString();
+            targetLabel = reportedUser.getUsername();
+        }
+        if (targetLabel != null && targetLabel.length() > 256) targetLabel = targetLabel.substring(0, 256);
+    }
 
     @PrePersist
     private void onCreate() {
         reportedDate = Instant.now();
+        captureTarget();
         validateTarget();
     }
 
     @PreUpdate
     private void onUpdate() {
+        captureTarget();
         validateTarget();
     }
 
     private void validateTarget() {
         int set = (reportedRecipe != null ? 1 : 0)
                 + (reportedComment != null ? 1 : 0)
+                + (reportedImage != null ? 1 : 0)
                 + (reportedUser != null ? 1 : 0);
-        boolean matchesType = switch (reportType) {
+        boolean matchesType = reportType != null && switch (reportType) {
             case RECIPE -> reportedRecipe != null;
             case REVIEW_COMMENT -> reportedComment != null;
+            case IMAGE -> reportedImage != null;
             case USER -> reportedUser != null;
         };
-        if (set != 1 || !matchesType) {
+        if (reportType == null || set > 1 || (set == 1 && !matchesType) || (set == 0 && targetId == null)) {
             throw new IllegalStateException("Report must have exactly one target matching its type");
         }
     }

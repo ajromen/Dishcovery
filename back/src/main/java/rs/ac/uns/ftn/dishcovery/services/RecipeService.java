@@ -26,13 +26,15 @@ public class RecipeService {
     private final PantryRepository pantryRepository;
     private final RecipeCardMapper cardMapper;
     private final EntityManager em;
+    private final ReportContentService reportContent;
 
     public RecipeService(RecipeRepository recipeRepository, PantryRepository pantryRepository,
-                         RecipeCardMapper cardMapper, EntityManager em) {
+                         RecipeCardMapper cardMapper, EntityManager em, ReportContentService reportContent) {
         this.recipeRepository = recipeRepository;
         this.pantryRepository = pantryRepository;
         this.cardMapper = cardMapper;
         this.em = em;
+        this.reportContent = reportContent;
     }
 
     @Transactional(readOnly = true)
@@ -331,7 +333,7 @@ public class RecipeService {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You can only delete your own recipes");
         }
 
-        deleteReportsForRecipe(recipeId);
+        preserveReportsForRecipe(recipeId);
         deleteReviewCommentsForRecipe(recipeId);
 
         em.createNativeQuery("""
@@ -365,22 +367,12 @@ public class RecipeService {
         em.remove(recipe);
     }
 
-    private void deleteReportsForRecipe(UUID recipeId) {
-        em.createNativeQuery("""
-                        DELETE FROM report
-                        WHERE reported_recipe_id = CAST(:id AS uuid)
-                        """)
-                .setParameter("id", recipeId)
-                .executeUpdate();
-
-        em.createNativeQuery("""
-                        DELETE FROM report
-                        WHERE reported_comment_id IN (
-                            SELECT id FROM review_comment WHERE recipe_id = CAST(:id AS uuid)
-                        )
-                        """)
-                .setParameter("id", recipeId)
-                .executeUpdate();
+    private void preserveReportsForRecipe(UUID recipeId) {
+        reportContent.beforeRecipeDeletion(recipeId);
+        Recipe recipe = em.find(Recipe.class, recipeId);
+        if (recipe.getCoverImage() != null) reportContent.beforeImageDeletion(recipe.getCoverImage().getId());
+        recipe.getPhotos().forEach(image -> reportContent.beforeImageDeletion(image.getId()));
+        recipe.getSteps().forEach(step -> step.getPhotos().forEach(image -> reportContent.beforeImageDeletion(image.getId())));
     }
 
     @SuppressWarnings("unchecked")
@@ -393,6 +385,8 @@ public class RecipeService {
                         """)
                 .setParameter("id", recipeId)
                 .getResultList();
+
+        commentImageIds.forEach(reportContent::beforeImageDeletion);
 
         em.createNativeQuery("""
                         UPDATE review_comment

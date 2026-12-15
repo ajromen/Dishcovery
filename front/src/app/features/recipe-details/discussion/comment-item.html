@@ -16,9 +16,12 @@
     @if (comment().photos.length) {
       <div class="comment-photos">
         @for (photo of comment().photos; track photo.id) {
-          <a [href]="photo.url" target="_blank" rel="noopener noreferrer" aria-label="Open comment photo">
-            <img [src]="photo.url" [alt]="'Dish prepared by ' + comment().username" loading="lazy">
-          </a>
+          <div>
+            <a [href]="photo.url" target="_blank" rel="noopener noreferrer" aria-label="Open comment photo">
+              <img [src]="photo.url" [alt]="'Dish prepared by ' + comment().username" loading="lazy">
+            </a>
+            <app-report-button [target]="{ reportType: 'IMAGE', imageId: photo.id, label: 'photo' }" />
+          </div>
         }
       </div>
     }
@@ -26,6 +29,9 @@
   @if (currentUserId()) {
     <div class="comment-actions">
       <button type="button" [disabled]="busy()" (click)="reply.emit(comment())">Reply</button>
+      @if (!comment().deleted) {
+        <app-report-button [target]="{ reportType: 'REVIEW_COMMENT', commentId: comment().id, label: 'comment' }" />
+      }
       @if (own()) {
         <button type="button" [disabled]="busy()" (click)="edit.emit(comment())">Edit</button>
         <button type="button" class="delete" [disabled]="busy()" (click)="remove.emit(comment())">Delete</button>

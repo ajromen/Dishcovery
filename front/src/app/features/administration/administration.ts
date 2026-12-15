@@ -3,6 +3,7 @@ import { Router, RouterLink } from '@angular/router';
 import { Logo } from '../../shared/ui/logo/logo';
 
 type CategoryKey =
+  | 'reports'
   | 'allergens'
   | 'addition-requests'
   | 'diets'
@@ -27,6 +28,7 @@ export class Administration {
     icon: string;
     tone: string;
   }[] = [
+    { key: 'reports', name: 'Content reports', entity: 'Report', description: 'Review reported recipes, comments and photos.', icon: 'CR', tone: 'coral' },
     {
       key: 'allergens',
       name: 'Allergens',

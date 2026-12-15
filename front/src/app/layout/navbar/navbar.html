@@ -25,7 +25,7 @@
     <div class="hidden items-center gap-3 lg:flex">
 
       <form role="search" (submit)="searchRecipes($event, searchInput.value)"
-            class="flex h-11 w-64 items-center gap-2 rounded-xl border border-border bg-white px-3 text-muted">
+            class="flex h-11 w-48 xl:w-64 items-center gap-2 rounded-xl border border-border bg-white px-3 text-muted">
         <mat-icon class="shrink-0">search</mat-icon>
         <input
           #searchInput
@@ -50,6 +50,8 @@
 
         @if (auth.isLoggedIn()) {
 
+          <app-notification-menu />
+
           <button mat-icon-button aria-label="Favorites" routerLink="/profile/liked-recipes">
             <mat-icon>favorite_border</mat-icon>
           </button>
@@ -62,25 +64,56 @@
             <mat-icon>shopping_bag</mat-icon>
           </button>
         }
-        <button
-          mat-icon-button
-          aria-label="Profile"
-          [routerLink]="auth.isLoggedIn() ? '/profile/info' : '/auth/welcome'"
-        >
-          <mat-icon>person_outline</mat-icon>
-        </button>
+        @if (auth.isLoggedIn()) {
+          <button mat-icon-button type="button" aria-label="Open profile menu"
+                  [matMenuTriggerFor]="profileMenu">
+            <mat-icon>person_outline</mat-icon>
+          </button>
+        } @else {
+          <a mat-icon-button routerLink="/auth/welcome" aria-label="Sign in">
+            <mat-icon>person_outline</mat-icon>
+          </a>
+        }
       </div>
 
     </div>
 
-    <button
-      mat-icon-button
-      class="!flex !text-title lg:!hidden"
-      [matMenuTriggerFor]="menu"
-      aria-label="Open menu"
-    >
-      <mat-icon>menu</mat-icon>
-    </button>
+    <div class="flex items-center gap-1 lg:hidden">
+      @if (auth.isLoggedIn()) {
+        <app-notification-menu />
+        <button mat-icon-button type="button" aria-label="Open profile menu"
+                [matMenuTriggerFor]="profileMenu">
+          <mat-icon>person_outline</mat-icon>
+        </button>
+      } @else {
+        <a mat-icon-button routerLink="/auth/welcome" aria-label="Sign in">
+          <mat-icon>person_outline</mat-icon>
+        </a>
+      }
+      <button mat-icon-button type="button" class="!text-title"
+              [matMenuTriggerFor]="menu" aria-label="Open navigation menu">
+        <mat-icon>menu</mat-icon>
+      </button>
+    </div>
+
+    <mat-menu #profileMenu="matMenu" xPosition="before">
+      @if (auth.isLoggedIn()) {
+        <a mat-menu-item routerLink="/profile/info">
+          <mat-icon>person_outline</mat-icon>
+          My profile
+        </a>
+        @if (auth.isAdmin()) {
+          <a mat-menu-item routerLink="/admin">
+            <mat-icon>admin_panel_settings</mat-icon>
+            Administration
+          </a>
+        }
+        <button mat-menu-item type="button" (click)="auth.logout()">
+          <mat-icon>logout</mat-icon>
+          Log out
+        </button>
+      }
+    </mat-menu>
 
     <mat-menu #menu="matMenu">
       <a mat-menu-item routerLink="/search">
@@ -88,6 +121,7 @@
         Search recipes
       </a>
       @if (auth.isLoggedIn()) {
+        <a mat-menu-item routerLink="/profile/reports"><mat-icon>flag</mat-icon>My reports</a>
         <a mat-menu-item routerLink="/recipe/new">
           <mat-icon>add</mat-icon>
           Add Recipe

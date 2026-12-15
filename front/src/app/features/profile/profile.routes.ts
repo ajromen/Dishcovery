@@ -25,6 +25,11 @@ export const PROFILE_ROUTES: Routes = [
         canActivate: [ownProfileOnlyGuard],
         children: [
           {
+            path: 'reports',
+            title: 'My reports',
+            loadComponent: () => import('../reports/my-reports').then(m => m.MyReports),
+          },
+          {
             path: 'history',
             title: 'History',
             loadComponent: () => import('./history/history').then((m) => m.History),

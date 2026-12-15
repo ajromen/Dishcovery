@@ -24,6 +24,7 @@ export class ProfileLayout {
     { path: 'history', label: 'Recipe history', public: false },
     { path: 'liked-recipes', label: 'Liked recipes', public: false },
     { path: 'pantry', label: 'My pantry', public: false },
+    { path: 'reports', label: 'My reports', public: false },
   ];
 
   tabs = computed(() => this.allTabs.filter((t) => this.isOwn() || t.public));
