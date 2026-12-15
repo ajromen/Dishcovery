@@ -19,6 +19,8 @@
           <img [src]="activeImage()" [alt]="r.name" class="h-full w-full object-cover" />
         </div>
 
+        <app-report-button [target]="photoTarget(activeImage())" />
+
         @if (gallery().length > 1) {
           <div class="flex flex-wrap gap-2">
             @for (img of gallery(); track img) {
@@ -212,6 +214,8 @@
           </div>
         </div>
 
+        <app-report-button [target]="{ reportType: 'RECIPE', recipeId: r.id, label: 'recipe' }" />
+
         <!-- Actions -->
         <div class="flex w-full gap-3">
           <button
@@ -357,7 +361,10 @@
                 @if (step.photos.length) {
                   <div class="flex flex-wrap gap-2">
                     @for (p of step.photos; track p) {
-                      <img [src]="p" alt="" class="size-20 rounded-lg object-cover" />
+                      <div class="flex flex-col gap-1">
+                        <img [src]="p" alt="Preparation step photo" class="size-20 rounded-lg object-cover" />
+                        <app-report-button [target]="photoTarget(p)" />
+                      </div>
                     }
                   </div>
                 }

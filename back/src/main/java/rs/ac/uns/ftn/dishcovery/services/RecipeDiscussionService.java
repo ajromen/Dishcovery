@@ -20,6 +20,7 @@ public class RecipeDiscussionService {
     private final ReviewCommentRepository comments;
     private final UserRepository users;
     private final ImageService images;
+    private final ReportContentService reportContent;
     private final RecipeRatingRepository ratings;
 
     @Transactional(readOnly = true)
@@ -70,6 +71,8 @@ public class RecipeDiscussionService {
         if (!attached.containsAll(retained)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Photos must belong to this comment");
         }
+        comment.getImages().stream().filter(image -> !retained.contains(image.getId()))
+                .forEach(image -> reportContent.beforeImageDeletion(image.getId()));
         comment.getImages().removeIf(image -> !retained.contains(image.getId()));
         attachPhotos(comment, photos);
         comment.setText(request.text().trim());
@@ -83,6 +86,7 @@ public class RecipeDiscussionService {
         ReviewComment comment = ownComment(recipeId, commentId, userId);
         // Keep the thread structure and other authors' replies when removing a comment.
         comment.setText("");
+        comment.getImages().forEach(image -> reportContent.beforeImageDeletion(image.getId()));
         comment.getImages().clear();
         comment.setDeleted(true);
         comment.setUpdatedAt(Instant.now());

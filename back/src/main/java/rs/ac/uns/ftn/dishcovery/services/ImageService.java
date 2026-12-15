@@ -22,6 +22,7 @@ public class ImageService {
     private static final Set<String> ALLOWED_TYPES = Set.of("image/jpeg", "image/png", "image/webp");
 
     private final ImageRepository imageRepository;
+    private final ReportContentService reportContent;
 
 
     public ImageResponse upload(MultipartFile file) {
@@ -57,7 +58,9 @@ public class ImageService {
     }
 
     public void delete(UUID id) {
-        imageRepository.delete(getImage(id));
+        Image image = getImage(id);
+        reportContent.beforeImageDeletion(id);
+        imageRepository.delete(image);
     }
 
     private ImageResponse toResponse(Image image) {

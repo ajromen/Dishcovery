@@ -1,0 +1,26 @@
+<section class="reports-page" aria-labelledby="my-reports-title">
+  <header class="page-heading"><div><h2 id="my-reports-title">My reports</h2><p>Track the content you reported and the administrator's decisions.</p></div>
+    <button type="button" class="secondary" [disabled]="loading()" (click)="load()">Refresh</button>
+  </header>
+  @if (actionError()) { <p class="error" role="alert">{{ actionError() }}</p> }
+  @if (loading()) { <p role="status" class="empty">Loading your reports...</p> }
+  @else if (error()) { <p class="error" role="alert">{{ error() }} <button type="button" class="text-button" (click)="load()">Try again</button></p> }
+  @else {
+    @for (report of reports(); track report.id) {
+      <article class="report-card">
+        <div class="report-heading"><h3>{{ types[report.reportType] }} report #{{ report.id }}</h3>
+          <span class="status" [attr.data-status]="report.reviewStatus">{{ statuses[report.reviewStatus] }}</span></div>
+        <p class="target-label">{{ report.targetLabel }}</p>
+        <p class="reason">{{ report.reason }}</p>
+        <time [attr.datetime]="report.reportedDate">{{ report.reportedDate | date: 'MMM d, y, HH:mm' }}</time>
+        <div class="report-actions">
+          @if (report.contentAvailable) {
+            @if (report.recipeId || report.contextRecipeId) { <a [routerLink]="['/recipe', report.recipeId || report.contextRecipeId]">View content</a> }
+            @if (report.imageId) { <a [href]="'/api/images/' + report.imageId" target="_blank" rel="noopener noreferrer">View photo</a> }
+          } @else { <span class="muted">Original content is no longer available.</span> }
+          @if (report.reviewStatus === 'NEW') { <button type="button" class="secondary" [disabled]="withdrawing() !== null" (click)="withdraw(report)">{{ withdrawing() === report.id ? 'Withdrawing...' : 'Withdraw report' }}</button> }
+        </div>
+      </article>
+    } @empty { <p class="empty">You have not submitted any reports yet.</p> }
+  }
+</section>

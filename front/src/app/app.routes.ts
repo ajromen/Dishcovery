@@ -17,6 +17,11 @@ export const routes: Routes = [
     loadComponent: () => import('./layout/main-layout/main-layout').then((m) => m.MainLayout),
     children: [
       {
+        path: 'admin/reports',
+        canActivate: [adminGuard],
+        loadComponent: () => import('./features/reports/admin-reports').then(m => m.AdminReports),
+      },
+      {
         path: 'admin/:category',
 
         canActivate: [adminGuard],

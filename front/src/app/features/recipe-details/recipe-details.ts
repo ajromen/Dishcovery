@@ -10,6 +10,8 @@ import { MatMenuModule } from '@angular/material/menu';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { catchError, map, of, switchMap } from 'rxjs';
 import { RecipeApi } from '../../core/recipe/recipe-api';
+import { ReportButton } from '../../shared/ui/report-button/report-button';
+import { ReportTarget } from '../../core/report/report';
 import { RecipeRating } from './rating/recipe-rating';
 import { RecipeDiscussion } from './discussion/recipe-discussion';
 import { Auth } from '../../core/auth/auth';
@@ -33,6 +35,7 @@ const compactNumber = new Intl.NumberFormat('en', {
     DatePipe,
     RecipeRating,
     RecipeDiscussion,
+    ReportButton,
   ],
   templateUrl: './recipe-details.html',
 })
@@ -117,6 +120,11 @@ export class RecipeDetails {
   protected readonly showsPantryStatus = computed(() =>
     (this.recipe()?.ingredients ?? []).some((ingredient) => ingredient.inPantry !== undefined),
   );
+
+  protected photoTarget(url: string): ReportTarget | null {
+    const id = url.match(/\/api\/images\/([0-9a-f-]{36})(?:[?#].*)?$/i)?.[1];
+    return id ? { reportType: 'IMAGE', imageId: id, label: 'photo' } : null;
+  }
 
   protected changePortions(delta: number): void {
     this.portions.update((p) => Math.max(1, p + delta));

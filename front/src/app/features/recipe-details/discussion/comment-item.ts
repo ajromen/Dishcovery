@@ -1,11 +1,12 @@
 import { Component, computed, input, output } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { ReportButton } from '../../../shared/ui/report-button/report-button';
 import { CommentNode, RecipeComment } from '../../../core/recipe/recipe-interactions';
 
 @Component({
   selector: 'app-comment-item',
-  imports: [DatePipe, RouterLink],
+  imports: [DatePipe, RouterLink, ReportButton],
   templateUrl: './comment-item.html',
   styleUrl: './comment-item.css',
 })

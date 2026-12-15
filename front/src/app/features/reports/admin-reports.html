@@ -1,0 +1,31 @@
+<section class="reports-page" aria-labelledby="admin-reports-title">
+  <a routerLink="/admin">← Administration</a>
+  <header class="page-heading"><div><h1 id="admin-reports-title">Content reports</h1><p>Review pending reports, oldest first.</p></div>
+    <button type="button" class="secondary" [disabled]="loading() || pending() !== null" (click)="load()">Refresh</button></header>
+  @if (message()) { <p class="success" role="status">{{ message() }}</p> }
+  @if (actionError()) { <p class="error" role="alert">{{ actionError() }}</p> }
+  @if (loading()) { <p class="empty" role="status">Loading reports...</p> }
+  @else if (error()) { <p class="error" role="alert">{{ error() }} <button type="button" class="text-button" (click)="load()">Try again</button></p> }
+  @else {
+    @for (report of reports(); track report.id) {
+      <article class="report-card">
+        <div class="report-heading"><h2>{{ types[report.reportType] }} report #{{ report.id }}</h2><span class="status" data-status="NEW">New</span></div>
+        <p class="muted">Submitted by {{ report.username }} · {{ report.reportedDate | date: 'MMM d, y, HH:mm' }}</p>
+        <p class="target-label">{{ report.targetLabel }}</p>
+        <p class="reason">{{ report.reason }}</p>
+        @if (report.contentAvailable) {
+          @if (report.recipeId || report.contextRecipeId) { <a [routerLink]="['/recipe', report.recipeId || report.contextRecipeId]" target="_blank">View reported content ↗</a> }
+          @if (report.imageId) {
+            <a [href]="'/api/images/' + report.imageId" target="_blank" rel="noopener noreferrer">
+              <img class="reported-photo" [src]="'/api/images/' + report.imageId" alt="Reported photo" loading="lazy">
+            </a>
+          }
+        } @else { <p class="muted">Original content is no longer available. The report record has been preserved.</p> }
+        <div class="report-actions">
+          <button type="button" class="primary" [disabled]="pending() !== null" (click)="review(report, 'ACCEPTED')">Accept report</button>
+          <button type="button" class="secondary" [disabled]="pending() !== null" (click)="review(report, 'REJECTED')">Reject report</button>
+        </div>
+      </article>
+    } @empty { <p class="empty">No reports are waiting for a decision.</p> }
+  }
+</section>
