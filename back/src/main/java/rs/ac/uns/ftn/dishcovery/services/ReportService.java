@@ -19,7 +19,6 @@ public class ReportService {
     private final RecipeInteractionRepository recipeInteractionRepository;
     private final ReviewCommentRepository commentRepository;
     private final ImageRepository imageRepository;
-    private final NotificationRepository notifications;
 
     @Transactional(readOnly = true)
     public List<ReportResponse> findMyReports(UUID currentUserId) {
@@ -87,13 +86,6 @@ public class ReportService {
         Report report = findForUpdate(reportId);
         requireNew(report);
         report.setReviewStatus(decision);
-        Notification notification = new Notification();
-        notification.setUser(report.getAuthor());
-        notification.setTargetPath("/profile/reports");
-        notification.setContent("Your report #" + report.getId() + " has been "
-                + (decision == ReviewStatus.ACCEPTED ? "accepted." : "rejected."));
-        // The status change and notification are committed together.
-        notifications.save(notification);
         return toResponse(report);
     }
 

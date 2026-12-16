@@ -5,7 +5,6 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { Auth } from '../../core/auth/auth';
-import { NotificationMenu } from '../notification-menu/notification-menu';
 
 @Component({
   selector: 'app-navbar',
@@ -16,7 +15,6 @@ import { NotificationMenu } from '../notification-menu/notification-menu';
     MatButtonModule,
     MatIconModule,
     MatMenuModule,
-    NotificationMenu,
   ],
   templateUrl: './navbar.html',
 })
