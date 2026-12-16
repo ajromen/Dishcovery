@@ -62,9 +62,12 @@
             <mat-icon>shopping_bag</mat-icon>
           </button>
 
-          <button mat-icon-button 
-                  aria-label="Notifications"
-                  [matMenuTriggerFor]="notificationsMenu">
+          <button
+            mat-icon-button
+            aria-label="Notifications"
+            [matMenuTriggerFor]="notificationsMenu"
+            (menuOpened)="loadNotifications()"
+          >
             <mat-icon>notifications</mat-icon>
           </button>
 
@@ -76,8 +79,30 @@
           >
             <div class="bg-primary px-4 py-3 font-semibold text-white">Notifications</div>
 
-            <button mat-menu-item>Prva notifikacija</button>
-            <button mat-menu-item>Druga notifikacija</button>
+            @for (notification of notifications(); track notification.id) {
+              <div class="flex items-center gap-3 border-b border-border px-4 py-3 last:border-b-0">
+                <div class="min-w-0 flex-1">
+                  <div
+                    class="text-sm"
+                    [class.font-semibold]="!notification.seen"
+                    [class.text-muted]="notification.seen"
+                  >
+                    {{ notification.content }}
+                  </div>
+                  <div class="mt-1 text-xs text-muted">
+                    {{ notification.createdAt | date: 'dd.MM.yyyy. HH:mm' }}
+                  </div>
+                </div>
+                <button
+                  mat-button
+                  type="button"
+                  class="!min-w-0 !px-2 !text-xs"
+                  (click)="$event.stopPropagation(); toggleNotificationSeen(notification)"
+                >
+                  {{ notification.seen ? 'Mark as unread' : 'Mark as read' }}
+                </button>
+              </div>
+            }
           </mat-menu>
 
         }
