@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 import rs.ac.uns.ftn.dishcovery.models.Allergen;
 import rs.ac.uns.ftn.dishcovery.services.AllergenService;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.NoSuchElementException;
 
@@ -28,8 +29,13 @@ public class AllergenController {
     }
 
     @GetMapping
-    public List<AdminItemResponse> getAllAllergens() {
-        return allergenService.getAllAllergens().stream().map(this::toResponse).toList();
+    public ResponseEntity<List<AdminItemResponse>> getAllAllergens() {
+        List<Allergen> entities = allergenService.getAllAllergens();
+        List<AdminItemResponse> allergens = new ArrayList<>();
+        for (Allergen allergen : entities) {
+            allergens.add(toResponse(allergen));
+        }
+        return new ResponseEntity<>(allergens, HttpStatus.OK);
     }
 
     @GetMapping("/{id}")

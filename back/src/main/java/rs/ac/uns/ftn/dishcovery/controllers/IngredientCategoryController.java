@@ -14,6 +14,7 @@ import rs.ac.uns.ftn.dishcovery.dto.admin.AdminItemResponse;
 import rs.ac.uns.ftn.dishcovery.models.IngredientCategory;
 import rs.ac.uns.ftn.dishcovery.services.IngredientCategoryService;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.NoSuchElementException;
 
@@ -28,8 +29,13 @@ public class IngredientCategoryController {
     }
 
     @GetMapping
-    public List<AdminItemResponse> getAllIngredientCategories() {
-        return ingredientCategoryService.getAllIngredientCategories().stream().map(this::toResponse).toList();
+    public ResponseEntity<List<AdminItemResponse>> getAllIngredientCategories() {
+        List<IngredientCategory> entities = ingredientCategoryService.getAllIngredientCategories();
+        List<AdminItemResponse> categories = new ArrayList<>();
+        for (IngredientCategory category : entities) {
+            categories.add(toResponse(category));
+        }
+        return new ResponseEntity<>(categories, HttpStatus.OK);
     }
 
     @GetMapping("/{id}")

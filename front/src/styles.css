@@ -101,6 +101,21 @@
   background-color: #ffffff !important;
 }
 
+.cdk-overlay-container .cdk-overlay-pane:has(.mat-mdc-menu-panel.notifications-panel) {
+  position: fixed !important;
+  top: 76px !important;
+  right: 0 !important;
+  left: auto !important;
+  transform: none !important;
+}
+
+.cdk-overlay-container .mat-mdc-menu-panel.notifications-panel {
+  width: min(480px, 100vw) !important;
+  min-width: 0 !important;
+  max-width: 100vw !important;
+  max-height: calc(100dvh - 76px) !important;
+}
+
 /* Leaflet creates marker elements outside Angular's scoped template styles. */
 .recipe-map-marker {
   display: flex;

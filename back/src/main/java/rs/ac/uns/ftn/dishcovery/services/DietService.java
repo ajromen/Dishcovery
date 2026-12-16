@@ -21,29 +21,31 @@ public class DietService {
     }
 
     public Diet getDietById(Long id) {
+        if (id == null) throw new IllegalArgumentException("Id can't be null.");
         return dietRepository.findById(id).orElse(null);
     }
 
     public Diet createDiet(Diet diet) {
-        if (diet == null) throw new IllegalArgumentException("Diet ne sme biti null.");
-        if (diet.getId() != null) throw new IllegalArgumentException("Id mora biti null pri kreiranju.");
+        if (diet == null) throw new IllegalArgumentException("Diet cannot be null.");
+        if (diet.getId() != null) throw new IllegalArgumentException("Id must be null when creating.");
         return dietRepository.save(diet);
     }
 
     public Diet updateDiet(Long id, Diet diet) {
-        if (diet == null) throw new IllegalArgumentException("Diet ne sme biti null.");
+        if (id == null || diet == null) throw new IllegalArgumentException("Parameters can't be null.");
         Diet existing = dietRepository.findById(id).orElse(null);
         if (existing == null) {
-            throw new NoSuchElementException("Trazeni entitet nije pronadjen.");
+            throw new NoSuchElementException("Requested entity was not found.");
         }
         existing.setName(diet.getName());
         return dietRepository.save(existing);
     }
 
     public void deleteDiet(Long id) {
+        if (id == null) throw new IllegalArgumentException("Id can't be null.");
         Diet entity = dietRepository.findById(id).orElse(null);
         if (entity == null) {
-            throw new NoSuchElementException("Trazeni entitet nije pronadjen.");
+            throw new NoSuchElementException("Requested entity was not found.");
         }
         dietRepository.deleteById(id);
     }

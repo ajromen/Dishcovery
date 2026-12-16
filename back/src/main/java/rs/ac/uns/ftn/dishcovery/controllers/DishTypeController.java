@@ -14,6 +14,7 @@ import rs.ac.uns.ftn.dishcovery.dto.admin.AdminItemResponse;
 import rs.ac.uns.ftn.dishcovery.models.DishType;
 import rs.ac.uns.ftn.dishcovery.services.DishTypeService;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.NoSuchElementException;
 
@@ -28,8 +29,13 @@ public class DishTypeController {
     }
 
     @GetMapping
-    public List<AdminItemResponse> getAllDishTypes() {
-        return dishTypeService.getAllDishTypes().stream().map(this::toResponse).toList();
+    public ResponseEntity<List<AdminItemResponse>> getAllDishTypes() {
+        List<DishType> entities = dishTypeService.getAllDishTypes();
+        List<AdminItemResponse> dishTypes = new ArrayList<>();
+        for (DishType dishType : entities) {
+            dishTypes.add(toResponse(dishType));
+        }
+        return new ResponseEntity<>(dishTypes, HttpStatus.OK);
     }
 
     @GetMapping("/{id}")
