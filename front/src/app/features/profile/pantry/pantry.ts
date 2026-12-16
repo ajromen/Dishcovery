@@ -9,7 +9,6 @@ import { PantryApi, PantryEntry, PantryInput, pantryError } from '../../../core/
 import { IngredientSuggestion } from '../../../core/recipe/ingredient-api';
 import { CategoryApi } from '../../../core/category/category-api';
 import { MeasuringUnitData } from '../../../core/category/category';
-import { NotificationApi } from '../../../core/report/notification-api';
 import { ConfirmDialog, ConfirmDialogData } from '../../../shared/ui/confirm-dialog/confirm-dialog';
 
 @Component({
@@ -21,7 +20,6 @@ import { ConfirmDialog, ConfirmDialogData } from '../../../shared/ui/confirm-dia
 export class Pantry {
   private readonly api = inject(PantryApi);
   private readonly categories = inject(CategoryApi);
-  private readonly notifications = inject(NotificationApi);
   private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
   private readonly dialog = inject(MatDialog);
@@ -154,7 +152,7 @@ export class Pantry {
     const request = id === null ? this.api.add(input) : this.api.update(id, input);
     request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
-        this.saving.set(false); this.cancel(); this.load(); this.notifications.refresh();
+        this.saving.set(false); this.cancel(); this.load();
         this.message.set(id === null ? 'Ingredient added to your pantry.' : 'Pantry entry updated.');
       },
       error: error => { this.saving.set(false); this.formError.set(pantryError(error, 'Could not save the entry. Your changes have been kept.')); },

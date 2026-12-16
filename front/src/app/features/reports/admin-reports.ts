@@ -4,7 +4,6 @@ import { RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ReportApi, reportError } from '../../core/report/report-api';
 import { ContentReport, REPORT_TYPE_LABELS } from '../../core/report/report';
-import { NotificationApi } from '../../core/report/notification-api';
 
 @Component({
   selector: 'app-admin-reports',
@@ -14,7 +13,6 @@ import { NotificationApi } from '../../core/report/notification-api';
 })
 export class AdminReports {
   private readonly api = inject(ReportApi);
-  private readonly notificationApi = inject(NotificationApi);
   private readonly destroyRef = inject(DestroyRef);
   protected readonly reports = signal<ContentReport[]>([]);
   protected readonly loading = signal(false);
@@ -37,8 +35,8 @@ export class AdminReports {
     this.api.review(report.id, decision).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
         this.reports.update(reports => reports.filter(item => item.id !== report.id));
-        this.pending.set(null); this.notificationApi.refresh();
-        this.message.set(`Report #${report.id} ${decision === 'ACCEPTED' ? 'accepted' : 'rejected'}. The reporter has been notified.`);
+        this.pending.set(null);
+        this.message.set(`Report #${report.id} ${decision === 'ACCEPTED' ? 'accepted' : 'rejected'}.`);
       },
       error: error => { this.pending.set(null); this.actionError.set(reportError(error, 'Could not review report.')); },
     });

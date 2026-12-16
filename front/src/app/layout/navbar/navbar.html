@@ -49,9 +49,6 @@
       <div class="flex items-center gap-1">
 
         @if (auth.isLoggedIn()) {
-
-          <app-notification-menu />
-
           <button mat-icon-button aria-label="Favorites" routerLink="/profile/liked-recipes">
             <mat-icon>favorite_border</mat-icon>
           </button>
@@ -80,7 +77,6 @@
 
     <div class="flex items-center gap-1 lg:hidden">
       @if (auth.isLoggedIn()) {
-        <app-notification-menu />
         <button mat-icon-button type="button" aria-label="Open profile menu"
                 [matMenuTriggerFor]="profileMenu">
           <mat-icon>person_outline</mat-icon>

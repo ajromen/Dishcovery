@@ -20,7 +20,6 @@ public class PantryService {
     private final IngredientLookupRepository ingredients;
     private final MeasuringUnitRepository units;
     private final UserRepository users;
-    private final PantryExpiryService expiryReminders;
 
     @Transactional(readOnly = true)
     public List<PantryEntryResponse> findAll(UUID userId) {
@@ -39,7 +38,6 @@ public class PantryService {
         entry.setUser(users.findById(userId).orElseThrow(() -> notFound("User not found")));
         apply(entry, request);
         repository.saveAndFlush(entry);
-        expiryReminders.notifyIfDue(entry.getId());
         return response(entry);
     }
 
@@ -47,7 +45,6 @@ public class PantryService {
         Pantry entry = ownedEntry(userId, id);
         apply(entry, request);
         repository.flush();
-        expiryReminders.notifyIfDue(entry.getId());
         return response(entry);
     }
 
