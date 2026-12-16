@@ -61,6 +61,25 @@
           >
             <mat-icon>shopping_bag</mat-icon>
           </button>
+
+          <button mat-icon-button 
+                  aria-label="Notifications"
+                  [matMenuTriggerFor]="notificationsMenu">
+            <mat-icon>notifications</mat-icon>
+          </button>
+
+          <mat-menu
+            #notificationsMenu="matMenu"
+            xPosition="before"
+            yPosition="below"
+            class="notifications-panel"
+          >
+            <div class="bg-primary px-4 py-3 font-semibold text-white">Notifications</div>
+
+            <button mat-menu-item>Prva notifikacija</button>
+            <button mat-menu-item>Druga notifikacija</button>
+          </mat-menu>
+
         }
         <button
           mat-icon-button
