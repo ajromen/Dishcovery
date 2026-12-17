@@ -1,5 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, effect, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { Auth } from '../../core/auth/auth';
+import { NotificationWebSocket } from '../../core/notification/notification-websocket';
 import { Navbar } from '../navbar/navbar';
 import { Footer } from '../footer/footer';
 
@@ -16,4 +18,17 @@ import { Footer } from '../footer/footer';
 
   `,
 })
-export class MainLayout {}
+export class MainLayout {
+  private readonly auth = inject(Auth);
+  private readonly notificationWebSocket = inject(NotificationWebSocket);
+
+  constructor() {
+    effect(() => {
+      if (this.auth.accessToken()) {
+        this.notificationWebSocket.connect();
+      } else {
+        void this.notificationWebSocket.disconnect();
+      }
+    });
+  }
+}

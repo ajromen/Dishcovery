@@ -1,6 +1,7 @@
 package rs.ac.uns.ftn.dishcovery.services;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.data.domain.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -8,8 +9,11 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import rs.ac.uns.ftn.dishcovery.dto.pantry.*;
 import rs.ac.uns.ftn.dishcovery.dto.ingredient.IngredientSuggestionResponse;
+import rs.ac.uns.ftn.dishcovery.enums.UserRole;
 import rs.ac.uns.ftn.dishcovery.models.*;
 import rs.ac.uns.ftn.dishcovery.repositories.*;
+import java.time.Clock;
+import java.time.LocalDate;
 import java.util.*;
 
 @Service
@@ -20,6 +24,9 @@ public class PantryService {
     private final IngredientLookupRepository ingredients;
     private final MeasuringUnitRepository units;
     private final UserRepository users;
+    private final NotificationRepository notifications;
+    private final NotificationService notificationService;
+    private final Clock pantryClock;
 
     @Transactional(readOnly = true)
     public List<PantryEntryResponse> findAll(UUID userId) {
@@ -49,6 +56,30 @@ public class PantryService {
     }
 
     public void delete(UUID userId, Long id) { repository.delete(ownedEntry(userId, id)); }
+
+    @Scheduled(
+            cron = "${app.pantry.expiry-cron:0 0 0 * * *}",
+            zone = "${app.pantry.expiry-zone:Europe/Belgrade}"
+    )
+    public void sendExpiryReminders() {
+        LocalDate today = LocalDate.now(pantryClock);
+
+        for (Long entryId : repository.findReminderCandidates(today, today)) {
+            Pantry entry = repository.findForReminder(entryId).orElse(null);
+            if (entry == null || !today.equals(entry.getExpiryDate())) continue;
+            if (entry.getQuantity() != null && entry.getQuantity() <= 0) continue;
+
+            String eventKey = "pantry-expiry:" + entry.getId() + ":" + entry.getExpiryDate();
+            if (notifications.existsByEventKey(eventKey)) continue;
+
+            Notification notification = new Notification();
+            notification.setUser(entry.getUser());
+            notification.setContent(entry.getIngredient().getName() + " expires today.");
+            notification.setTargetPath("/profile/pantry");
+            notification.setEventKey(eventKey);
+            notificationService.createNotification(notification);
+        }
+    }
 
     private Pantry ownedEntry(UUID userId, Long id) {
         return repository.findByIdAndUser_Id(id, userId).orElseThrow(() -> notFound("Pantry entry not found"));

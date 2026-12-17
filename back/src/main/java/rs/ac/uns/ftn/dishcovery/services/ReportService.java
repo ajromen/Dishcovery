@@ -19,6 +19,7 @@ public class ReportService {
     private final RecipeInteractionRepository recipeInteractionRepository;
     private final ReviewCommentRepository commentRepository;
     private final ImageRepository imageRepository;
+    private final NotificationService notificationService;
 
     @Transactional(readOnly = true)
     public List<ReportResponse> findMyReports(UUID currentUserId) {
@@ -58,7 +59,17 @@ public class ReportService {
             }
             default -> throw badRequest("Unsupported report type");
         }
-        return toResponse(reportRepository.saveAndFlush(report));
+        Report savedReport = reportRepository.saveAndFlush(report);
+        for (User user : userRepository.findAll()) {
+            if (user.getRole() != UserRole.ADMIN) continue;
+
+            Notification notification = new Notification();
+            notification.setUser(user);
+            notification.setContent("New report submitted (#" + savedReport.getId() + ").");
+            notification.setTargetPath("/admin/reports");
+            notificationService.createNotification(notification);
+        }
+        return toResponse(savedReport);
     }
 
     @Transactional
@@ -86,6 +97,14 @@ public class ReportService {
         Report report = findForUpdate(reportId);
         requireNew(report);
         report.setReviewStatus(decision);
+
+        Notification notification = new Notification();
+        notification.setUser(report.getAuthor());
+        notification.setContent("Your report #" + report.getId() + " has been "
+                + (decision == ReviewStatus.ACCEPTED ? "accepted." : "rejected."));
+        notification.setTargetPath("/profile/reports");
+        notificationService.createNotification(notification);
+
         return toResponse(report);
     }
 

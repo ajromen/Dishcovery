@@ -63,11 +63,20 @@
 
           <button
             mat-icon-button
-            aria-label="Notifications"
+            [attr.aria-label]="'Notifications' + (unreadCount() > 0 ? ', ' + unreadCount() + ' unread' : '')"
             [matMenuTriggerFor]="notificationsMenu"
             (menuOpened)="loadNotifications()"
+            class="relative"
           >
             <mat-icon>notifications</mat-icon>
+            @if (unreadCount() > 0) {
+              <span
+                class="absolute right-0 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] leading-4 text-white"
+                aria-hidden="true"
+              >
+                {{ unreadCount() > 99 ? '99+' : unreadCount() }}
+              </span>
+            }
           </button>
 
           <mat-menu
@@ -80,18 +89,26 @@
 
             @for (notification of notifications(); track notification.id) {
               <div class="flex items-center gap-3 border-b border-border px-4 py-3 last:border-b-0">
-                <div class="min-w-0 flex-1">
-                  <div
-                    class="text-sm"
-                    [class.font-semibold]="!notification.seen"
-                    [class.text-muted]="notification.seen"
-                  >
-                    {{ notification.content }}
-                  </div>
-                  <div class="mt-1 text-xs text-muted">
-                    {{ notification.createdAt | date: 'dd.MM.yyyy. HH:mm' }}
-                  </div>
-                </div>
+                <button
+                  mat-menu-item
+                  type="button"
+                  class="!h-auto !min-w-0 !flex-1 !whitespace-normal !px-0"
+                  [disabled]="!notification.targetPath"
+                  (click)="openNotification(notification)"
+                >
+                  <span class="flex min-w-0 flex-col whitespace-normal">
+                    <span
+                      class="text-sm"
+                      [class.font-semibold]="!notification.seen"
+                      [class.text-muted]="notification.seen"
+                    >
+                      {{ notification.content }}
+                    </span>
+                    <span class="mt-1 text-xs text-muted">
+                      {{ notification.createdAt | date: 'dd.MM.yyyy. HH:mm' }}
+                    </span>
+                  </span>
+                </button>
                 <button
                   mat-button
                   type="button"

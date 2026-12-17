@@ -3,9 +3,14 @@ package rs.ac.uns.ftn.dishcovery.controllers;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
+import org.springframework.transaction.event.TransactionPhase;
+import org.springframework.transaction.event.TransactionalEventListener;
 import org.springframework.web.bind.annotation.*;
 import rs.ac.uns.ftn.dishcovery.dto.notification.NewNotificationDto;
 import rs.ac.uns.ftn.dishcovery.dto.notification.NotificationDTO;
+import rs.ac.uns.ftn.dishcovery.dto.notification.NotificationUpdateDTO;
+import rs.ac.uns.ftn.dishcovery.events.NotificationCreatedEvent;
 import rs.ac.uns.ftn.dishcovery.models.Notification;
 import rs.ac.uns.ftn.dishcovery.services.CurrentUserService;
 import rs.ac.uns.ftn.dishcovery.services.NotificationService;
@@ -26,6 +31,20 @@ public class NotificationController {
     @Autowired
     private CurrentUserService currentUserService;
 
+    @Autowired
+    private SimpMessagingTemplate messagingTemplate;
+
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
+    public void sendNotificationUpdate(NotificationCreatedEvent event) {
+        NotificationUpdateDTO update = new NotificationUpdateDTO(
+                toDTO(event.notification()),
+                event.unreadCount()
+        );
+        messagingTemplate.convertAndSendToUser(
+                event.userId().toString(), "/queue/notifications", update
+        );
+    }
+
     @GetMapping
     public ResponseEntity<List<NotificationDTO>> getAllNotificationsForUser(Principal principal) {
         UUID userId = currentUserService.requireUserId(principal);
@@ -37,6 +56,13 @@ public class NotificationController {
         }
 
         return new ResponseEntity<>(notificationList, HttpStatus.OK);
+    }
+
+    @GetMapping("/unread-count")
+    public ResponseEntity<Long> getUnreadNotificationsCount(Principal principal) {
+        UUID userId = currentUserService.requireUserId(principal);
+        long unreadCount = notificationService.getUnreadNotificationsCount(userId);
+        return new ResponseEntity<>(unreadCount, HttpStatus.OK);
     }
 
     /*
@@ -77,7 +103,8 @@ public class NotificationController {
                 notification.getId(),
                 notification.getContent(),
                 notification.isSeen(),
-                notification.getCreatedAt()
+                notification.getCreatedAt(),
+                notification.getTargetPath()
         );
     }
 }
