@@ -5,13 +5,13 @@
     <p>Discover a favorite or cook with what you already have.</p>
   </header>
   <form class="search-form" [formGroup]="form" (ngSubmit)="search()">
-    <label class="search-label" for="recipe-name">Recipe name</label>
-    <div class="name-search">
-      <input id="recipe-name" type="search" formControlName="name" placeholder="What would you like to cook?">
-      <button class="primary-button" type="submit">Search recipes</button>
-    </div>
-    <details class="advanced-filters" open>
-      <summary>Advanced filters <span>Combine filters to find the right recipe</span></summary>
+    <details class="advanced-filters">
+      <summary>Advanced filters <span>Click to show or hide filters</span></summary>
+      <label class="search-label" for="recipe-name">Recipe name</label>
+      <div class="name-search">
+        <input id="recipe-name" type="search" formControlName="name" placeholder="What would you like to cook?">
+        <button class="primary-button" type="submit">Search recipes</button>
+      </div>
       @if (filtersError()) {
         <p class="error" role="alert">{{ filtersError() }} <button type="button" class="text-button" (click)="loadFilters()">Try again</button></p>
       }
