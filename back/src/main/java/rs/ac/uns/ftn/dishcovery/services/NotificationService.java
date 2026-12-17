@@ -1,7 +1,9 @@
 package rs.ac.uns.ftn.dishcovery.services;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
+import rs.ac.uns.ftn.dishcovery.events.NotificationCreatedEvent;
 import rs.ac.uns.ftn.dishcovery.models.Notification;
 import rs.ac.uns.ftn.dishcovery.repositories.NotificationRepository;
 
@@ -15,6 +17,9 @@ public class NotificationService {
     @Autowired
     private NotificationRepository notificationRepository;
 
+    @Autowired
+    private ApplicationEventPublisher eventPublisher;
+
     public Notification createNotification(Notification notification) {
 
         if (notification == null) {
@@ -24,7 +29,12 @@ public class NotificationService {
             throw new IllegalArgumentException("Id has to be null on creating");
         }
 
-        return notificationRepository.save(notification);
+        Notification savedNotification = notificationRepository.save(notification);
+        UUID userId = savedNotification.getUser().getId();
+        long unreadCount = notificationRepository.countByUser_IdAndSeenFalse(userId);
+        eventPublisher.publishEvent(new NotificationCreatedEvent(savedNotification, userId, unreadCount));
+
+        return savedNotification;
     }
 
     public List<Notification> getAllNotifications() {
@@ -33,6 +43,13 @@ public class NotificationService {
 
     public List<Notification> getAllNotificationsByUser(UUID id) {
         return notificationRepository.findByUser_IdOrderByCreatedAtDesc(id);
+    }
+
+    public long getUnreadNotificationsCount(UUID userId) {
+        if (userId == null) {
+            throw new IllegalArgumentException("User id can't be null.");
+        }
+        return notificationRepository.countByUser_IdAndSeenFalse(userId);
     }
 
     public Notification getNotificationById(Long id) {

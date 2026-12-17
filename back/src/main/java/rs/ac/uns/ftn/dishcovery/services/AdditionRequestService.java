@@ -4,12 +4,14 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import rs.ac.uns.ftn.dishcovery.enums.RequestType;
 import rs.ac.uns.ftn.dishcovery.enums.ReviewStatus;
+import rs.ac.uns.ftn.dishcovery.enums.UserRole;
 import rs.ac.uns.ftn.dishcovery.models.Allergen;
 import rs.ac.uns.ftn.dishcovery.models.AdditionRequest;
 import rs.ac.uns.ftn.dishcovery.models.Diet;
 import rs.ac.uns.ftn.dishcovery.models.DishType;
 import rs.ac.uns.ftn.dishcovery.models.IngredientCategory;
 import rs.ac.uns.ftn.dishcovery.models.MealType;
+import rs.ac.uns.ftn.dishcovery.models.Notification;
 import rs.ac.uns.ftn.dishcovery.models.PreparationType;
 import rs.ac.uns.ftn.dishcovery.models.User;
 import rs.ac.uns.ftn.dishcovery.repositories.AdditionRequestRepository;
@@ -24,6 +26,7 @@ public class AdditionRequestService {
 
     private final AdditionRequestRepository additionRequestRepository;
     private final UserRepository userRepository;
+    private final NotificationService notificationService;
     private final AllergenService allergenService;
     private final DietService dietService;
     private final DishTypeService dishTypeService;
@@ -35,6 +38,7 @@ public class AdditionRequestService {
     public AdditionRequestService(
             AdditionRequestRepository additionRequestRepository,
             UserRepository userRepository,
+            NotificationService notificationService,
             AllergenService allergenService,
             DietService dietService,
             DishTypeService dishTypeService,
@@ -45,6 +49,7 @@ public class AdditionRequestService {
     ) {
         this.additionRequestRepository = additionRequestRepository;
         this.userRepository = userRepository;
+        this.notificationService = notificationService;
         this.allergenService = allergenService;
         this.dietService = dietService;
         this.dishTypeService = dishTypeService;
@@ -89,7 +94,19 @@ public class AdditionRequestService {
         request.setReviewStatus(ReviewStatus.NEW);
         request.setAuthor(author);
 
-        return additionRequestRepository.save(request);
+        AdditionRequest savedRequest = additionRequestRepository.save(request);
+
+        for (User user : userRepository.findAll()) {
+            if (user.getRole() != UserRole.ADMIN) continue;
+
+            Notification notification = new Notification();
+            notification.setUser(user);
+            notification.setContent("New addition request: " + savedRequest.getProposedName() + ".");
+            notification.setTargetPath("/admin/addition-requests");
+            notificationService.createNotification(notification);
+        }
+
+        return savedRequest;
     }
 
     private static String trimToNull(String value) {
@@ -107,7 +124,9 @@ public class AdditionRequestService {
             ensurePending(request);
             createRequestedEntity(request);
             request.setReviewStatus(ReviewStatus.ACCEPTED);
-            return additionRequestRepository.save(request);
+            AdditionRequest savedRequest = additionRequestRepository.save(request);
+            notifyAuthor(savedRequest, true);
+            return savedRequest;
         });
     }
 
@@ -119,8 +138,19 @@ public class AdditionRequestService {
         return additionRequestRepository.findById(requestId).map(request -> {
             ensurePending(request);
             request.setReviewStatus(ReviewStatus.REJECTED);
-            return additionRequestRepository.save(request);
+            AdditionRequest savedRequest = additionRequestRepository.save(request);
+            notifyAuthor(savedRequest, false);
+            return savedRequest;
         });
+    }
+
+    private void notifyAuthor(AdditionRequest request, boolean approved) {
+        Notification notification = new Notification();
+        notification.setUser(request.getAuthor());
+        notification.setContent("Your request to add " + request.getProposedName() + " was "
+                + (approved ? "approved." : "rejected."));
+        notification.setTargetPath("/recipe/new");
+        notificationService.createNotification(notification);
     }
 
     private void ensurePending(AdditionRequest request) {

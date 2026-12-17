@@ -12,4 +12,6 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
     List<Notification> findByUser_Id(UUID userId);
     List<Notification> findByUser_IdOrderByCreatedAtDesc(UUID userId);
     Optional<Notification> findByIdAndUser_Id(Long id, UUID userId);
+    boolean existsByEventKey(String eventKey);
+    long countByUser_IdAndSeenFalse(UUID userId);
 }

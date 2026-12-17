@@ -6,5 +6,6 @@ public record NotificationDTO(
         Long id,
         String content,
         boolean seen,
-        Instant createdAt
+        Instant createdAt,
+        String targetPath
 ) {}
