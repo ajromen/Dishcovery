@@ -1,0 +1,23 @@
+import { HttpClient } from '@angular/common/http';
+import { inject, Injectable } from '@angular/core';
+import { Observable } from 'rxjs';
+import { API_URL } from '../api-config';
+
+export interface RecipeMapPoint {
+  id: string;
+  name: string;
+  latitude: number;
+  longitude: number;
+  locationName: string;
+  canPrepare: boolean;
+}
+
+@Injectable({ providedIn: 'root' }) //mogu da ga koriste svi nivoi iz cele aplikacije (od roota)
+export class RecipeMapApi {
+    private readonly http = inject(HttpClient); //vec instanciran http objekat (HttpClient - angular servis)
+
+    getRecipes(): Observable<RecipeMapPoint[]> { //observable je u sustini obj koji predstavlja buduci odgovor
+        return this.http.get<RecipeMapPoint[]>(`${API_URL}/home/map`)
+    }
+
+}

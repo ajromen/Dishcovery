@@ -85,11 +85,6 @@
         </div>
       </div>
     </section>
-    @if (section.id === 'newest-recipes') {
-      <app-recipe-map
-        [locations]="mapRecipes()"
-        [loading]="mapLoading()"
-        [error]="mapError()" />
-    }
   }
+  <app-recipe-map></app-recipe-map>
 </main>

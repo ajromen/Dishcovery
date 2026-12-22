@@ -1,3 +1,14 @@
+-- Demo accounts (passwords are stored as BCrypt hashes).
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
+
+INSERT INTO users (id, username, email, email_verified, password, number_of_recipes, role)
+VALUES
+    ('11111111-1111-4111-8111-111111111111', 'nikola', 'nikola@dishcovery.local', TRUE,
+     crypt('nikola123', gen_salt('bf', 10)), 0, 'USER'),
+    ('22222222-2222-4222-8222-222222222222', 'admin', 'admin@dishcovery.local', TRUE,
+     crypt('admin123', gen_salt('bf', 10)), 0, 'ADMIN')
+ON CONFLICT (username) DO NOTHING;
+
 INSERT INTO measuring_unit (name, abbreviation, unit_type, factor_to_base)
 VALUES ('milligram', 'mg', 'MASS', 0.001),
        ('gram', 'g', 'MASS', 1),
@@ -195,6 +206,67 @@ FROM users u
          JOIN dish_type dt ON dt.name = v.dish_type
 WHERE u.username = 'admin'
     ON CONFLICT (id) DO NOTHING;
+
+-- Demo regions and locations for the home map.
+WITH demo_regions(country_name, region_name) AS (
+    VALUES
+        ('Italy', 'Lazio'),
+        ('Italy', 'Emilia-Romagna'),
+        ('Belgium', 'Brussels-Capital Region'),
+        ('France', 'Ile-de-France')
+)
+INSERT INTO region (country_id, name)
+SELECT c.id, demo.region_name
+FROM demo_regions demo
+         JOIN country c ON c.name = demo.country_name
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM region r
+    WHERE r.country_id = c.id
+      AND r.name = demo.region_name
+);
+
+WITH demo_locations(country_name, region_name, latitude, longitude) AS (
+    VALUES
+        ('Italy', 'Lazio', 41.9028, 12.4964),
+        ('Italy', 'Emilia-Romagna', 44.4949, 11.3426),
+        ('Belgium', 'Brussels-Capital Region', 50.8503, 4.3517),
+        ('France', 'Ile-de-France', 48.8566, 2.3522)
+)
+INSERT INTO location (country_id, region_id, latitude, longitude)
+SELECT c.id, r.id, demo.latitude, demo.longitude
+FROM demo_locations demo
+         JOIN country c ON c.name = demo.country_name
+         JOIN region r ON r.country_id = c.id AND r.name = demo.region_name
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM location l
+    WHERE l.country_id = c.id
+      AND l.region_id = r.id
+      AND l.city_id IS NULL
+);
+
+UPDATE recipe recipe
+SET location_id = location.id
+FROM (VALUES
+          (CAST('00000000-0000-0000-0000-0000000000b3' AS uuid), 'Italy', 'Lazio'),
+          (CAST('00000000-0000-0000-0000-0000000000b4' AS uuid), 'Italy', 'Emilia-Romagna'),
+          (CAST('00000000-0000-0000-0000-0000000000b5' AS uuid), 'Belgium', 'Brussels-Capital Region'),
+          (CAST('00000000-0000-0000-0000-0000000000b6' AS uuid), 'France', 'Ile-de-France')
+     ) AS demo(recipe_id, country_name, region_name)
+         JOIN country c ON c.name = demo.country_name
+         JOIN region rg ON rg.country_id = c.id AND rg.name = demo.region_name
+         JOIN LATERAL (
+    SELECT location.id
+    FROM location location
+    WHERE location.country_id = c.id
+      AND location.region_id = rg.id
+      AND location.city_id IS NULL
+    ORDER BY location.id
+    LIMIT 1
+) location ON TRUE
+WHERE recipe.id = demo.recipe_id
+  AND recipe.location_id IS NULL;
 
 
 INSERT INTO recipe_meal_type (recipe_id, meal_type_id)
