@@ -8,9 +8,10 @@ import lombok.Setter;
 
 import java.time.Instant;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
-import java.util.UUID;
 
 @Entity
 @Getter
@@ -22,24 +23,39 @@ public class ShoppingList {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "creation_time", nullable = false)
+    @Column(name = "creation_time", nullable = false, updatable = false)
     private Instant creationTime;
 
     @PrePersist
     private void onCreate() { creationTime = Instant.now(); }
 
-    @Column(name = "shopping_date", nullable = false)
+    @Column(name = "shopping_date")
     private LocalDate shoppingDate;
+
+    @Column(name = "shopping_time")
+    private LocalTime shoppingTime;
 
     @Column(name = "name", nullable = false)
     private String name;
 
     @Column(name = "archived")
-    private Boolean archived;
+    private Boolean archived = false;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "user_id")
+    @org.hibernate.annotations.ColumnDefault("false")
+    @Column(name = "permanently_active", nullable = false)
+    private boolean permanentlyActive = false;
+
+    @org.hibernate.annotations.ColumnDefault("false")
+    @Column(name = "reminder_sent", nullable = false)
+    private boolean reminderSent = false;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "user_id", nullable = false)
     private User user;
+
+    @OneToMany(mappedBy = "shoppingList", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("id ASC")
+    private List<ShoppingListItem> items = new ArrayList<>();
 
     @Override
     public boolean equals(Object o) {

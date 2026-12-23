@@ -1,0 +1,7 @@
+.tabs { display: flex; gap: 8px; margin: 28px 0 20px; border-bottom: 1px solid #e6e6e6; }
+.tabs button { border-bottom: 3px solid transparent; padding: 10px 16px; color: #6b7280; }
+.tabs .active { border-color: #16a34a; color: #12843c; font-weight: 600; }
+.list-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 16px; }
+.list-card { display: block; border: 1px solid #dce8df; border-radius: 12px; padding: 20px; background: #fff; text-decoration: none; }
+.list-card:hover { border-color: #16a34a; background: #fafcfb; }
+.open-link { display: inline-block; color: #12843c; margin-top: 14px; font-size: 13px; font-weight: 600; }

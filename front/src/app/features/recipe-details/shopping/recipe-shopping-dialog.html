@@ -1,0 +1,38 @@
+<h2 mat-dialog-title>Add to shopping list</h2>
+<mat-dialog-content>
+  <p class="intro">{{ data.recipeName }} · {{ data.portions }} {{ data.portions === 1 ? 'portion' : 'portions' }}</p>
+  <ul class="preview" aria-label="Ingredients to add">
+    @for (ingredient of data.ingredients; track ingredient.id) {
+      <li><span>{{ ingredient.name }} @if (ingredient.brand) { <small>({{ ingredient.brand }})</small> }</span>
+        <strong>@if (ingredient.amount === null) { To taste } @else { {{ ingredient.amount | number: '1.0-3' }} {{ ingredient.unit }} }</strong></li>
+    }
+  </ul>
+  <p class="hint">Quantities match your selected portions. Ingredients are added as new, unbought items.</p>
+  @if (data.selection === 'MISSING') { <p class="hint">Missing ingredients are checked against your current pantry when you add them.</p> }
+  @if (loading()) { <p class="hint" role="status">Loading active lists...</p> }
+  @else if (loadError()) { <p class="error" role="alert">{{ loadError() }} <button class="text-button" type="button" (click)="loadLists()">Retry</button></p> }
+  @else {
+    <fieldset [disabled]="saving()"><legend>Where would you like to add them?</legend>
+      <div class="choices">
+        <label class="check"><input type="radio" name="destination" [checked]="destination() === 'existing'" [disabled]="!lists().length" (change)="destination.set('existing'); error.set('')">Existing active list</label>
+        <label class="check"><input type="radio" name="destination" [checked]="destination() === 'new'" (change)="destination.set('new'); error.set('')">New list</label>
+      </div>
+      @if (!lists().length) { <p class="hint">You have no active shopping lists. Create one below.</p> }
+      @if (destination() === 'existing') {
+        <label for="recipe-shopping-list">Shopping list</label>
+        <select id="recipe-shopping-list" [formControl]="listId">
+          @for (list of lists(); track list.id) { <option [ngValue]="list.id">{{ list.name }}</option> }
+        </select>
+      } @else {
+        <label for="recipe-shopping-name">List name</label>
+        <input id="recipe-shopping-name" [formControl]="name" maxlength="255" required>
+        <label class="check"><input type="checkbox" [formControl]="permanentlyActive">Keep active after all items are bought</label>
+      }
+    </fieldset>
+  }
+  @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button class="secondary" type="button" mat-dialog-close [disabled]="saving()">Cancel</button>
+  <button class="primary" type="button" [disabled]="!ready()" (click)="save()">{{ saving() ? 'Adding...' : destination() === 'new' ? 'Create list and add' : 'Add ingredients' }}</button>
+</mat-dialog-actions>

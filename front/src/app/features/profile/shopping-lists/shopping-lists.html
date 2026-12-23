@@ -1,0 +1,37 @@
+<section class="shopping-page" aria-labelledby="shopping-title">
+  <header class="heading"><div><p class="eyebrow">Your kitchen</p><h2 id="shopping-title">Shopping lists</h2><p class="muted">Plan your next shop and tick off ingredients as you go.</p></div>
+    <button class="secondary" type="button" [disabled]="loading()" (click)="load()">Refresh</button></header>
+  <form class="panel" [formGroup]="form" (ngSubmit)="create()">
+    <fieldset [disabled]="saving()"><legend>Create a shopping list</legend>
+      <div class="form-grid">
+        <label class="wide">List name <input formControlName="name" maxlength="255" placeholder="e.g. Weekly groceries" required></label>
+        <label>Planned date <input type="date" formControlName="shoppingDate"></label>
+        <label>Reminder time <input type="time" formControlName="shoppingTime"></label>
+      </div>
+      <p class="hint">Date and time are optional. Set both for an in-app reminder.</p>
+      <label class="check"><input type="checkbox" formControlName="permanentlyActive">Keep this list active after all items are bought</label>
+      <p class="hint">Otherwise, the list moves to the archive when all its items are bought.</p>
+      @if (formError()) { <p class="error" role="alert">{{ formError() }}</p> }
+      <div class="actions"><button class="primary" type="submit">{{ saving() ? 'Creating...' : 'Create list' }}</button></div>
+    </fieldset>
+  </form>
+  <div class="tabs" aria-label="Shopping list status">
+    <button type="button" [class.active]="!archived()" [attr.aria-pressed]="!archived()" (click)="archived.set(false)">Active lists</button>
+    <button type="button" [class.active]="archived()" [attr.aria-pressed]="archived()" (click)="archived.set(true)">Archive</button>
+  </div>
+  @if (error()) { <p class="error" role="alert">{{ error() }} <button class="text-button" (click)="load()">Retry</button></p> }
+  @if (loading()) { <p class="empty" role="status">Loading shopping lists...</p> }
+  @else if (!error()) {
+    <div class="list-grid">
+      @for (list of visible(); track list.id) {
+        <a class="list-card" [routerLink]="['/profile/shopping-lists', list.id]">
+          <div class="heading"><h3>{{ list.name }}</h3><span class="badge">{{ list.archived ? 'Archived' : list.permanentlyActive ? 'Stays active' : 'Active' }}</span></div>
+          <p class="muted">{{ bought(list) }} / {{ list.items.length }} items bought</p>
+          <progress [value]="bought(list)" [max]="list.items.length || 1" aria-label="Items bought"></progress>
+          @if (list.shoppingDate) { <p class="hint">Planned: {{ list.shoppingDate | date: 'MMM d, y' }} {{ list.shoppingTime ? 'at ' + list.shoppingTime.slice(0, 5) : '' }}</p> }
+          <p class="hint">Created {{ list.creationTime | date: 'MMM d, y' }}</p><span class="open-link">Open list →</span>
+        </a>
+      } @empty { <p class="empty">{{ archived() ? 'No archived lists yet.' : 'No active lists. Create your first one above.' }}</p> }
+    </div>
+  }
+</section>

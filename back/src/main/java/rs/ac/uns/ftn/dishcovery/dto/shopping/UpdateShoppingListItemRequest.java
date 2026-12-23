@@ -1,0 +1,9 @@
+package rs.ac.uns.ftn.dishcovery.dto.shopping;
+
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
+
+public record UpdateShoppingListItemRequest(
+        @NotNull @Positive Double quantity,
+        @NotNull @Positive Long unitId
+) {}
