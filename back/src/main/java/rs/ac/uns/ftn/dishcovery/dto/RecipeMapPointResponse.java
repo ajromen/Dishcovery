@@ -10,8 +10,11 @@ public record RecipeMapPointResponse(
         String dishTypeName,
         double rating,
         int rateCount,
-        double latitude,
-        double longitude,
+        Double latitude,
+        Double longitude,
         String locationName,
+        Double authorLatitude,
+        Double authorLongitude,
+        String authorLocationName,
         boolean canPrepare
 ) {}

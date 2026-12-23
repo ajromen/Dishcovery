@@ -11,9 +11,12 @@ export interface RecipeMapPoint {
   dishTypeName: string;
   rating: number;
   rateCount: number;
-  latitude: number;
-  longitude: number;
-  locationName: string;
+  latitude: number | null;
+  longitude: number | null;
+  locationName: string | null;
+  authorLatitude: number | null;
+  authorLongitude: number | null;
+  authorLocationName: string | null;
   canPrepare: boolean;
 }
 

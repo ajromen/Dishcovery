@@ -42,19 +42,13 @@ public class RecipeMapController {
 
     private RecipeMapPointResponse toResponse(Recipe recipe, Set<Long> availableIngredientIds) {
         Location location = recipe.getLocation();
+        Location authorLocation = recipe.getAuthor().getLocation();
         boolean canPrepare = !recipe.getIngredients().isEmpty();
         for (RecipeIngredient item : recipe.getIngredients()) {
             if (!availableIngredientIds.contains(item.getIngredient().getId())) {
                 canPrepare = false;
                 break;
             }
-        }
-
-        String locationName = location.getCountry().getName();
-        if (location.getCity() != null) {
-            locationName = location.getCity().getName() + ", " + locationName;
-        } else if (location.getRegion() != null) {
-            locationName = location.getRegion().getName() + ", " + locationName;
         }
 
         return new RecipeMapPointResponse(
@@ -65,10 +59,26 @@ public class RecipeMapController {
                 recipe.getDishType().getName(),
                 recipe.getRating(),
                 recipe.getRateCount(),
-                location.getLatitude(),
-                location.getLongitude(),
-                locationName,
+                location != null ? location.getLatitude() : null,
+                location != null ? location.getLongitude() : null,
+                getLocationName(location),
+                authorLocation != null ? authorLocation.getLatitude() : null,
+                authorLocation != null ? authorLocation.getLongitude() : null,
+                getLocationName(authorLocation),
                 canPrepare
         );
+    }
+
+    private String getLocationName(Location location) {
+        if (location == null) {
+            return null;
+        }
+        String locationName = location.getCountry().getName();
+        if (location.getCity() != null) {
+            locationName = location.getCity().getName() + ", " + locationName;
+        } else if (location.getRegion() != null) {
+            locationName = location.getRegion().getName() + ", " + locationName;
+        }
+        return locationName;
     }
 }
