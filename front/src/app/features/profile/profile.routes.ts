@@ -41,6 +41,16 @@ export const PROFILE_ROUTES: Routes = [
               import('./liked-recipes/liked-recipes').then((m) => m.LikedRecipes),
           },
           {
+            path: 'shopping-lists',
+            title: 'Shopping lists',
+            loadComponent: () => import('./shopping-lists/shopping-lists').then(m => m.ShoppingLists),
+          },
+          {
+            path: 'shopping-lists/:listId',
+            title: 'Shopping list',
+            loadComponent: () => import('./shopping-lists/shopping-list-details').then(m => m.ShoppingListDetails),
+          },
+          {
             path: 'pantry',
             title: 'My Pantry',
             loadComponent: () => import('./pantry/pantry').then((m) => m.Pantry),

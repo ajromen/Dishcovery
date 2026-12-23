@@ -1,5 +1,5 @@
-import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { Component, DestroyRef, computed, inject, linkedSignal, signal } from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { ActivatedRoute, Params, Router, RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
@@ -16,6 +16,8 @@ import { RecipeRating } from './rating/recipe-rating';
 import { RecipeDiscussion } from './discussion/recipe-discussion';
 import { Auth } from '../../core/auth/auth';
 import { ConfirmDialog, ConfirmDialogData } from '../../shared/ui/confirm-dialog/confirm-dialog';
+import { RecipeIngredientSelection, ShoppingList } from '../../core/shopping/shopping-list-api';
+import { RecipeShoppingDialog, RecipeShoppingDialogData } from './shopping/recipe-shopping-dialog';
 
 const compactNumber = new Intl.NumberFormat('en', {
   notation: 'compact',
@@ -46,6 +48,7 @@ export class RecipeDetails {
   private readonly snackBar = inject(MatSnackBar);
   private readonly auth = inject(Auth);
   private readonly dialog = inject(MatDialog);
+  private readonly destroyRef = inject(DestroyRef);
 
   // undefined = loading, null = failed
   protected readonly recipe = toSignal(
@@ -112,6 +115,41 @@ export class RecipeDetails {
     }));
   });
 
+  protected readonly selectedIngredientIds = linkedSignal<Set<number>>(() => {
+    this.recipe()?.id;
+    return new Set<number>();
+  });
+  private readonly ingredientSelection = linkedSignal<RecipeIngredientSelection>(() => {
+    this.recipe()?.id;
+    return 'SELECTED';
+  });
+  protected readonly selectedIngredients = computed(() =>
+    this.scaledIngredients().filter(ingredient => this.selectedIngredientIds().has(ingredient.id)),
+  );
+  protected readonly missingCount = computed(() =>
+    this.scaledIngredients().filter(ingredient => ingredient.inPantry === false).length,
+  );
+
+  protected selectIngredients(selection: 'ALL' | 'MISSING'): void {
+    this.ingredientSelection.set(selection);
+    this.selectedIngredientIds.set(new Set(this.scaledIngredients()
+      .filter(ingredient => selection === 'ALL' || ingredient.inPantry === false).map(ingredient => ingredient.id)));
+  }
+
+  protected clearIngredientSelection(): void {
+    this.ingredientSelection.set('SELECTED');
+    this.selectedIngredientIds.set(new Set());
+  }
+
+  protected toggleIngredient(id: number): void {
+    this.ingredientSelection.set('SELECTED');
+    this.selectedIngredientIds.update(ids => {
+      const selected = new Set(ids);
+      if (selected.has(id)) selected.delete(id); else selected.add(id);
+      return selected;
+    });
+  }
+
   protected readonly isScaled = computed(() => {
     const r = this.recipe();
     return !!r && this.portions() !== r.portions;
@@ -127,7 +165,7 @@ export class RecipeDetails {
   }
 
   protected changePortions(delta: number): void {
-    this.portions.update((p) => Math.max(1, p + delta));
+    this.portions.update((p) => Math.min(1000, Math.max(1, p + delta)));
   }
 
   protected toggleLike(): void {
@@ -189,6 +227,22 @@ export class RecipeDetails {
       .then(() => this.snackBar.open('Link copied.', undefined, { duration: 2500 }));
   }
   protected addToShoppingList(): void {
-    /* later */
+    const recipe = this.recipe();
+    if (!recipe || !this.selectedIngredients().length) return;
+    if (!this.auth.isLoggedIn()) {
+      this.snackBar.open('Please sign in to use shopping lists.', 'Dismiss', { duration: 4000 });
+      return;
+    }
+    this.dialog.open<RecipeShoppingDialog, RecipeShoppingDialogData, ShoppingList>(RecipeShoppingDialog, {
+      width: '560px', maxWidth: '95vw',
+      data: { recipeId: recipe.id, recipeName: recipe.name, portions: this.portions(),
+        selection: this.ingredientSelection(), ingredients: this.selectedIngredients() },
+    }).afterClosed().pipe(takeUntilDestroyed(this.destroyRef)).subscribe(list => {
+      if (!list) return;
+      this.snackBar.open(`Ingredients added to "${list.name}".`, 'View list', { duration: 6000 })
+        .onAction().pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+          void this.router.navigate(['/profile/shopping-lists', list.id]);
+        });
+    });
   }
 }

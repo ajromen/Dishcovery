@@ -206,6 +206,7 @@
                 type="button"
                 class="flex size-6 items-center justify-center rounded hover:bg-black/5"
                 aria-label="More portions"
+                [disabled]="portions() >= 1000"
                 (click)="changePortions(1)"
               >
                 <mat-icon class="!size-5 !text-xl">add</mat-icon>
@@ -249,10 +250,23 @@
           </span>
         </div>
 
+        <div class="flex flex-wrap gap-2 text-xs">
+          <button type="button" class="rounded-md border border-primary px-3 py-1.5 font-semibold text-primary hover:bg-primary/10"
+            [disabled]="!scaledIngredients().length" (click)="selectIngredients('ALL')">Select all</button>
+          @if (showsPantryStatus()) {
+            <button type="button" class="rounded-md border border-primary px-3 py-1.5 font-semibold text-primary hover:bg-primary/10 disabled:opacity-40"
+              [disabled]="missingCount() === 0" (click)="selectIngredients('MISSING')">Select missing ({{ missingCount() }})</button>
+          }
+          <button type="button" class="px-2 py-1.5 text-subtitle underline disabled:opacity-40" [disabled]="!selectedIngredientIds().size"
+            (click)="clearIngredientSelection()">Clear</button>
+        </div>
+        <p class="text-xs text-subtitle">Choose ingredients to add to your shopping list.</p>
         <ul class="flex flex-col divide-y divide-border">
           @for (ing of scaledIngredients(); track ing.id) {
             <li class="flex items-center justify-between gap-4 py-2">
-              <span class="flex min-w-0 items-center gap-2 text-base text-title">
+              <label class="flex min-w-0 items-center gap-2 text-base text-title cursor-pointer">
+                <input type="checkbox" class="size-4 shrink-0 accent-primary" [checked]="selectedIngredientIds().has(ing.id)"
+                  (change)="toggleIngredient(ing.id)" [attr.aria-label]="'Select ' + ing.name + ' for shopping'">
                 @if (ing.inPantry === true) {
                   <mat-icon
                     class="!size-5 shrink-0 !text-[20px] !leading-5 text-primary"
@@ -274,7 +288,7 @@
                     <span class="text-sm text-subtitle">({{ ing.brand }})</span>
                   }
                 </span>
-              </span>
+              </label>
               <span class="shrink-0 text-base font-semibold text-[#004E1D]">
                 @if (ing.amount != null) {
                   {{ ing.amount | number: '1.0-2' }} {{ ing.unit }}
@@ -315,11 +329,12 @@
 
         <button
           type="button"
-          class="flex items-center justify-center gap-2 rounded-lg border border-primary px-4 py-2 text-sm font-semibold text-primary hover:bg-primary/10"
+          class="flex items-center justify-center gap-2 rounded-lg border border-primary px-4 py-2 text-sm font-semibold text-primary hover:bg-primary/10 disabled:opacity-40"
+          [disabled]="!selectedIngredients().length"
           (click)="addToShoppingList()"
         >
           <mat-icon>add_shopping_cart</mat-icon>
-          Add to shopping list
+          Add to shopping list ({{ selectedIngredients().length }})
         </button>
       </div>
 

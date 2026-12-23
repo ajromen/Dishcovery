@@ -1,0 +1,81 @@
+<section class="shopping-page" aria-labelledby="list-title">
+  <a class="text-button" routerLink="/profile/shopping-lists">← All shopping lists</a>
+  @if (loading()) { <p class="empty" role="status">Loading shopping list...</p> }
+  @if (error()) { <p class="error" role="alert">{{ error() }} <button class="text-button" type="button" [disabled]="saving() || loading()" (click)="load()">Refresh list</button></p> }
+  @if (message()) { <p class="success" role="status">{{ message() }}</p> }
+  @if (list(); as current) {
+    <header class="heading detail-heading"><div><p class="eyebrow">Your shopping list</p><h2 id="list-title">{{ current.name }}</h2>
+      <p class="hint">Created {{ current.creationTime | date: 'MMM d, y' }} · {{ current.archived ? 'Archived' : current.permanentlyActive ? 'Permanently active' : 'Archives when complete' }}</p>
+      @if (current.shoppingDate) { <p class="muted">Planned: {{ current.shoppingDate | date: 'MMM d, y' }} {{ current.shoppingTime ? 'at ' + current.shoppingTime.slice(0, 5) : '' }}</p> }
+    </div><div class="actions">
+      <button type="button" class="secondary" [disabled]="saving()" (click)="load()">Refresh</button>
+      @if (!current.archived) {
+        <button type="button" class="secondary" [disabled]="saving()" (click)="editDetails()">Edit list</button>
+        <button type="button" class="secondary" [disabled]="saving()" (click)="archive()">Archive</button>
+      }
+    </div></header>
+    @if (editingDetails() && !current.archived) {
+      <form class="panel" [formGroup]="detailsForm" (ngSubmit)="saveDetails()"><fieldset [disabled]="saving()">
+        <legend>Edit shopping list</legend><div class="form-grid">
+          <label class="wide">List name <input formControlName="name" required maxlength="255"></label>
+          <label>Planned date <input type="date" formControlName="shoppingDate"></label>
+          <label>Reminder time <input type="time" formControlName="shoppingTime"></label>
+        </div>
+        <p class="hint">Set both date and time for an in-app reminder.</p>
+        <label class="check"><input type="checkbox" formControlName="permanentlyActive">Keep active after all items are bought</label>
+        <div class="actions"><button class="secondary" type="button" (click)="editingDetails.set(false)">Cancel</button><button class="primary" type="submit">{{ saving() ? 'Saving...' : 'Save list' }}</button></div>
+      </fieldset></form>
+    }
+    <section class="items-section" aria-labelledby="items-title" [attr.aria-busy]="saving()">
+      <div class="heading"><h3 id="items-title">Ingredients <span class="badge">{{ boughtCount() }} / {{ current.items.length }} bought</span></h3>
+        @if (!current.archived && current.items.length > boughtCount()) { <button class="primary" type="button" [disabled]="saving()" (click)="buyAll()">Mark all bought</button> }
+      </div>
+      <progress [value]="boughtCount()" [max]="current.items.length || 1" aria-label="Items bought"></progress>
+      @if (current.archived) { <p class="notice">This list is archived. Undo a bought item to make it active again.</p> }
+      <ul class="items">
+        @for (item of current.items; track item.id) {
+          <li class="item" [class.bought]="item.bought" [class.editing]="editingItem() === item.id">
+            <label class="item-name"><input type="checkbox" [checked]="item.bought" [disabled]="saving() || (current.archived && !item.bought)"
+              (click)="$event.preventDefault(); toggle(item)" [attr.aria-label]="(item.bought ? 'Undo purchase of ' : 'Mark as bought: ') + item.ingredientName"><span>{{ item.ingredientName }}</span></label>
+            <span class="quantity">@if (item.quantity === null) { To taste } @else { {{ item.quantity | number: '1.0-3' }} {{ item.unitAbbreviation || item.unitName }} }</span>
+            @if (!current.archived) { <div class="actions"><button class="text-button" type="button" [disabled]="saving()" (click)="editItem(item)" [attr.aria-label]="'Edit ' + item.ingredientName">Edit</button><button class="text-button danger" type="button" [disabled]="saving()" (click)="remove(item)" [attr.aria-label]="'Remove ' + item.ingredientName">Remove</button></div> }
+          </li>
+        } @empty { <li class="empty">No ingredients yet. Add your first ingredient below.</li> }
+      </ul>
+    </section>
+    @if (!current.archived) {
+      <form #itemEditor class="panel" [formGroup]="itemForm" (ngSubmit)="saveItem()"><fieldset [disabled]="saving()">
+        <legend>{{ editingItem() === null ? 'Add an ingredient' : 'Edit ingredient' }}</legend>
+        <div class="form-grid">
+          <div class="wide">
+            <label for="shopping-ingredient">Ingredient</label>
+            @if (editingItem() === null) {
+              <input id="shopping-ingredient" type="search" [formControl]="ingredientName" placeholder="Type or choose an ingredient..." autocomplete="off"
+                (focus)="openIngredients()" (keydown.enter)="$event.preventDefault()" (keydown.escape)="showSuggestions.set(false)" aria-describedby="ingredient-help">
+              <p id="ingredient-help" class="hint">Choose an ingredient from the predefined list.</p>
+              @if (selected()) { <p class="success">✓ {{ selected()!.name }} selected</p> }
+              @if (showSuggestions()) {
+                <div class="ingredient-results"><div class="heading"><span class="hint">Ingredients</span><button class="text-button" type="button" (click)="showSuggestions.set(false)">Close list</button></div>
+                  @if (lookupLoading()) { <p class="hint" role="status">Loading ingredients...</p> }
+                  @else if (lookupError()) { <p class="error" role="alert">{{ lookupError() }} <button type="button" class="text-button" (click)="openIngredients()">Retry</button></p> }
+                  @else { <ul class="suggestions">
+                    @for (ingredient of suggestions(); track ingredient.id) { <li><button type="button" (click)="choose(ingredient)">{{ ingredient.name }} @if (ingredient.brand) { <small>{{ ingredient.brand }}</small> }</button></li> }
+                    @empty { <li class="hint">No matching ingredients.</li> }
+                  </ul>
+                  @if (suggestions().length === 50) { <p class="hint">Showing the first 50 matches. Type to narrow your search.</p> } }
+                </div>
+              }
+            } @else { <p id="shopping-ingredient" class="selected-ingredient">{{ selected()?.name }}</p> }
+          </div>
+          <label>Quantity <input type="number" formControlName="quantity" min="0" step="any" required></label>
+          <label>Measuring unit <select formControlName="unitId" required><option [ngValue]="null">Choose a unit</option>
+            @for (unit of units(); track unit.id) { <option [ngValue]="unit.id">{{ unit.name }} ({{ unit.abbreviation }})</option> }
+          </select></label>
+        </div>
+        @if (unitsError()) { <p class="error" role="alert">{{ unitsError() }} <button class="text-button" type="button" (click)="loadUnits()">Retry</button></p> }
+        <div class="actions">@if (editingItem() !== null) { <button class="secondary" type="button" (click)="cancelItem()">Cancel edit</button> }
+          <button class="primary" type="submit">{{ saving() ? 'Saving...' : editingItem() === null ? 'Add ingredient' : 'Save ingredient' }}</button></div>
+      </fieldset></form>
+    }
+  }
+</section>
