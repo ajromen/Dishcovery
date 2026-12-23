@@ -19,6 +19,9 @@ public class RecipeMapRepositoryImpl implements RecipeMapRepository {
                 SELECT DISTINCT r FROM Recipe r
                 JOIN FETCH r.location l
                 JOIN FETCH l.country
+                JOIN FETCH r.author
+                JOIN FETCH r.dishType
+                JOIN FETCH r.coverImage
                 LEFT JOIN FETCH l.city
                 LEFT JOIN FETCH l.region
                 LEFT JOIN FETCH r.ingredients ri

@@ -14,8 +14,14 @@
     <div class="selected-recipe-list">
       @for (recipe of selectedRecipes(); track recipe.id) {
         <a class="selected-recipe-card" [routerLink]="['/recipe', recipe.id]">
+          <img [src]="imageApi.url(recipe.coverImageId)" [alt]="recipe.name" loading="lazy">
           <strong>{{ recipe.name }}</strong>
+          <span>by {{ recipe.authorName }}</span>
+          <span>{{ recipe.dishTypeName }}</span>
           <span>{{ recipe.locationName }}</span>
+          @if (recipe.rateCount > 0) {
+            <span>★ {{ recipe.rating | number: '1.1-1' }} ({{ recipe.rateCount }})</span>
+          }
         </a>
       } @empty {
         <p>Click on the circle with the number to see the recipes</p>

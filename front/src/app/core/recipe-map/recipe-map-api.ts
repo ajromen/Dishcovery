@@ -6,6 +6,11 @@ import { API_URL } from '../api-config';
 export interface RecipeMapPoint {
   id: string;
   name: string;
+  coverImageId: string;
+  authorName: string;
+  dishTypeName: string;
+  rating: number;
+  rateCount: number;
   latitude: number;
   longitude: number;
   locationName: string;
