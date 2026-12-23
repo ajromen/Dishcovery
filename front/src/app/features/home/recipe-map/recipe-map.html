@@ -1,9 +1,26 @@
 <h2 class="map-title">Discover recipes from around the world</h2>
 <p class="map-description">Explore flavors and dishes inspired by cuisines around the globe.</p>
 
-<div
-  #mapElement
-  class="recipe-map"
-  aria-label="Mapa recepata"
-  tabindex="0">
+<div class="map-layout">
+  <div
+    #mapElement
+    class="recipe-map"
+    aria-label="Mapa recepata"
+    tabindex="0">
+  </div>
+  <aside class="recipe-panel">
+    <h3>Selected recipes</h3>
+
+    <div class="selected-recipe-list">
+      @for (recipe of selectedRecipes(); track recipe.id) {
+        <a class="selected-recipe-card" [routerLink]="['/recipe', recipe.id]">
+          <strong>{{ recipe.name }}</strong>
+          <span>{{ recipe.locationName }}</span>
+        </a>
+      } @empty {
+        <p>Click on the circle with the number to see the recipes</p>
+      }
+    </div>
+
+  </aside>
 </div>

@@ -137,7 +137,27 @@ FROM (VALUES
           (CAST('00000000-0000-0000-0000-0000000000a3' AS uuid), 'margherita.png'),
           (CAST('00000000-0000-0000-0000-0000000000a4' AS uuid), 'lasagna.png'),
           (CAST('00000000-0000-0000-0000-0000000000a5' AS uuid), 'waffles.png'),
-          (CAST('00000000-0000-0000-0000-0000000000a6' AS uuid), 'french-toast.png')
+          (CAST('00000000-0000-0000-0000-0000000000a6' AS uuid), 'french-toast.png'),
+          (CAST('00000000-0000-0000-0000-0000000000a7' AS uuid), 'carbonara.png'),
+          (CAST('00000000-0000-0000-0000-0000000000a8' AS uuid), 'tiramisu.png'),
+          (CAST('00000000-0000-0000-0000-0000000000a9' AS uuid), 'risotto.png'),
+          (CAST('00000000-0000-0000-0000-0000000000aa' AS uuid), 'ragu.png'),
+          (CAST('00000000-0000-0000-0000-0000000000ab' AS uuid), 'waffles-berries.png'),
+          (CAST('00000000-0000-0000-0000-0000000000ac' AS uuid), 'mushroom-pasta.png'),
+          (CAST('00000000-0000-0000-0000-0000000000ad' AS uuid), 'brussels-stew.png'),
+          (CAST('00000000-0000-0000-0000-0000000000ae' AS uuid), 'stoemp.png'),
+          (CAST('00000000-0000-0000-0000-0000000000af' AS uuid), 'mussels-fries.png'),
+          (CAST('00000000-0000-0000-0000-0000000000b0' AS uuid), 'speculoos.png'),
+          (CAST('00000000-0000-0000-0000-0000000000b1' AS uuid), 'croque-monsieur.png'),
+          (CAST('00000000-0000-0000-0000-0000000000b2' AS uuid), 'ratatouille.png'),
+          (CAST('00000000-0000-0000-0000-0000000000b7' AS uuid), 'crepes.png'),
+          (CAST('00000000-0000-0000-0000-0000000000b8' AS uuid), 'onion-soup.png'),
+          (CAST('00000000-0000-0000-0000-0000000000b9' AS uuid), 'quiche.png'),
+          (CAST('00000000-0000-0000-0000-0000000000ba' AS uuid), 'tart-tatin.png'),
+          (CAST('00000000-0000-0000-0000-0000000000bb' AS uuid), 'sushi-rolls.png'),
+          (CAST('00000000-0000-0000-0000-0000000000bc' AS uuid), 'ramen.png'),
+          (CAST('00000000-0000-0000-0000-0000000000bd' AS uuid), 'bagel.png'),
+          (CAST('00000000-0000-0000-0000-0000000000be' AS uuid), 'cheesecake.png')
      ) AS v(id, file_name)
          CROSS JOIN (
     SELECT decode(
@@ -200,6 +220,166 @@ FROM users u
                              'Breakfast dish',
                              CAST('00000000-0000-0000-0000-0000000000a6' AS uuid),
                              CAST('2026-11-18 09:10:00+00' AS timestamptz)
+                         ),
+                         (
+                             CAST('00000000-0000-0000-0000-0000000000b7' AS uuid),
+                             'Roman Cacio e Pepe',
+                             'A simple Roman pasta with pecorino cheese and freshly cracked black pepper.',
+                             2, 25, 4.8, 18, 'Main course',
+                             CAST('00000000-0000-0000-0000-0000000000a7' AS uuid),
+                             CAST('2026-11-20 18:00:00+00' AS timestamptz)
+                         ),
+                         (
+                             CAST('00000000-0000-0000-0000-0000000000b8' AS uuid),
+                             'Bolognese Tagliatelle',
+                             'Fresh tagliatelle served with a slow-cooked tomato and beef ragù.',
+                             4, 90, 4.9, 22, 'Main course',
+                             CAST('00000000-0000-0000-0000-0000000000a8' AS uuid),
+                             CAST('2026-11-21 12:00:00+00' AS timestamptz)
+                         ),
+                         (
+                             CAST('00000000-0000-0000-0000-0000000000b9' AS uuid),
+                             'Mushroom Risotto',
+                             'Creamy rice cooked with mushrooms, stock and parmesan.',
+                             3, 40, 4.6, 14, 'Main course',
+                             CAST('00000000-0000-0000-0000-0000000000a9' AS uuid),
+                             CAST('2026-11-22 12:00:00+00' AS timestamptz)
+                         ),
+                         (
+                             CAST('00000000-0000-0000-0000-0000000000ba' AS uuid),
+                             'Belgian Waffles with Berries',
+                             'Crisp waffles served with seasonal berries and a little powdered sugar.',
+                             4, 30, 4.7, 17, 'Breakfast dish',
+                             CAST('00000000-0000-0000-0000-0000000000aa' AS uuid),
+                             CAST('2026-11-23 09:00:00+00' AS timestamptz)
+                         ),
+                         (
+                             CAST('00000000-0000-0000-0000-0000000000bb' AS uuid),
+                             'Brussels-Style Beef Stew',
+                             'Tender beef slowly simmered with onions, herbs and dark ale.',
+                             4, 120, 4.8, 20, 'Main course',
+                             CAST('00000000-0000-0000-0000-0000000000ab' AS uuid),
+                             CAST('2026-11-24 18:00:00+00' AS timestamptz)
+                         ),
+                         (
+                             CAST('00000000-0000-0000-0000-0000000000bc' AS uuid),
+                             'Belgian Stoemp',
+                             'Mashed potatoes combined with carrots and served with herbs.',
+                             4, 45, 4.5, 12, 'Side dish',
+                             CAST('00000000-0000-0000-0000-0000000000ac' AS uuid),
+                             CAST('2026-11-25 17:30:00+00' AS timestamptz)
+                         ),
+                         (
+                             CAST('00000000-0000-0000-0000-0000000000bd' AS uuid),
+                             'Mussels and Fries',
+                             'Steamed mussels with herbs, served with golden fries.',
+                             2, 35, 4.7, 19, 'Main course',
+                             CAST('00000000-0000-0000-0000-0000000000ad' AS uuid),
+                             CAST('2026-11-26 19:00:00+00' AS timestamptz)
+                         ),
+                         (
+                             CAST('00000000-0000-0000-0000-0000000000be' AS uuid),
+                             'Speculoos Biscuits',
+                             'Spiced, crunchy biscuits with cinnamon and brown sugar.',
+                             8, 35, 4.6, 16, 'Dessert',
+                             CAST('00000000-0000-0000-0000-0000000000ae' AS uuid),
+                             CAST('2026-11-27 15:00:00+00' AS timestamptz)
+                         ),
+                         (
+                             CAST('00000000-0000-0000-0000-0000000000bf' AS uuid),
+                             'Parisian Croque Monsieur',
+                             'Toasted bread filled with ham and cheese, topped with creamy sauce.',
+                             2, 20, 4.5, 11, 'Main course',
+                             CAST('00000000-0000-0000-0000-0000000000af' AS uuid),
+                             CAST('2026-11-28 12:00:00+00' AS timestamptz)
+                         ),
+                         (
+                             CAST('00000000-0000-0000-0000-0000000000c0' AS uuid),
+                             'French Onion Soup',
+                             'Slow-cooked onions in a savory broth with toasted bread and melted cheese.',
+                             4, 70, 4.8, 21, 'Soup',
+                             CAST('00000000-0000-0000-0000-0000000000b0' AS uuid),
+                             CAST('2026-11-29 13:00:00+00' AS timestamptz)
+                         ),
+                         (
+                             CAST('00000000-0000-0000-0000-0000000000c1' AS uuid),
+                             'Classic Quiche Lorraine',
+                             'Savory pastry filled with eggs, cream and smoky bacon.',
+                             6, 55, 4.7, 15, 'Main course',
+                             CAST('00000000-0000-0000-0000-0000000000b1' AS uuid),
+                             CAST('2026-11-30 12:30:00+00' AS timestamptz)
+                         ),
+                         (
+                             CAST('00000000-0000-0000-0000-0000000000c2' AS uuid),
+                             'Ratatouille',
+                             'A colorful stew of eggplant, zucchini, peppers and tomatoes.',
+                             4, 60, 4.6, 13, 'Main course',
+                             CAST('00000000-0000-0000-0000-0000000000b2' AS uuid),
+                             CAST('2026-12-01 18:00:00+00' AS timestamptz)
+                         ),
+                         (
+                             CAST('00000000-0000-0000-0000-0000000000c3' AS uuid),
+                             'Tarte Tatin',
+                             'Caramelized apples baked beneath a buttery pastry crust.',
+                             6, 65, 4.9, 23, 'Dessert',
+                             CAST('00000000-0000-0000-0000-0000000000b7' AS uuid),
+                             CAST('2026-12-02 16:00:00+00' AS timestamptz)
+                         ),
+                         (
+                             CAST('00000000-0000-0000-0000-0000000000c4' AS uuid),
+                             'Tokyo Salmon Sushi Rolls',
+                             'Seasoned rice and fresh salmon wrapped in crisp nori.',
+                             3, 45, 4.8, 19, 'Main course',
+                             CAST('00000000-0000-0000-0000-0000000000b8' AS uuid),
+                             CAST('2026-12-03 12:00:00+00' AS timestamptz)
+                         ),
+                         (
+                             CAST('00000000-0000-0000-0000-0000000000c5' AS uuid),
+                             'Shoyu Ramen',
+                             'A warming soy-based broth with noodles, egg and scallions.',
+                             2, 60, 4.9, 25, 'Soup',
+                             CAST('00000000-0000-0000-0000-0000000000b9' AS uuid),
+                             CAST('2026-12-04 18:00:00+00' AS timestamptz)
+                         ),
+                         (
+                             CAST('00000000-0000-0000-0000-0000000000c6' AS uuid),
+                             'Osaka Okonomiyaki',
+                             'Savory cabbage pancake finished with a sweet and tangy sauce.',
+                             2, 35, 4.7, 18, 'Main course',
+                             CAST('00000000-0000-0000-0000-0000000000ba' AS uuid),
+                             CAST('2026-12-05 19:00:00+00' AS timestamptz)
+                         ),
+                         (
+                             CAST('00000000-0000-0000-0000-0000000000c7' AS uuid),
+                             'Vegetable Tempura',
+                             'Lightly battered seasonal vegetables fried until crisp.',
+                             4, 30, 4.5, 14, 'Appetizer',
+                             CAST('00000000-0000-0000-0000-0000000000bb' AS uuid),
+                             CAST('2026-12-06 17:00:00+00' AS timestamptz)
+                         ),
+                         (
+                             CAST('00000000-0000-0000-0000-0000000000c8' AS uuid),
+                             'Matcha Pancakes',
+                             'Fluffy pancakes with earthy matcha and a touch of honey.',
+                             3, 25, 4.6, 16, 'Breakfast dish',
+                             CAST('00000000-0000-0000-0000-0000000000bc' AS uuid),
+                             CAST('2026-12-07 09:00:00+00' AS timestamptz)
+                         ),
+                         (
+                             CAST('00000000-0000-0000-0000-0000000000c9' AS uuid),
+                             'New York Everything Bagel',
+                             'A chewy bagel topped with sesame, poppy seeds and onion.',
+                             4, 35, 4.7, 20, 'Breakfast dish',
+                             CAST('00000000-0000-0000-0000-0000000000bd' AS uuid),
+                             CAST('2026-12-08 08:30:00+00' AS timestamptz)
+                         ),
+                         (
+                             CAST('00000000-0000-0000-0000-0000000000ca' AS uuid),
+                             'New York Cheesecake',
+                             'Rich baked cheesecake with a crumbly biscuit base.',
+                             8, 90, 4.9, 27, 'Dessert',
+                             CAST('00000000-0000-0000-0000-0000000000be' AS uuid),
+                             CAST('2026-12-09 14:00:00+00' AS timestamptz)
                          )
 ) AS v(id, name, description, portions, prep_time, rating, rate_count,
        dish_type, image_id, created_at)
@@ -208,12 +388,15 @@ WHERE u.username = 'admin'
     ON CONFLICT (id) DO NOTHING;
 
 -- Demo regions and locations for the home map.
+-- Recipe groups intentionally share locations to exercise clusters with 2, 3, 4, and 5 recipes.
 WITH demo_regions(country_name, region_name) AS (
     VALUES
         ('Italy', 'Lazio'),
         ('Italy', 'Emilia-Romagna'),
         ('Belgium', 'Brussels-Capital Region'),
-        ('France', 'Ile-de-France')
+        ('France', 'Ile-de-France'),
+        ('Japan', 'Kanto'),
+        ('United States', 'New York')
 )
 INSERT INTO region (country_id, name)
 SELECT c.id, demo.region_name
@@ -231,7 +414,9 @@ WITH demo_locations(country_name, region_name, latitude, longitude) AS (
         ('Italy', 'Lazio', 41.9028, 12.4964),
         ('Italy', 'Emilia-Romagna', 44.4949, 11.3426),
         ('Belgium', 'Brussels-Capital Region', 50.8503, 4.3517),
-        ('France', 'Ile-de-France', 48.8566, 2.3522)
+        ('France', 'Ile-de-France', 48.8566, 2.3522),
+        ('Japan', 'Kanto', 35.6762, 139.6503),
+        ('United States', 'New York', 40.7128, -74.0060)
 )
 INSERT INTO location (country_id, region_id, latitude, longitude)
 SELECT c.id, r.id, demo.latitude, demo.longitude
@@ -252,7 +437,27 @@ FROM (VALUES
           (CAST('00000000-0000-0000-0000-0000000000b3' AS uuid), 'Italy', 'Lazio'),
           (CAST('00000000-0000-0000-0000-0000000000b4' AS uuid), 'Italy', 'Emilia-Romagna'),
           (CAST('00000000-0000-0000-0000-0000000000b5' AS uuid), 'Belgium', 'Brussels-Capital Region'),
-          (CAST('00000000-0000-0000-0000-0000000000b6' AS uuid), 'France', 'Ile-de-France')
+          (CAST('00000000-0000-0000-0000-0000000000b6' AS uuid), 'France', 'Ile-de-France'),
+          (CAST('00000000-0000-0000-0000-0000000000b7' AS uuid), 'Italy', 'Lazio'),
+          (CAST('00000000-0000-0000-0000-0000000000b8' AS uuid), 'Italy', 'Emilia-Romagna'),
+          (CAST('00000000-0000-0000-0000-0000000000b9' AS uuid), 'Italy', 'Emilia-Romagna'),
+          (CAST('00000000-0000-0000-0000-0000000000ba' AS uuid), 'Belgium', 'Brussels-Capital Region'),
+          (CAST('00000000-0000-0000-0000-0000000000bb' AS uuid), 'Belgium', 'Brussels-Capital Region'),
+          (CAST('00000000-0000-0000-0000-0000000000bc' AS uuid), 'Belgium', 'Brussels-Capital Region'),
+          (CAST('00000000-0000-0000-0000-0000000000bd' AS uuid), 'France', 'Ile-de-France'),
+          (CAST('00000000-0000-0000-0000-0000000000be' AS uuid), 'France', 'Ile-de-France'),
+          (CAST('00000000-0000-0000-0000-0000000000bf' AS uuid), 'France', 'Ile-de-France'),
+          (CAST('00000000-0000-0000-0000-0000000000c0' AS uuid), 'France', 'Ile-de-France'),
+          (CAST('00000000-0000-0000-0000-0000000000c1' AS uuid), 'Japan', 'Kanto'),
+          (CAST('00000000-0000-0000-0000-0000000000c2' AS uuid), 'Japan', 'Kanto'),
+          (CAST('00000000-0000-0000-0000-0000000000c3' AS uuid), 'Japan', 'Kanto'),
+          (CAST('00000000-0000-0000-0000-0000000000c4' AS uuid), 'Japan', 'Kanto'),
+          (CAST('00000000-0000-0000-0000-0000000000c5' AS uuid), 'Japan', 'Kanto'),
+          (CAST('00000000-0000-0000-0000-0000000000c6' AS uuid), 'United States', 'New York'),
+          (CAST('00000000-0000-0000-0000-0000000000c7' AS uuid), 'United States', 'New York'),
+          (CAST('00000000-0000-0000-0000-0000000000c8' AS uuid), 'United States', 'New York'),
+          (CAST('00000000-0000-0000-0000-0000000000c9' AS uuid), 'United States', 'New York'),
+          (CAST('00000000-0000-0000-0000-0000000000ca' AS uuid), 'United States', 'New York')
      ) AS demo(recipe_id, country_name, region_name)
          JOIN country c ON c.name = demo.country_name
          JOIN region rg ON rg.country_id = c.id AND rg.name = demo.region_name
