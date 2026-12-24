@@ -29,6 +29,60 @@
   <mat-button-toggle [value]="true">Author region</mat-button-toggle>
 </mat-button-toggle-group>
 
+<form class="map-filters" [formGroup]="filters"> <!-- povezivanje cele forme s filters iz ts -->
+  <mat-form-field appearance="outline">
+    <mat-label>Dish type</mat-label>
+    <mat-select formControlName="dishType">
+      <mat-option [value]="null">Any</mat-option>
+      @for (dishType of dishTypes(); track dishType) {
+        <mat-option [value]="dishType">{{ dishType }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Meal type</mat-label>
+    <mat-select formControlName="mealType">
+      <mat-option [value]="null">Any</mat-option>
+      @for (mealType of mealTypes(); track mealType) {
+        <mat-option [value]="mealType">{{ mealType }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Country</mat-label>
+    <mat-select formControlName="country">
+      <mat-option [value]="null">Any</mat-option>
+      @for (country of countries(); track country) {
+        <mat-option [value]="country">{{ country }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Region</mat-label>
+    <mat-select formControlName="region">
+      <mat-option [value]="null">Any</mat-option>
+      @for (region of regions(); track region) {
+        <mat-option [value]="region">{{ region }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Max preparation time (min)</mat-label>
+    <input matInput type="number" min="0" formControlName="maxPrepTime">
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Min rating</mat-label>
+    <input matInput type="number" min="0" max="5" step="0.5" formControlName="minRating">
+  </mat-form-field>
+
+  <button mat-button type="button" class="map-filters-clear" (click)="filters.reset()">Clear filters</button>
+</form>
+
 <div class="map-layout">
   <div
     #mapElement

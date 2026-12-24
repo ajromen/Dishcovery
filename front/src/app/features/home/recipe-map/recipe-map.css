@@ -64,6 +64,21 @@
   margin-bottom: 16px;
 }
 
+.map-filters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 18px;
+  margin-bottom: 16px;
+}
+
+.map-filters mat-form-field {
+  width: 100%;
+}
+
+.map-filters-clear {
+  justify-self: start;
+}
+
 .map-layout {
   display: grid;
   grid-template-columns: 2fr 1fr;
@@ -91,6 +106,10 @@
 }
 
 @media (max-width: 768px) {
+  .map-filters {
+    grid-template-columns: 1fr;
+  }
+
   .map-layout {
     grid-template-columns: 1fr;
   }

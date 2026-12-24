@@ -9,14 +9,20 @@ export interface RecipeMapPoint {
   coverImageId: string;
   authorName: string;
   dishTypeName: string;
+  mealTypeNames: string[];
+  prepTime: number | null;
   rating: number;
   rateCount: number;
   latitude: number | null;
   longitude: number | null;
   locationName: string | null;
+  countryName: string | null;
+  regionName: string | null;
   authorLatitude: number | null;
   authorLongitude: number | null;
   authorLocationName: string | null;
+  authorCountryName: string | null;
+  authorRegionName: string | null;
   canPrepare: boolean;
 }
 

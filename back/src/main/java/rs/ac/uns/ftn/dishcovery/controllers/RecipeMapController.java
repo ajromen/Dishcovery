@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import rs.ac.uns.ftn.dishcovery.dto.RecipeMapPointResponse;
 import rs.ac.uns.ftn.dishcovery.models.Location;
+import rs.ac.uns.ftn.dishcovery.models.MealType;
 import rs.ac.uns.ftn.dishcovery.models.RecipeIngredient;
 import rs.ac.uns.ftn.dishcovery.models.Recipe;
 import rs.ac.uns.ftn.dishcovery.services.CurrentUserService;
@@ -51,20 +52,31 @@ public class RecipeMapController {
             }
         }
 
+        List<String> mealTypeNames = new ArrayList<>();
+        for (MealType mealType : recipe.getMealTypes()) {
+            mealTypeNames.add(mealType.getName());
+        }
+
         return new RecipeMapPointResponse(
                 recipe.getId(),
                 recipe.getName(),
                 recipe.getCoverImage().getId(),
                 recipe.getAuthor().getUsername(),
                 recipe.getDishType().getName(),
+                mealTypeNames,
+                recipe.getPrepTime(),
                 recipe.getRating(),
                 recipe.getRateCount(),
                 location != null ? location.getLatitude() : null,
                 location != null ? location.getLongitude() : null,
                 getLocationName(location),
+                getCountryName(location),
+                getRegionName(location),
                 authorLocation != null ? authorLocation.getLatitude() : null,
                 authorLocation != null ? authorLocation.getLongitude() : null,
                 getLocationName(authorLocation),
+                getCountryName(authorLocation),
+                getRegionName(authorLocation),
                 canPrepare
         );
     }
@@ -80,5 +92,19 @@ public class RecipeMapController {
             locationName = location.getRegion().getName() + ", " + locationName;
         }
         return locationName;
+    }
+
+    private String getCountryName(Location location) {
+        if (location == null) {
+            return null;
+        }
+        return location.getCountry().getName();
+    }
+
+    private String getRegionName(Location location) {
+        if (location == null || location.getRegion() == null) {
+            return null;
+        }
+        return location.getRegion().getName();
     }
 }

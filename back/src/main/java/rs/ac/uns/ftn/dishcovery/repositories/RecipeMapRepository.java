@@ -20,6 +20,7 @@ public interface RecipeMapRepository extends JpaRepository<Recipe, UUID> {
         LEFT JOIN FETCH al.region
         JOIN FETCH r.dishType
         JOIN FETCH r.coverImage
+        LEFT JOIN FETCH r.mealTypes
         LEFT JOIN FETCH r.ingredients ri
         LEFT JOIN FETCH ri.ingredient
         WHERE (l.latitude BETWEEN -90 AND 90
