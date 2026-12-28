@@ -1,6 +1,7 @@
 package rs.ac.uns.ftn.dishcovery.services;
 
-import jakarta.persistence.EntityManager;
+import rs.ac.uns.ftn.dishcovery.repositories.RecipeRepository;
+import rs.ac.uns.ftn.dishcovery.repositories.UserRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,30 +17,26 @@ import java.util.UUID;
 @Service
 public class RecipeDetailsService {
 
-    private final EntityManager em;
+    private final RecipeRepository recipes;
+    private final UserRepository users;
     private final RecipeDetailsMapper mapper;
     private final PantryRepository pantryRepository;
 
-    public RecipeDetailsService(EntityManager em, RecipeDetailsMapper mapper,
+    public RecipeDetailsService(RecipeRepository recipes, UserRepository users, RecipeDetailsMapper mapper,
                                 PantryRepository pantryRepository) {
-        this.em = em;
+        this.recipes = recipes;
+        this.users = users;
         this.mapper = mapper;
         this.pantryRepository = pantryRepository;
     }
 
     @Transactional(readOnly = true)
     public RecipeDetailsResponse getById(UUID recipeId, UUID currentUserId) {
-        Recipe recipe = em.find(Recipe.class, recipeId);
+        Recipe recipe = recipes.findById(recipeId).orElse(null);
         if (recipe == null)
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Recipe not found");
 
-        boolean liked = currentUserId != null && em.createQuery("""
-                        SELECT COUNT(l) > 0 FROM User u JOIN u.likedRecipes l
-                        WHERE u.id = :uid AND l = :rid
-                        """, Boolean.class)
-                .setParameter("uid", currentUserId)
-                .setParameter("rid", recipeId)
-                .getSingleResult();
+        boolean liked = currentUserId != null && users.hasLikedRecipe(currentUserId, recipeId);
 
         Set<Long> pantryIngredientIds = currentUserId == null
                 ? null

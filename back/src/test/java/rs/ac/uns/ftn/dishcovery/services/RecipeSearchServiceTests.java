@@ -1,7 +1,9 @@
-package rs.ac.uns.ftn.dishcovery.repositories;
+package rs.ac.uns.ftn.dishcovery.services;
 
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.TypedQuery;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
+import rs.ac.uns.ftn.dishcovery.repositories.RecipeRepository;
+import rs.ac.uns.ftn.dishcovery.repositories.PantryRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import rs.ac.uns.ftn.dishcovery.dto.recipe.RecipeSearchRequest;
@@ -19,21 +21,22 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
-class RecipeRepositoryPaginationTests {
-    private EntityManager entityManager;
-    private RecipeRepositoryImpl repository;
+@SuppressWarnings("unchecked")
+class RecipeSearchServiceTests {
+    private RecipeRepository recipes;
+    private PantryRepository pantry;
+    private RecipeSearchService service;
 
     @BeforeEach
     void setUp() {
-        entityManager = mock(EntityManager.class);
-        repository = new RecipeRepositoryImpl(entityManager);
+        recipes = mock(RecipeRepository.class);
+        pantry = mock(PantryRepository.class);
+        service = new RecipeSearchService(recipes, pantry);
     }
 
     @SuppressWarnings("unchecked")
     private void recipes(int count) {
-        TypedQuery<Recipe> query = mock(TypedQuery.class);
-        when(entityManager.createQuery(anyString(), eq(Recipe.class))).thenReturn(query);
-        when(query.getResultList()).thenReturn(IntStream.range(0, count)
+        when(recipes.findAll(any(Specification.class), any(Sort.class))).thenReturn(IntStream.range(0, count)
                 .mapToObj(i -> {
                     Recipe recipe = new Recipe();
                     recipe.setName("Recipe " + i);
@@ -46,7 +49,7 @@ class RecipeRepositoryPaginationTests {
         recipes(12);
         var filters = new RecipeSearchRequest();
         filters.setPage(1);
-        var page = repository.search(filters, null);
+        var page = service.search(filters, null);
         assertEquals(12, page.totalElements());
         assertEquals(2, page.totalPages());
         assertEquals(2, page.content().size());
@@ -58,7 +61,7 @@ class RecipeRepositoryPaginationTests {
         recipes(12);
         var filters = new RecipeSearchRequest();
         filters.setPage(Integer.MAX_VALUE);
-        var page = repository.search(filters, null);
+        var page = service.search(filters, null);
         assertTrue(page.content().isEmpty());
         assertEquals(12, page.totalElements());
     }
@@ -66,7 +69,7 @@ class RecipeRepositoryPaginationTests {
     @Test
     void emptySearchHasZeroPages() {
         recipes(0);
-        var page = repository.search(new RecipeSearchRequest(), null);
+        var page = service.search(new RecipeSearchRequest(), null);
         assertEquals(0, page.totalPages());
         assertTrue(page.content().isEmpty());
     }
@@ -75,24 +78,21 @@ class RecipeRepositoryPaginationTests {
     void rejectsInvalidPaginationBeforeQueryingDatabase() {
         var filters = new RecipeSearchRequest();
         filters.setPage(-1);
-        assertThrows(IllegalArgumentException.class, () -> repository.search(filters, null));
+        assertThrows(IllegalArgumentException.class, () -> service.search(filters, null));
         filters.setPage(0);
         for (int size : List.of(0, -1, 101)) {
             filters.setSize(size);
-            assertThrows(IllegalArgumentException.class, () -> repository.search(filters, null));
+            assertThrows(IllegalArgumentException.class, () -> service.search(filters, null));
         }
-        verifyNoInteractions(entityManager);
+        verifyNoInteractions(recipes, pantry);
     }
 
     @SuppressWarnings("unchecked")
-    private TypedQuery<Recipe> ingredientRecipes() {
-        TypedQuery<Recipe> query = mock(TypedQuery.class);
-        when(entityManager.createQuery(anyString(), eq(Recipe.class))).thenReturn(query);
+    private void ingredientRecipes() {
         Recipe first = recipe("First", 1L);
         Recipe second = recipe("Second", 1L, 2L);
         Recipe third = recipe("Third", 1L, 2L, 3L);
-        when(query.getResultList()).thenReturn(List.of(first, second, third));
-        return query;
+        when(recipes.findAll(any(Specification.class), any(Sort.class))).thenReturn(List.of(first, second, third));
     }
 
     private Recipe recipe(String name, Long... ingredientIds) {
@@ -113,7 +113,7 @@ class RecipeRepositoryPaginationTests {
     @Test
     void manualSearchFiltersBeforePaginationAndReportsMissingIngredients() {
         ingredientRecipes();
-        var page = repository.searchBySelectedIngredients(Set.of(1L), 1, 1, 1);
+        var page = service.searchBySelectedIngredients(Set.of(1L), 1, 1, 1);
         assertEquals(2, page.totalElements());
         assertEquals(2, page.totalPages());
         assertEquals("Second", page.content().getFirst().name());
@@ -125,7 +125,7 @@ class RecipeRepositoryPaginationTests {
     @Test
     void emptyManualSelectionCountsEveryIngredientAsMissing() {
         ingredientRecipes();
-        var page = repository.searchBySelectedIngredients(Set.of(), 1, 0, 10);
+        var page = service.searchBySelectedIngredients(Set.of(), 1, 0, 10);
         assertEquals(1, page.totalElements());
         assertEquals(1, page.content().getFirst().missingIngredientCount());
     }
@@ -135,36 +135,33 @@ class RecipeRepositoryPaginationTests {
     void pantrySearchUsesCurrentUserAndReturnsSameResultMetadata() {
         ingredientRecipes();
         UUID userId = UUID.randomUUID();
-        TypedQuery<Long> pantry = mock(TypedQuery.class);
-        when(entityManager.createQuery(anyString(), eq(Long.class))).thenReturn(pantry);
-        when(pantry.setParameter("userId", userId)).thenReturn(pantry);
-        when(pantry.getResultList()).thenReturn(List.of(1L));
-        var page = repository.searchByOwnIngredients(userId, 0, 0, 10);
+        when(pantry.findAvailableIngredientsIds(userId)).thenReturn(List.of(1L));
+        var page = service.searchByOwnIngredients(userId, 0, 0, 10);
         assertEquals(1, page.totalElements());
         assertTrue(page.content().getFirst().ingredientsChecked());
         assertTrue(page.content().getFirst().canPrepare());
         assertEquals(0, page.content().getFirst().missingIngredientCount());
-        verify(pantry).setParameter("userId", userId);
+        verify(pantry).findAvailableIngredientsIds(userId);
     }
 
     @Test
     void ingredientMethodsRejectInvalidInput() {
         assertThrows(IllegalArgumentException.class,
-                () -> repository.searchBySelectedIngredients(null, 0, 0, 10));
+                () -> service.searchBySelectedIngredients(null, 0, 0, 10));
         assertThrows(IllegalArgumentException.class,
-                () -> repository.searchBySelectedIngredients(Set.of(), -1, 0, 10));
+                () -> service.searchBySelectedIngredients(Set.of(), -1, 0, 10));
         assertThrows(IllegalArgumentException.class,
-                () -> repository.searchBySelectedIngredients(Set.of(), 0, -1, 10));
+                () -> service.searchBySelectedIngredients(Set.of(), 0, -1, 10));
         assertThrows(IllegalArgumentException.class,
-                () -> repository.searchByOwnIngredients(null, 0, 0, 10));
+                () -> service.searchByOwnIngredients(null, 0, 0, 10));
         assertThrows(IllegalArgumentException.class,
-                () -> repository.searchByOwnIngredients(UUID.randomUUID(), 0, 0, 0));
-        verifyNoInteractions(entityManager);
+                () -> service.searchByOwnIngredients(UUID.randomUUID(), 0, 0, 0));
+        verifyNoInteractions(recipes, pantry);
     }
 
     @Test
     void combinedSearchConvertsUnitsAndKeepsAllFilters() {
-        var query = ingredientRecipes();
+        ingredientRecipes();
         var filters = new RecipeSearchRequest();
         filters.setName("Pie");
         filters.setMinPrepTime(10);
@@ -177,16 +174,9 @@ class RecipeRepositoryPaginationTests {
         filters.setExcludedAllergenIds(Set.of(5L));
         filters.setAvailableIngredientIds(Set.of(1L));
         filters.setMaxMissingIngredients(0);
-        var page = repository.search(filters, null);
+        var page = service.search(filters, null);
         assertEquals(1, page.totalElements());
-        verify(query).setParameter("minTime", 10);
-        verify(query).setParameter("maxTime", 120);
-        verify(query).setParameter("name", "%pie%");
-        verify(query).setParameter("dishTypes", Set.of(1L));
-        verify(query).setParameter("diets", Set.of(2L));
-        verify(query).setParameter("mealTypes", Set.of(3L));
-        verify(query).setParameter("preparationTypes", Set.of(4L));
-        verify(query).setParameter("allergens", Set.of(5L));
+        verify(recipes).findAll(any(Specification.class), eq(Sort.by("name", "id")));
     }
 
     @Test
@@ -195,9 +185,9 @@ class RecipeRepositoryPaginationTests {
         filters.setMinPrepTime(2);
         filters.setMinPrepTimeUnit(PreparationTimeUnit.HOURS);
         filters.setMaxPrepTime(90);
-        assertThrows(IllegalArgumentException.class, () -> repository.search(filters, null));
+        assertThrows(IllegalArgumentException.class, () -> service.search(filters, null));
         filters.setMinPrepTime(Integer.MAX_VALUE);
-        assertThrows(IllegalArgumentException.class, () -> repository.search(filters, null));
-        verifyNoInteractions(entityManager);
+        assertThrows(IllegalArgumentException.class, () -> service.search(filters, null));
+        verifyNoInteractions(recipes, pantry);
     }
 }

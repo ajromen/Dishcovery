@@ -1,28 +1,27 @@
 package rs.ac.uns.ftn.dishcovery.services;
 
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
-
+import org.springframework.transaction.annotation.Transactional;
 import rs.ac.uns.ftn.dishcovery.dto.recipe.RecipeFiltersResponse;
-import rs.ac.uns.ftn.dishcovery.repositories.RecipeFilterRepository;
+import rs.ac.uns.ftn.dishcovery.repositories.*;
 
 @Service
+@RequiredArgsConstructor
 public class RecipeFilterService {
-    private final RecipeFilterRepository recipeFilterRepository;
+    private final DishTypeRepository dishTypes;
+    private final DietRepository diets;
+    private final MealTypeRepository mealTypes;
+    private final PreparationTypeRepository preparationTypes;
+    private final AllergenRepository allergens;
+    private final MeasuringUnitRepository measuringUnits;
 
-    public RecipeFilterService(RecipeFilterRepository recipeFilterRepository){
-        this.recipeFilterRepository=recipeFilterRepository;
-    }
-
-    public RecipeFiltersResponse getAllFilters(){
+    @Transactional(readOnly = true)
+    public RecipeFiltersResponse getAllFilters() {
+        Sort sort = Sort.by("name");
         return new RecipeFiltersResponse(
-            recipeFilterRepository.findAllDishType(),
-            recipeFilterRepository.findAllDiets(),
-            recipeFilterRepository.findAllMeals(),
-            recipeFilterRepository.findAllPreparationTypes(),
-            recipeFilterRepository.findAllAllergens(),
-            recipeFilterRepository.findAllMeasuringUnits()
-        );
+                dishTypes.findAll(sort), diets.findAll(sort), mealTypes.findAll(sort),
+                preparationTypes.findAll(sort), allergens.findAll(sort), measuringUnits.findAll(sort));
     }
-
-
 }
