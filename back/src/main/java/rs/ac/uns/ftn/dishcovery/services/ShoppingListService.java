@@ -96,7 +96,6 @@ public class ShoppingListService {
         }
         List<RecipeIngredient> ingredients = selectedRecipeIngredients(recipe, request, currentUserId);
         double factor = (double) request.portions() / recipe.getPortions();
-        // Validate every quantity before writing. Null quantities retain the recipe's "to taste" meaning.
         for (RecipeIngredient ingredient : ingredients) {
             Double quantity = ingredient.getQuantity();
             if (quantity != null && (!Double.isFinite(quantity * factor) || quantity * factor <= 0)) {
@@ -296,6 +295,42 @@ public class ShoppingListService {
     public ShoppingListResponse archive(Long listId, UUID currentUserId) {
         ShoppingList shoppingList = lockedOwnedList(listId, currentUserId);
         shoppingList.setArchived(true);
+        shoppingListRepository.flush();
+        return toResponse(shoppingList);
+    }
+
+    @Transactional
+    public ShoppingListResponse copy(Long listId, ShoppingListRequest request, UUID currentUserId) {
+        ShoppingList source = lockedOwnedList(listId, currentUserId);
+        if (!Boolean.TRUE.equals(source.getArchived())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Only archived shopping lists can be copied");
+        }
+        ShoppingList copy = newList(request, currentUserId);
+        for (ShoppingListItem sourceItem : source.getItems()) {
+            ShoppingListItem item = new ShoppingListItem();
+            item.setIngredient(sourceItem.getIngredient());
+            item.setQuantity(sourceItem.getQuantity());
+            item.setUnit(sourceItem.getUnit());
+            item.setBought(false);
+            item.setShoppingList(copy);
+            copy.getItems().add(item);
+        }
+        shoppingListRepository.saveAndFlush(copy);
+        reminderService.sendIfDue(copy.getId());
+        return toResponse(copy);
+    }
+
+    @Transactional
+    public ShoppingListResponse reactivate(Long listId, UUID currentUserId) {
+        ShoppingList shoppingList = lockedOwnedList(listId, currentUserId);
+        if (!Boolean.TRUE.equals(shoppingList.getArchived())) {
+            return toResponse(shoppingList);
+        }
+        shoppingList.setArchived(false);
+        shoppingList.getItems().forEach(item -> item.setBought(false));
+        shoppingList.setShoppingDate(null);
+        shoppingList.setShoppingTime(null);
+        shoppingList.setReminderSent(false);
         shoppingListRepository.flush();
         return toResponse(shoppingList);
     }

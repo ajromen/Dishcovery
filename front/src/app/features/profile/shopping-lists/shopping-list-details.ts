@@ -1,11 +1,11 @@
 import { Component, DestroyRef, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatDialog } from '@angular/material/dialog';
 import { Observable, Subscription, catchError, of, switchMap, timer } from 'rxjs';
-import { ShoppingListApi, ShoppingList, ShoppingListItem, shoppingError } from '../../../core/shopping/shopping-list-api';
+import { ShoppingListApi, ShoppingList, ShoppingListItem, ShoppingListInput, shoppingError } from '../../../core/shopping/shopping-list-api';
 import { PantryApi } from '../../../core/pantry/pantry-api';
 import { IngredientSuggestion } from '../../../core/recipe/ingredient-api';
 import { CategoryApi } from '../../../core/category/category-api';
@@ -23,6 +23,7 @@ export class ShoppingListDetails {
   private readonly pantry = inject(PantryApi);
   private readonly categories = inject(CategoryApi);
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   private readonly dialog = inject(MatDialog);
   protected readonly list = signal<ShoppingList | null>(null);
@@ -31,6 +32,7 @@ export class ShoppingListDetails {
   protected readonly error = signal('');
   protected readonly message = signal('');
   protected readonly editingDetails = signal(false);
+  protected readonly copying = signal(false);
   protected readonly editingItem = signal<number | null>(null);
   protected readonly units = signal<MeasuringUnitData[]>([]);
   protected readonly unitsError = signal('');
@@ -59,7 +61,7 @@ export class ShoppingListDetails {
   constructor() {
     this.route.paramMap.pipe(takeUntilDestroyed()).subscribe(params => {
       this.loadRequest?.unsubscribe(); this.mutationRequest?.unsubscribe();
-      this.loading.set(false); this.saving.set(false); this.message.set('');
+      this.loading.set(false); this.saving.set(false); this.message.set(''); this.copying.set(false); this.editingDetails.set(false);
       this.listId = Number(params.get('listId'));
       this.load();
     });
@@ -79,7 +81,7 @@ export class ShoppingListDetails {
     if (!Number.isSafeInteger(this.listId) || this.listId < 1) { this.error.set('Invalid shopping list.'); return; }
     this.loading.set(true); this.error.set(''); this.list.set(null);
     this.loadRequest = this.api.get(this.listId).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: list => { this.list.set(list); this.loading.set(false); this.cancelItem(); this.editingDetails.set(false); },
+      next: list => { this.list.set(list); this.loading.set(false); this.cancelItem(); this.editingDetails.set(false); this.copying.set(false); },
       error: error => { this.error.set(shoppingError(error)); this.loading.set(false); },
     });
   }
@@ -103,7 +105,17 @@ export class ShoppingListDetails {
     const list = this.list(); if (!list || list.archived || this.saving()) return;
     this.detailsForm.reset({ name: list.name, shoppingDate: list.shoppingDate ?? '',
       shoppingTime: list.shoppingTime?.slice(0, 5) ?? '', permanentlyActive: list.permanentlyActive });
-    this.editingDetails.set(true); this.error.set(''); this.message.set('');
+    this.copying.set(false); this.editingDetails.set(true); this.error.set(''); this.message.set('');
+  }
+  protected startCopy(): void {
+    const list = this.list();
+    if (!list?.archived || this.saving()) return;
+    this.detailsForm.reset({ name: `${list.name.slice(0, 248)} (copy)`, shoppingDate: '', shoppingTime: '',
+      permanentlyActive: list.permanentlyActive });
+    this.editingDetails.set(false); this.copying.set(true); this.error.set(''); this.message.set('');
+  }
+  protected cancelDetails(): void {
+    this.editingDetails.set(false); this.copying.set(false);
   }
   protected saveDetails(): void {
     if (this.saving()) return;
@@ -111,9 +123,28 @@ export class ShoppingListDetails {
     if (this.detailsForm.invalid || !value.name.trim() || (value.shoppingTime && !value.shoppingDate)) {
       this.error.set('Enter a list name (up to 255 characters). A reminder time also requires a date.'); return;
     }
-    this.mutate(this.api.update(this.listId, { ...value, name: value.name.trim(),
-      shoppingDate: value.shoppingDate || null, shoppingTime: value.shoppingTime || null }), 'List updated.',
-      () => this.editingDetails.set(false));
+    const input: ShoppingListInput = { ...value, name: value.name.trim(),
+      shoppingDate: value.shoppingDate || null, shoppingTime: value.shoppingTime || null };
+    if (this.copying()) {
+      this.saving.set(true); this.error.set(''); this.message.set('');
+      this.mutationRequest = this.api.copy(this.listId, input).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+        next: copy => {
+          this.saving.set(false); this.copying.set(false);
+          void this.router.navigate(['/profile/shopping-lists', copy.id]).then(navigated => {
+            if (navigated && !this.destroyRef.destroyed) this.message.set('New shopping list created from the archive.');
+          });
+        },
+        error: error => { this.saving.set(false); this.error.set(shoppingError(error)); },
+      });
+    } else {
+      this.mutate(this.api.update(this.listId, input), 'List updated.', () => this.cancelDetails());
+    }
+  }
+  protected reactivate(): void {
+    this.confirm({ title: 'Reactivate shopping list?',
+      message: 'This list will become active. All items will be marked as not bought and the old shopping date and reminder time will be cleared.',
+      confirmLabel: 'Reactivate' },
+      () => this.mutate(this.api.reactivate(this.listId), 'Items reset for a new shopping trip.', () => this.cancelDetails()));
   }
   protected editItem(item: ShoppingListItem): void {
     if (this.saving()) return;
