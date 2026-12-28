@@ -14,7 +14,11 @@ export interface PreparationTypeData extends CategoryOption {
 }
 
 export interface RecipeFiltersData {
+  dishTypes: CategoryOption[];
+  mealTypes: CategoryOption[];
+  diets: CategoryOption[];
   preparationTypes: PreparationTypeData[];
+  measuringUnits: MeasuringUnitData[];
 }
 
 export type CategoryRequestType =

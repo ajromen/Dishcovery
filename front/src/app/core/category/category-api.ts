@@ -15,16 +15,20 @@ import {
 export class CategoryApi {
   private readonly http = inject(HttpClient);
 
+  private getFilters(): Observable<RecipeFiltersData> {
+    return this.http.get<RecipeFiltersData>(`${API_URL}/recipe-filters`);
+  }
+
   getDishTypes(): Observable<CategoryOption[]> {
-    return this.http.get<CategoryOption[]>(`${API_URL}/admin/dish-types`);
+    return this.getFilters().pipe(map((filters) => filters.dishTypes ?? []));
   }
 
   getMealTypes(): Observable<CategoryOption[]> {
-    return this.http.get<CategoryOption[]>(`${API_URL}/admin/meal-types`);
+    return this.getFilters().pipe(map((filters) => filters.mealTypes ?? []));
   }
 
   getDiets(): Observable<CategoryOption[]> {
-    return this.http.get<CategoryOption[]>(`${API_URL}/admin/diets`);
+    return this.getFilters().pipe(map((filters) => filters.diets ?? []));
   }
 
   getMeasuringUnits(): Observable<MeasuringUnitData[]> {
@@ -32,9 +36,7 @@ export class CategoryApi {
   }
 
   getPreparationTypes(): Observable<PreparationTypeData[]> {
-    return this.http
-      .get<RecipeFiltersData>(`${API_URL}/recipe-filters`)
-      .pipe(map((filters) => filters.preparationTypes ?? []));
+    return this.getFilters().pipe(map((filters) => filters.preparationTypes ?? []));
   }
 
   requestCategory(data: CategoryRequestData): Observable<CategoryRequestResult> {
