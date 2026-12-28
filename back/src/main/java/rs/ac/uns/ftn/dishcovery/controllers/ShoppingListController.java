@@ -93,6 +93,19 @@ public class ShoppingListController {
         return shoppingListService.markAllBought(listId, currentUserService.requireUserId(principal));
     }
 
+    @PostMapping("/{listId}/copy")
+    @ResponseStatus(HttpStatus.CREATED)
+    public ShoppingListResponse copy(@PathVariable Long listId,
+                                      @Valid @RequestBody ShoppingListRequest request,
+                                      Principal principal) {
+        return shoppingListService.copy(listId, request, currentUserService.requireUserId(principal));
+    }
+
+    @PatchMapping("/{listId}/reactivate")
+    public ShoppingListResponse reactivate(@PathVariable Long listId, Principal principal) {
+        return shoppingListService.reactivate(listId, currentUserService.requireUserId(principal));
+    }
+
     @PatchMapping("/{listId}/archive")
     public ShoppingListResponse archive(@PathVariable Long listId, Principal principal) {
         return shoppingListService.archive(listId, currentUserService.requireUserId(principal));

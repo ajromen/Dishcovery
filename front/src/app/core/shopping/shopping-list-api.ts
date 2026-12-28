@@ -63,6 +63,10 @@ export class ShoppingListApi {
     return this.http.patch<ShoppingList>(`${this.url}/${id}/items/${itemId}/bought`, { bought });
   }
   buyAll(id: number) { return this.http.patch<ShoppingList>(`${this.url}/${id}/items/bought`, {}); }
+  copy(id: number, input: ShoppingListInput) {
+    return this.http.post<ShoppingList>(`${this.url}/${id}/copy`, input);
+  }
+  reactivate(id: number) { return this.http.patch<ShoppingList>(`${this.url}/${id}/reactivate`, {}); }
   archive(id: number) { return this.http.patch<ShoppingList>(`${this.url}/${id}/archive`, {}); }
 }
 
