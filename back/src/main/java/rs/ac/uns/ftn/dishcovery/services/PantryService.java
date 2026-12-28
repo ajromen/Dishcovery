@@ -16,6 +16,9 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.util.*;
 
+/**
+ * pantry service, handles user pantry entries
+ */
 @Service
 @RequiredArgsConstructor
 @Transactional
@@ -28,18 +31,27 @@ public class PantryService {
     private final NotificationService notificationService;
     private final Clock pantryClock;
 
+    /**
+     * returns all pantry entries for user
+     */
     @Transactional(readOnly = true)
     public List<PantryEntryResponse> findAll(UUID userId) {
         return repository.findByUser_Id(userId, Sort.by("ingredient.name").ascending().and(Sort.by("id").descending()))
                 .stream().map(this::response).toList();
     }
 
+    /**
+     * searches ingredients for pantry autocomplete
+     */
     @Transactional(readOnly = true)
     public List<IngredientSuggestionResponse> findIngredients(String name) {
         return ingredients.findByNameContainingIgnoreCase(name.trim(), PageRequest.of(0, 50, Sort.by("name", "id")))
                 .stream().map(IngredientSuggestionResponse::from).toList();
     }
 
+    /**
+     * adds ingredient to pantry
+     */
     public PantryEntryResponse add(UUID userId, PantryEntryRequest request) {
         Pantry entry = new Pantry();
         entry.setUser(users.findById(userId).orElseThrow(() -> notFound("User not found")));
@@ -48,6 +60,9 @@ public class PantryService {
         return response(entry);
     }
 
+    /**
+     * updates pantry entry
+     */
     public PantryEntryResponse update(UUID userId, Long id, PantryEntryRequest request) {
         Pantry entry = ownedEntry(userId, id);
         apply(entry, request);
@@ -55,8 +70,14 @@ public class PantryService {
         return response(entry);
     }
 
+    /**
+     * deletes pantry entry
+     */
     public void delete(UUID userId, Long id) { repository.delete(ownedEntry(userId, id)); }
 
+    /**
+     * sends notification if ingredient expires today, runs every day
+     */
     @Scheduled(
             cron = "${app.pantry.expiry-cron:0 0 0 * * *}",
             zone = "${app.pantry.expiry-zone:Europe/Belgrade}"
@@ -81,10 +102,16 @@ public class PantryService {
         }
     }
 
+    /**
+     * gets entry only if it belongs to user
+     */
     private Pantry ownedEntry(UUID userId, Long id) {
         return repository.findByIdAndUser_Id(id, userId).orElseThrow(() -> notFound("Pantry entry not found"));
     }
 
+    /**
+     * sets fields from request to pantry entry
+     */
     private void apply(Pantry entry, PantryEntryRequest request) {
         if (request.quantity() != null && (!Double.isFinite(request.quantity()) || request.quantity() < 0)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Quantity must be a finite non-negative number");

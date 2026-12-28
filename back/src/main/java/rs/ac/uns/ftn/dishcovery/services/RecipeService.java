@@ -23,6 +23,9 @@ import rs.ac.uns.ftn.dishcovery.repositories.UserRepository;
 import rs.ac.uns.ftn.dishcovery.repositories.ReviewCommentRepository;
 import rs.ac.uns.ftn.dishcovery.repositories.ImageRepository;
 
+/**
+ * recipe service, does recipe stuff
+ */
 @Service
 public class RecipeService {
     private final RecipeRepository recipeRepository;
@@ -47,16 +50,25 @@ public class RecipeService {
         this.reportContent = reportContent;
     }
 
+    /**
+     * gets recipes by author id
+     */
     @Transactional(readOnly = true)
     public RecipeCardPage findByAuthor(UUID authorId, UUID currentUserId, int page, int size) {
         return toCards(recipeSearchService.findByAuthor(authorId, page, size), currentUserId);
     }
 
+    /**
+     * searches recipes with filters
+     */
     @Transactional(readOnly = true)
     public RecipeCardPage search(RecipeSearchRequest filters, UUID currentUserId) {
         return toCards(recipeSearchService.search(filters, currentUserId), currentUserId);
     }
 
+    /**
+     * searches recipes by selected ingredients
+     */
     @Transactional(readOnly = true)
     public RecipeCardPage searchBySelectedIngredients(Set<Long> ingredientsId, int maxMissing, int page, int size,
                                                       UUID currentUserId) {
@@ -64,12 +76,18 @@ public class RecipeService {
                 currentUserId);
     }
 
+    /**
+     * searches recipes by user pantry
+     */
     @Transactional(readOnly = true)
     public RecipeCardPage searchByOwnIngredients(UUID currentUserId, int maxMissing, int page, int size) {
         return toCards(recipeSearchService.searchByOwnIngredients(currentUserId, maxMissing, page, size),
                 currentUserId);
     }
 
+    /**
+     * converts search page to recipe cards
+     */
     private RecipeCardPage toCards(RecipeSearchPage page, UUID currentUserId) {
         List<UUID> ids = page.content().stream().map(RecipeSearchResult::id).toList();
 
@@ -96,6 +114,9 @@ public class RecipeService {
         return new HashSet<>(userRepository.findLikedAmong(userId, recipeIds));
     }
 
+    /**
+     * returns newest recipes
+     */
     @Transactional(readOnly = true)
     public RecipeCardPage findNewest(int page, int size, UUID userId) {
         if (page < 0) {
@@ -121,6 +142,9 @@ public class RecipeService {
         return new RecipeCardPage(content, totalElements, totalPages, page, size);
     }
 
+    /**
+     * returns most popular recipes
+     */
     @Transactional(readOnly = true)
     public RecipeCardPage findMostPopular(int page, int size, UUID userId) {
         if (page < 0) {
@@ -146,6 +170,9 @@ public class RecipeService {
         return new RecipeCardPage(content, totalElements, totalPages, page, size);
     }
 
+    /**
+     * returns recipes user can cook from pantry
+     */
     @Transactional(readOnly = true)
     public RecipeCardPage findReadyToCook(int page, int size, UUID userId) {
         if (page < 0) {
@@ -186,6 +213,9 @@ public class RecipeService {
         }).toList();
     }
 
+    /**
+     * likes or unlikes recipe
+     */
     @Transactional
     public LikeResponse setLiked(UUID userId, UUID recipeId, boolean liked) {
         Recipe recipe = recipeRepository.findForUpdate(recipeId)
@@ -201,6 +231,9 @@ public class RecipeService {
     }
 
 
+    /**
+     * returns recipes liked by user
+     */
     @Transactional(readOnly = true)
     public RecipeCardPage findLikedByUser(UUID userId, int page, int size) {
         validatePage(page, size);
@@ -228,6 +261,9 @@ public class RecipeService {
         return new RecipeCardPage(cards, totalElements, totalPages, page, size);
     }
 
+    /**
+     * returns recently viewed recipes for user
+     */
     @Transactional(readOnly = true)
     public RecipeCardPage findRecentlyViewedByUser(UUID userId, int page, int size) {
         validatePage(page, size);
@@ -261,6 +297,9 @@ public class RecipeService {
         return new RecipeCardPage(cards, totalElements, totalPages, page, size);
     }
 
+    /**
+     * adds recipe to recently viewed list, max 50
+     */
     @Transactional
     public void addRecentlyViewed(UUID userId, UUID recipeId) {
         User user = userRepository.findById(userId).orElse(null);
@@ -291,6 +330,9 @@ public class RecipeService {
         user.setRecentlyViewed(recentlyViewed);
     }
 
+    /**
+     * deletes recipe, only author can do it
+     */
     @Transactional
     public void deleteRecipe(UUID recipeId, UUID currentUserId) {
         Recipe recipe = recipeRepository.findById(recipeId).orElse(null);
