@@ -504,3 +504,117 @@ ON CONFLICT DO NOTHING;
 UPDATE users
 SET number_of_recipes = (SELECT COUNT(*) FROM recipe WHERE author_id = users.id)
 WHERE username = 'admin';
+
+-- Demo ingredients for the New York Cheesecake recipe.
+WITH demo_ingredients(name, category_name) AS (
+    VALUES
+        ('Cream cheese', 'Dairy'),
+        ('Graham crackers', 'Bread and bakery'),
+        ('Sugar', 'Sweeteners'),
+        ('Eggs', 'Eggs'),
+        ('Sour cream', 'Dairy'),
+        ('Butter', 'Dairy'),
+        ('Vanilla extract', 'Baking essentials'),
+        ('All-purpose flour', 'Grains and cereals'),
+        ('Salt', 'Spices')
+)
+INSERT INTO ingredient (name, category_id)
+SELECT demo.name, category.id
+FROM demo_ingredients demo
+         JOIN ingredient_category category ON category.name = demo.category_name
+WHERE NOT EXISTS (
+    SELECT 1 FROM ingredient i WHERE i.name = demo.name AND i.brand IS NULL
+);
+
+INSERT INTO recipe_meal_type (recipe_id, meal_type_id)
+SELECT r.id, m.id
+FROM recipe r
+         JOIN meal_type m ON m.name = 'Snack'
+WHERE r.id = CAST('00000000-0000-0000-0000-0000000000ca' AS uuid)
+ON CONFLICT DO NOTHING;
+
+INSERT INTO recipe_diet (recipe_id, diet_id)
+SELECT r.id, d.id
+FROM recipe r
+         JOIN diet d ON d.name = 'Vegetarian'
+WHERE r.id = CAST('00000000-0000-0000-0000-0000000000ca' AS uuid)
+ON CONFLICT DO NOTHING;
+
+INSERT INTO ingredient_recipe (recipe_id, ingredient_id, quantity, measuring_unit_id)
+SELECT v.recipe_id, i.id, v.quantity, mu.id
+FROM (VALUES
+    (CAST('00000000-0000-0000-0000-0000000000ca' AS uuid), 'Cream cheese', 700.0, 'gram'),
+    (CAST('00000000-0000-0000-0000-0000000000ca' AS uuid), 'Graham crackers', 200.0, 'gram'),
+    (CAST('00000000-0000-0000-0000-0000000000ca' AS uuid), 'Sugar', 200.0, 'gram'),
+    (CAST('00000000-0000-0000-0000-0000000000ca' AS uuid), 'Eggs', 4.0, 'piece'),
+    (CAST('00000000-0000-0000-0000-0000000000ca' AS uuid), 'Sour cream', 200.0, 'gram'),
+    (CAST('00000000-0000-0000-0000-0000000000ca' AS uuid), 'Butter', 80.0, 'gram'),
+    (CAST('00000000-0000-0000-0000-0000000000ca' AS uuid), 'Vanilla extract', 2.0, 'teaspoon'),
+    (CAST('00000000-0000-0000-0000-0000000000ca' AS uuid), 'All-purpose flour', 2.0, 'tablespoon'),
+    (CAST('00000000-0000-0000-0000-0000000000ca' AS uuid), 'Salt', 1.0, 'pinch')
+) AS v(recipe_id, ingredient_name, quantity, unit_abbreviation)
+         JOIN ingredient i ON i.name = v.ingredient_name AND i.brand IS NULL
+         JOIN measuring_unit mu ON mu.abbreviation = v.unit_abbreviation
+WHERE NOT EXISTS (
+    SELECT 1 FROM ingredient_recipe ir
+    WHERE ir.recipe_id = v.recipe_id AND ir.ingredient_id = i.id
+);
+
+INSERT INTO preparation_step (recipe_id, step_number, title, description, duration, preparation_type_id)
+SELECT v.recipe_id, v.step_number, v.title, v.description, v.duration, pt.id
+FROM (VALUES
+    (CAST('00000000-0000-0000-0000-0000000000ca' AS uuid), 1, 'Make the crust',
+     'Crush the graham crackers, mix with melted butter and press into the bottom of a springform pan.', 5, 'Other'),
+    (CAST('00000000-0000-0000-0000-0000000000ca' AS uuid), 2, 'Chill the crust',
+     'Refrigerate the crust for 15 minutes while preparing the filling.', 15, 'No thermal processing'),
+    (CAST('00000000-0000-0000-0000-0000000000ca' AS uuid), 3, 'Beat the cream cheese',
+     'Beat cream cheese and sugar until smooth, then add eggs one at a time.', 5, 'No thermal processing'),
+    (CAST('00000000-0000-0000-0000-0000000000ca' AS uuid), 4, 'Add remaining ingredients',
+     'Mix in sour cream, vanilla extract, flour and salt until just combined.', 2, 'Other'),
+    (CAST('00000000-0000-0000-0000-0000000000ca' AS uuid), 5, 'Bake the cheesecake',
+     'Pour the filling over the crust and bake at 160 C for about 50 minutes until the center is almost set.', 50, 'Baking'),
+    (CAST('00000000-0000-0000-0000-0000000000ca' AS uuid), 6, 'Cool and rest',
+     'Turn off the oven and let the cheesecake cool inside for 1 hour, then refrigerate for at least 4 hours.', 60, 'Other'),
+    (CAST('00000000-0000-0000-0000-0000000000ca' AS uuid), 7, 'Serve',
+     'Slice and serve chilled.', NULL, 'No thermal processing')
+) AS v(recipe_id, step_number, title, description, duration, preparation_type_name)
+         JOIN preparation_type pt ON pt.name = v.preparation_type_name
+ON CONFLICT (recipe_id, step_number) DO NOTHING;
+
+-- Step photos for the New York Cheesecake recipe.
+INSERT INTO image (id, file_name, content_type, size_bytes, data, uploaded_at)
+SELECT v.id, v.file_name, 'image/png', length(p.png), p.png, now()
+FROM (VALUES
+    (CAST('00000000-0000-0000-0000-0000000000d1' AS uuid), 'cheesecake-step-1.png'),
+    (CAST('00000000-0000-0000-0000-0000000000d2' AS uuid), 'cheesecake-step-2.png'),
+    (CAST('00000000-0000-0000-0000-0000000000d3' AS uuid), 'cheesecake-step-3.png'),
+    (CAST('00000000-0000-0000-0000-0000000000d4' AS uuid), 'cheesecake-step-4.png'),
+    (CAST('00000000-0000-0000-0000-0000000000d5' AS uuid), 'cheesecake-step-5.png'),
+    (CAST('00000000-0000-0000-0000-0000000000d6' AS uuid), 'cheesecake-step-6.png'),
+    (CAST('00000000-0000-0000-0000-0000000000d7' AS uuid), 'cheesecake-step-7.png')
+) AS v(id, file_name)
+CROSS JOIN (
+    SELECT decode(
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+        'base64'
+    ) AS png
+) AS p
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO preparation_step_image (preparation_step_id, image_id)
+SELECT ps.id, v.image_id
+FROM (VALUES
+    (CAST('00000000-0000-0000-0000-0000000000ca' AS uuid), 1, CAST('00000000-0000-0000-0000-0000000000d1' AS uuid)),
+    (CAST('00000000-0000-0000-0000-0000000000ca' AS uuid), 2, CAST('00000000-0000-0000-0000-0000000000d2' AS uuid)),
+    (CAST('00000000-0000-0000-0000-0000000000ca' AS uuid), 3, CAST('00000000-0000-0000-0000-0000000000d3' AS uuid)),
+    (CAST('00000000-0000-0000-0000-0000000000ca' AS uuid), 4, CAST('00000000-0000-0000-0000-0000000000d4' AS uuid)),
+    (CAST('00000000-0000-0000-0000-0000000000ca' AS uuid), 5, CAST('00000000-0000-0000-0000-0000000000d5' AS uuid)),
+    (CAST('00000000-0000-0000-0000-0000000000ca' AS uuid), 6, CAST('00000000-0000-0000-0000-0000000000d6' AS uuid)),
+    (CAST('00000000-0000-0000-0000-0000000000ca' AS uuid), 7, CAST('00000000-0000-0000-0000-0000000000d7' AS uuid))
+) AS v(recipe_id, step_number, image_id)
+         JOIN recipe r ON r.id = v.recipe_id
+         JOIN preparation_step ps ON ps.recipe_id = r.id AND ps.step_number = v.step_number
+WHERE NOT EXISTS (
+    SELECT 1 FROM preparation_step_image psi
+    WHERE psi.preparation_step_id = ps.id AND psi.image_id = v.image_id
+);
