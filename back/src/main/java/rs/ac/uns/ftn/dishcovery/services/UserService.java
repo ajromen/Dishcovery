@@ -1,6 +1,5 @@
 package rs.ac.uns.ftn.dishcovery.services;
 
-import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -31,7 +30,6 @@ public class UserService {
     private final RefreshTokenRepository refreshTokenRepository;
     private final EmailTokenRepository emailTokenRepository;
     private final ImageService imageService;
-    private final EntityManager em;
 
 
     @Transactional(readOnly = true)

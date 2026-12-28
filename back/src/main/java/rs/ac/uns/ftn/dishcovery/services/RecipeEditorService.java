@@ -1,6 +1,5 @@
 package rs.ac.uns.ftn.dishcovery.services;
 
-import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -23,6 +22,11 @@ import rs.ac.uns.ftn.dishcovery.repositories.DietRepository;
 import rs.ac.uns.ftn.dishcovery.repositories.DishTypeRepository;
 import rs.ac.uns.ftn.dishcovery.repositories.ImageRepository;
 import rs.ac.uns.ftn.dishcovery.repositories.MealTypeRepository;
+import rs.ac.uns.ftn.dishcovery.repositories.RecipeRepository;
+import rs.ac.uns.ftn.dishcovery.repositories.UserRepository;
+import rs.ac.uns.ftn.dishcovery.repositories.IngredientRepository;
+import rs.ac.uns.ftn.dishcovery.repositories.MeasuringUnitRepository;
+import rs.ac.uns.ftn.dishcovery.repositories.PreparationTypeRepository;
 
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
@@ -38,7 +42,11 @@ public class RecipeEditorService {
     private static final int MAX_IMAGES = 10;
     private static final int MAX_STEP_PHOTOS = 5;
 
-    private final EntityManager em;
+    private final RecipeRepository recipeRepository;
+    private final UserRepository userRepository;
+    private final IngredientRepository ingredientRepository;
+    private final MeasuringUnitRepository unitRepository;
+    private final PreparationTypeRepository preparationTypeRepository;
     private final DishTypeRepository dishTypeRepository;
     private final MealTypeRepository mealTypeRepository;
     private final DietRepository dietRepository;
@@ -49,7 +57,7 @@ public class RecipeEditorService {
     public RecipeDetailsResponse create(RecipeUpsertRequest request, UUID authorId) {
         validateImages(request);
 
-        User author = em.find(User.class, authorId);
+        User author = userRepository.findById(authorId).orElse(null);
         if (author == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found");
         }
@@ -68,15 +76,15 @@ public class RecipeEditorService {
         addIngredients(recipe, request.ingredients());
         addSteps(recipe, request.steps());
 
-        em.persist(recipe);
+        recipeRepository.save(recipe);
         author.setNumberOfRecipes((author.getNumberOfRecipes() == null ? 0 : author.getNumberOfRecipes()) + 1);
 
-        em.flush();
+        recipeRepository.flush();
         return detailsMapper.toDetails(recipe, false);
     }
 
     public RecipeDetailsResponse update(UUID recipeId, RecipeUpsertRequest request, UUID currentUserId) {
-        Recipe recipe = em.find(Recipe.class, recipeId);
+        Recipe recipe = recipeRepository.findById(recipeId).orElse(null);
         if (recipe == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Recipe not found");
         }
@@ -96,14 +104,13 @@ public class RecipeEditorService {
         addIngredients(recipe, request.ingredients());
 
         recipe.getSteps().clear();
-        em.flush();
+        recipeRepository.flush();
         addSteps(recipe, request.steps());
 
-        em.flush();
+        recipeRepository.flush();
         replaceImages(recipeId, request.imageIds(), request.coverImageId());
-        em.clear();
 
-        Recipe updated = em.find(Recipe.class, recipeId);
+        Recipe updated = recipeRepository.findById(recipeId).orElse(null);
         return detailsMapper.toDetails(updated, false);
     }
 
@@ -165,7 +172,7 @@ public class RecipeEditorService {
 
     private Recipe resolveOriginalRecipe(UUID originalRecipeId) {
         if (originalRecipeId == null) return null;
-        Recipe original = em.find(Recipe.class, originalRecipeId);
+        Recipe original = recipeRepository.findById(originalRecipeId).orElse(null);
         if (original == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Original recipe not found");
         }
@@ -180,7 +187,7 @@ public class RecipeEditorService {
 
             MeasuringUnit unit = null;
             if (request.unitId() != null) {
-                unit = em.find(MeasuringUnit.class, request.unitId());
+                unit = unitRepository.findById(request.unitId()).orElse(null);
                 if (unit == null) {
                     throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Measuring unit not found");
                 }
@@ -202,7 +209,7 @@ public class RecipeEditorService {
         for (RecipeUpsertRequest.RecipeStepRequest request : requested) {
             if (request == null) continue;
 
-            PreparationType type = em.find(PreparationType.class, request.preparationTypeId());
+            PreparationType type = preparationTypeRepository.findById(request.preparationTypeId()).orElse(null);
             if (type == null) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Preparation type not found");
             }
@@ -240,13 +247,7 @@ public class RecipeEditorService {
         String name = rawName.trim();
         String brand = trimToNull(rawBrand);
 
-        List<Ingredient> matches = em.createQuery("""
-                        SELECT i FROM Ingredient i
-                        WHERE LOWER(i.name) = LOWER(:name)
-                        ORDER BY i.id
-                        """, Ingredient.class)
-                .setParameter("name", name)
-                .getResultList();
+        List<Ingredient> matches = ingredientRepository.findByNameIgnoreCaseOrderById(name);
 
         for (Ingredient match : matches) {
             if (brand == null ? match.getBrand() == null : brand.equalsIgnoreCase(match.getBrand())) {
@@ -257,7 +258,7 @@ public class RecipeEditorService {
         Ingredient ingredient = new Ingredient();
         ingredient.setName(name);
         ingredient.setBrand(brand);
-        em.persist(ingredient);
+        ingredientRepository.save(ingredient);
         return ingredient;
     }
 
@@ -305,33 +306,12 @@ public class RecipeEditorService {
     private void replaceImages(UUID recipeId, List<UUID> imageIds, UUID coverImageId) {
         loadImages(imageIds);
 
-        em.createNativeQuery("""
-                        DELETE FROM recipe_image
-                        WHERE recipe_id = CAST(:recipeId AS uuid)
-                        """)
-                .setParameter("recipeId", recipeId)
-                .executeUpdate();
-
+        recipeRepository.deletePhotoLinks(recipeId);
         for (UUID imageId : imageIds) {
-            if (imageId.equals(coverImageId)) continue;
-
-            em.createNativeQuery("""
-                            INSERT INTO recipe_image (recipe_id, image_id)
-                            VALUES (CAST(:recipeId AS uuid), CAST(:imageId AS uuid))
-                            """)
-                    .setParameter("recipeId", recipeId)
-                    .setParameter("imageId", imageId)
-                    .executeUpdate();
+            if (!imageId.equals(coverImageId)) recipeRepository.insertPhotoLink(recipeId, imageId);
         }
-
-        em.createNativeQuery("""
-                        UPDATE recipe
-                        SET cover_image_id = CAST(:coverImageId AS uuid)
-                        WHERE id = CAST(:recipeId AS uuid)
-                        """)
-                .setParameter("coverImageId", coverImageId)
-                .setParameter("recipeId", recipeId)
-                .executeUpdate();
+        // Clears the persistence context after the native image update, so the response reloads fresh links.
+        recipeRepository.updateCoverImage(recipeId, coverImageId);
     }
 
     private static boolean isBlank(String value) {
