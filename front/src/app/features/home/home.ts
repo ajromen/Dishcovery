@@ -8,16 +8,15 @@ import {
   viewChildren,
 } from '@angular/core';
 import { RecipeCard } from '../../shared/ui/recipe-card/recipe-card';
-import { RecipeMap } from '../../shared/recipe-map/recipe-map';
 import { RecipeApi } from '../../core/recipe/recipe-api';
 import { RecipeCardData } from '../../core/recipe/recipe';
 import { HomeApi } from '../../core/home/home-api';
-import { RecipeMapPoint } from '../../core/home/recipe-map-point';
 import { HomeStatsResponse } from '../../core/home/home-stats';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { RecipeMap } from './recipe-map/recipe-map';
+
 @Component({
   selector: 'app-home',
-  imports: [RecipeCard, RecipeMap],
+  imports: [RecipeCard, RecipeMap], //ovo su importovane komponente iskljucivo
   templateUrl: './home.html',
   styleUrl: './home.css',
 })
@@ -132,30 +131,7 @@ export class Home {
     });
   }
 
-  protected readonly mapRecipes = signal<RecipeMapPoint[]>([]);
-  protected readonly mapLoading = signal(false);
-  protected readonly mapError = signal<string | null>(null);
-
-  private loadMapRecipes(): void {
-    this.mapLoading.set(true);
-    this.mapError.set(null);
-    this.homeApi
-      .getMapRecipes()
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (recipes) => {
-          this.mapRecipes.set(recipes);
-          this.mapLoading.set(false);
-        },
-        error: () => {
-          this.mapError.set('Could not load recipe locations.');
-          this.mapLoading.set(false);
-        },
-      });
-  }
-
   constructor() {
-    this.loadMapRecipes();
     this.loadNewestRecipes();
     this.loadPopularRecipes();
     this.loadReadyToCookRecipes();

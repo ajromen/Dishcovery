@@ -1,0 +1,117 @@
+<h2 class="map-title">Discover recipes from around the world</h2>
+<p class="map-description">Explore flavors and dishes inspired by cuisines around the globe.</p>
+
+<div class="map-search">
+  <input #searchInput class="map-search-input" type="text" placeholder="Search country or region"
+         (input)="onSearch(searchInput.value)">
+  @if (places().length > 0) {
+    <ul class="map-search-list">
+      @for (place of places(); track $index) {
+        <li (click)="selectPlace(place); searchInput.value = place.name">
+          @if (place.type === 'country') {
+            {{ place.name }}
+          } @else {
+            {{ place.name }}, {{ place.country }}
+          }
+        </li>
+      }
+    </ul>
+  }
+</div>
+
+<mat-button-toggle-group
+  class="map-toggle"
+  [value]="showByAuthor()"
+  (change)="onToggle($event.value)"
+  hideSingleSelectionIndicator
+  aria-label="Recipe location">
+  <mat-button-toggle [value]="false">Recipe origin</mat-button-toggle>
+  <mat-button-toggle [value]="true">Author region</mat-button-toggle>
+</mat-button-toggle-group>
+
+<form class="map-filters" [formGroup]="filters"> <!-- povezivanje cele forme s filters iz ts -->
+  <mat-form-field appearance="outline">
+    <mat-label>Dish type</mat-label>
+    <mat-select formControlName="dishType">
+      <mat-option [value]="null">Any</mat-option>
+      @for (dishType of dishTypes(); track dishType) {
+        <mat-option [value]="dishType">{{ dishType }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Meal type</mat-label>
+    <mat-select formControlName="mealType">
+      <mat-option [value]="null">Any</mat-option>
+      @for (mealType of mealTypes(); track mealType) {
+        <mat-option [value]="mealType">{{ mealType }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Country</mat-label>
+    <mat-select formControlName="country">
+      <mat-option [value]="null">Any</mat-option>
+      @for (country of countries(); track country) {
+        <mat-option [value]="country">{{ country }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Region</mat-label>
+    <mat-select formControlName="region">
+      <mat-option [value]="null">Any</mat-option>
+      @for (region of regions(); track region) {
+        <mat-option [value]="region">{{ region }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Max preparation time (min)</mat-label>
+    <input matInput type="number" min="0" formControlName="maxPrepTime">
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Min rating</mat-label>
+    <input matInput type="number" min="0" max="5" step="0.5" formControlName="minRating">
+  </mat-form-field>
+
+  <button mat-button type="button" class="map-filters-clear" (click)="filters.reset()">Clear filters</button>
+</form>
+
+<div class="map-layout">
+  <div
+    #mapElement
+    class="recipe-map"
+    aria-label="Mapa recepata"
+    tabindex="0">
+  </div>
+  <aside class="recipe-panel">
+    <h3>Selected recipes</h3>
+
+    <div class="selected-recipe-list">
+      @for (recipe of selectedRecipes(); track recipe.id) {
+        <a class="selected-recipe-card" [routerLink]="['/recipe', recipe.id]">
+          <img [src]="imageApi.url(recipe.coverImageId)" [alt]="recipe.name" loading="lazy">
+          <strong>{{ recipe.name }}</strong>
+          <span>by {{ recipe.authorName }}</span>
+          <span>{{ recipe.dishTypeName }}</span>
+          @if (showByAuthor()) {
+            <span>{{ recipe.authorLocationName }}</span>
+          } @else {
+            <span>{{ recipe.locationName }}</span>
+          }
+          @if (recipe.rateCount > 0) {
+            <span>★ {{ recipe.rating | number: '1.1-1' }} ({{ recipe.rateCount }})</span>
+          }
+        </a>
+      } @empty {
+        <p>Click on the circle with the number to see the recipes</p>
+      }
+    </div>
+  </aside>
+</div>
