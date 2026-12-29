@@ -117,7 +117,7 @@ export class Navbar implements OnInit, OnDestroy {
 
   links = [
     { label: 'Home', path: '/home' },
-    { label: 'Maps', path: '/profile/settings' },
+    { label: 'Maps', path: '/home', fragment: 'map' },
     { label: 'My recipes', path: '/profile/recipes' },
   ];
 }

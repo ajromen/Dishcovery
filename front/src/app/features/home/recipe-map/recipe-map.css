@@ -79,6 +79,10 @@
   justify-self: start;
 }
 
+.filters-button {
+  margin: 0 0 16px 12px;
+}
+
 .map-layout {
   display: grid;
   grid-template-columns: 2fr 1fr;

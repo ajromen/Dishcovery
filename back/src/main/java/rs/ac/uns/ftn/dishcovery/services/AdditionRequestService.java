@@ -5,14 +5,12 @@ import org.springframework.transaction.annotation.Transactional;
 import rs.ac.uns.ftn.dishcovery.enums.RequestType;
 import rs.ac.uns.ftn.dishcovery.enums.ReviewStatus;
 import rs.ac.uns.ftn.dishcovery.enums.UserRole;
-import rs.ac.uns.ftn.dishcovery.models.Allergen;
 import rs.ac.uns.ftn.dishcovery.models.AdditionRequest;
 import rs.ac.uns.ftn.dishcovery.models.Diet;
 import rs.ac.uns.ftn.dishcovery.models.DishType;
 import rs.ac.uns.ftn.dishcovery.models.IngredientCategory;
 import rs.ac.uns.ftn.dishcovery.models.MealType;
 import rs.ac.uns.ftn.dishcovery.models.Notification;
-import rs.ac.uns.ftn.dishcovery.models.PreparationType;
 import rs.ac.uns.ftn.dishcovery.models.User;
 import rs.ac.uns.ftn.dishcovery.repositories.AdditionRequestRepository;
 import rs.ac.uns.ftn.dishcovery.repositories.UserRepository;
@@ -27,35 +25,29 @@ public class AdditionRequestService {
     private final AdditionRequestRepository additionRequestRepository;
     private final UserRepository userRepository;
     private final NotificationService notificationService;
-    private final AllergenService allergenService;
     private final DietService dietService;
     private final DishTypeService dishTypeService;
     private final IngredientCategoryService ingredientCategoryService;
     private final MealTypeService mealTypeService;
-    private final PreparationTypeService preparationTypeService;
     private final MeasuringUnitService measuringUnitService;
 
     public AdditionRequestService(
             AdditionRequestRepository additionRequestRepository,
             UserRepository userRepository,
             NotificationService notificationService,
-            AllergenService allergenService,
             DietService dietService,
             DishTypeService dishTypeService,
             IngredientCategoryService ingredientCategoryService,
             MealTypeService mealTypeService,
-            PreparationTypeService preparationTypeService,
             MeasuringUnitService measuringUnitService
     ) {
         this.additionRequestRepository = additionRequestRepository;
         this.userRepository = userRepository;
         this.notificationService = notificationService;
-        this.allergenService = allergenService;
         this.dietService = dietService;
         this.dishTypeService = dishTypeService;
         this.ingredientCategoryService = ingredientCategoryService;
         this.mealTypeService = mealTypeService;
-        this.preparationTypeService = preparationTypeService;
         this.measuringUnitService = measuringUnitService;
     }
 
@@ -173,21 +165,10 @@ public class AdditionRequestService {
                 dishType.setName(proposedName);
                 dishTypeService.createDishType(dishType);
             }
-            case PREPARATION_TYPE -> {
-                PreparationType preparationType = new PreparationType();
-                preparationType.setName(proposedName);
-                preparationType.setTimeRequired(false);
-                preparationTypeService.createPreparationType(preparationType);
-            }
             case INGREDIENT_CATEGORY -> {
                 IngredientCategory category = new IngredientCategory();
                 category.setName(proposedName);
                 ingredientCategoryService.createIngredientCategory(category);
-            }
-            case ALLERGEN -> {
-                Allergen allergen = new Allergen();
-                allergen.setName(proposedName);
-                allergenService.createAllergen(allergen);
             }
             case DIET -> {
                 Diet diet = new Diet();

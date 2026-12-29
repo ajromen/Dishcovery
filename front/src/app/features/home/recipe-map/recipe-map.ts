@@ -51,6 +51,7 @@ export class RecipeMap {
     protected readonly mealTypes = signal<string[]>([]);
     protected readonly countries = signal<string[]>([]);
     protected readonly regions = signal<string[]>([]);
+    protected readonly showFilters = signal(false); //da li se filteri vide
 
     constructor() {
         this.loadRecipes();

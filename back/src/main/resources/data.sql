@@ -473,6 +473,24 @@ FROM (VALUES
 WHERE recipe.id = demo.recipe_id
   AND recipe.location_id IS NULL;
 
+-- Demo account locations for the author region view on the home map.
+UPDATE users u
+SET location_id = (
+    SELECT l.id
+    FROM location l
+             JOIN country c ON c.id = l.country_id AND c.name = demo.country_name
+             JOIN region rg ON rg.id = l.region_id AND rg.name = demo.region_name
+    WHERE l.city_id IS NULL
+    ORDER BY l.id
+    LIMIT 1
+)
+FROM (VALUES
+          ('nikola', 'Italy', 'Lazio'),
+          ('admin', 'France', 'Ile-de-France')
+     ) AS demo(username, country_name, region_name)
+WHERE u.username = demo.username
+  AND u.location_id IS NULL;
+
 
 INSERT INTO recipe_meal_type (recipe_id, meal_type_id)
 SELECT r.id, m.id
@@ -504,6 +522,343 @@ ON CONFLICT DO NOTHING;
 UPDATE users
 SET number_of_recipes = (SELECT COUNT(*) FROM recipe WHERE author_id = users.id)
 WHERE username = 'admin';
+
+-- Demo reports submitted by nikola.
+INSERT INTO report (reason, report_type, reported_instant, review_status, author_id,
+                    reported_recipe_id, target_id, target_label, context_recipe_id)
+SELECT demo.reason, 'RECIPE', now() - demo.age, 'NEW', u.id,
+       r.id, CAST(r.id AS varchar), r.name, r.id
+FROM (VALUES
+          (CAST('00000000-0000-0000-0000-0000000000b3' AS uuid),
+           'The preparation steps are missing.', INTERVAL '3 hours'),
+          (CAST('00000000-0000-0000-0000-0000000000b4' AS uuid),
+           'The cover image does not match the recipe.', INTERVAL '1 day'),
+          (CAST('00000000-0000-0000-0000-0000000000b7' AS uuid),
+           'The description contains incorrect information.', INTERVAL '2 days')
+     ) AS demo(recipe_id, reason, age)
+         JOIN recipe r ON r.id = demo.recipe_id
+         JOIN users u ON u.username = 'nikola'
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM report existing
+    WHERE existing.author_id = u.id
+      AND existing.target_id = CAST(r.id AS varchar)
+      AND existing.reason = demo.reason
+);
+
+-- Demo category requests submitted by nikola.
+INSERT INTO addition_request (proposed_name, explanation, request_type, requested_instant, review_status, author_id)
+SELECT demo.name, demo.explanation, demo.request_type, now() - demo.age, 'NEW', u.id
+FROM (VALUES
+          ('Fermented foods', 'For ingredients such as kimchi, miso and sauerkraut.',
+           'INGREDIENT_CATEGORY', INTERVAL '1 hour'),
+          ('Street food', 'For quick dishes that are usually sold at street stalls.',
+           'DISH_TYPE', INTERVAL '5 hours'),
+          ('Raw vegan', 'For plant-based recipes without any cooking.',
+           'DIET', INTERVAL '3 days')
+     ) AS demo(name, explanation, request_type, age)
+         JOIN users u ON u.username = 'nikola'
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM addition_request existing
+    WHERE existing.author_id = u.id
+      AND existing.request_type = demo.request_type
+      AND existing.proposed_name = demo.name
+);
+
+-- Unread admin notifications for the demo reports and requests above.
+-- The event key keeps them from being added again on every startup.
+INSERT INTO notification (content, created_at, seen, user_id, target_path, event_key)
+SELECT 'New report submitted (#' || rp.id || ').', rp.reported_instant, FALSE, a.id,
+       '/admin/reports', 'demo-report:' || rp.target_id
+FROM report rp
+         JOIN users author ON author.id = rp.author_id AND author.username = 'nikola'
+         JOIN users a ON a.username = 'admin'
+WHERE (rp.target_id, rp.reason) IN (
+    ('00000000-0000-0000-0000-0000000000b3', 'The preparation steps are missing.'),
+    ('00000000-0000-0000-0000-0000000000b4', 'The cover image does not match the recipe.'),
+    ('00000000-0000-0000-0000-0000000000b7', 'The description contains incorrect information.')
+)
+ON CONFLICT (event_key) DO NOTHING;
+
+INSERT INTO notification (content, created_at, seen, user_id, target_path, event_key)
+SELECT 'New addition request: ' || ar.proposed_name || '.', ar.requested_instant, FALSE, a.id,
+       '/admin/addition-requests', 'demo-addition-request:' || ar.request_type || ':' || ar.proposed_name
+FROM addition_request ar
+         JOIN users author ON author.id = ar.author_id AND author.username = 'nikola'
+         JOIN users a ON a.username = 'admin'
+WHERE (ar.request_type, ar.proposed_name) IN (
+    ('INGREDIENT_CATEGORY', 'Fermented foods'),
+    ('DISH_TYPE', 'Street food'),
+    ('DIET', 'Raw vegan')
+)
+ON CONFLICT (event_key) DO NOTHING;
+
+-- Demo ingredients used by nikola's recipes and pantry.
+INSERT INTO ingredient (name, category_id)
+SELECT demo.name, c.id
+FROM (VALUES
+          ('Spaghetti', 'Pasta and noodles'), ('Canned tomatoes', 'Canned goods'),
+          ('Garlic', 'Vegetables'), ('Tomato', 'Vegetables'), ('Onion', 'Vegetables'),
+          ('Olive oil', 'Oils and fats'), ('Fresh basil', 'Herbs'), ('Parsley', 'Herbs'),
+          ('Parmesan', 'Dairy'), ('Milk', 'Dairy'), ('Butter', 'Dairy'), ('Eggs', 'Eggs'),
+          ('Salt', 'Spices'), ('Flour', 'Baking essentials'), ('Baking powder', 'Baking essentials'),
+          ('Banana', 'Fruits'), ('Bread', 'Bread and bakery')
+     ) AS demo(name, category_name)
+         LEFT JOIN ingredient_category c ON c.name = demo.category_name
+WHERE NOT EXISTS (
+    SELECT 1 FROM ingredient i WHERE lower(i.name) = lower(demo.name) AND i.brand IS NULL
+);
+
+INSERT INTO ingredient_allergen (ingredient_id, allergen_id)
+SELECT i.id, a.id
+FROM (VALUES
+          ('Spaghetti', 'Cereals containing gluten'), ('Flour', 'Cereals containing gluten'),
+          ('Bread', 'Cereals containing gluten'), ('Parmesan', 'Milk'), ('Milk', 'Milk'),
+          ('Butter', 'Milk'), ('Eggs', 'Eggs')
+     ) AS demo(ingredient_name, allergen_name)
+         JOIN ingredient i ON i.name = demo.ingredient_name AND i.brand IS NULL
+         JOIN allergen a ON a.name = demo.allergen_name
+WHERE NOT EXISTS (
+    SELECT 1 FROM ingredient_allergen ia WHERE ia.ingredient_id = i.id AND ia.allergen_id = a.id
+);
+
+-- Demo recipes written by nikola.
+INSERT INTO image (id, file_name, content_type, size_bytes, data, uploaded_at)
+SELECT v.id, v.file_name, 'image/png', length(p.png), p.png, now()
+FROM (VALUES
+          (CAST('00000000-0000-0000-0000-0000000000f1' AS uuid), 'spaghetti-pomodoro.png'),
+          (CAST('00000000-0000-0000-0000-0000000000f2' AS uuid), 'banana-pancakes.png'),
+          (CAST('00000000-0000-0000-0000-0000000000f3' AS uuid), 'tomato-omelette.png'),
+          (CAST('00000000-0000-0000-0000-0000000000f4' AS uuid), 'garlic-bread.png')
+     ) AS v(id, file_name)
+         CROSS JOIN (
+    SELECT decode(
+                   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+                   'base64'
+           ) AS png
+) AS p
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO recipe (
+    id, name, description, portions, prep_time, rating, rate_count,
+    favorite_count, author_id, dish_type_id, cover_image_id, location_id, created_at
+)
+SELECT v.id, v.name, v.description, v.portions, v.prep_time, 0, 0,
+       0, u.id, dt.id, v.image_id,
+       (SELECT min(l.id)
+        FROM location l
+                 JOIN country c ON c.id = l.country_id AND c.name = v.country_name
+                 JOIN region rg ON rg.id = l.region_id AND rg.name = v.region_name
+        WHERE l.city_id IS NULL),
+       v.created_at
+FROM (VALUES
+          (CAST('00000000-0000-0000-0000-0000000000e1' AS uuid), 'Spaghetti al Pomodoro',
+           'Spaghetti in a simple tomato, garlic and basil sauce.', 2, 25, 'Main course',
+           CAST('00000000-0000-0000-0000-0000000000f1' AS uuid), 'Italy', 'Lazio',
+           CAST('2026-12-20 17:30:00+00' AS timestamptz)),
+          (CAST('00000000-0000-0000-0000-0000000000e2' AS uuid), 'Banana Pancakes',
+           'Fluffy pancakes sweetened with ripe banana.', 3, 20, 'Breakfast dish',
+           CAST('00000000-0000-0000-0000-0000000000f2' AS uuid), 'United States', 'New York',
+           CAST('2026-12-22 08:15:00+00' AS timestamptz)),
+          (CAST('00000000-0000-0000-0000-0000000000e3' AS uuid), 'Tomato Omelette',
+           'A quick omelette with tomato and onion.', 1, 12, 'Breakfast dish',
+           CAST('00000000-0000-0000-0000-0000000000f3' AS uuid), 'France', 'Ile-de-France',
+           CAST('2026-12-24 07:45:00+00' AS timestamptz)),
+          (CAST('00000000-0000-0000-0000-0000000000e4' AS uuid), 'Garlic Bread',
+           'Crispy baked bread with garlic and parsley butter.', 4, 15, 'Snack',
+           CAST('00000000-0000-0000-0000-0000000000f4' AS uuid), 'United States', 'New York',
+           CAST('2026-12-26 16:00:00+00' AS timestamptz))
+     ) AS v(id, name, description, portions, prep_time, dish_type, image_id,
+            country_name, region_name, created_at)
+         JOIN users u ON u.username = 'nikola'
+         JOIN dish_type dt ON dt.name = v.dish_type
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO recipe_meal_type (recipe_id, meal_type_id)
+SELECT r.id, m.id
+FROM (VALUES
+          (CAST('00000000-0000-0000-0000-0000000000e1' AS uuid), 'Lunch'),
+          (CAST('00000000-0000-0000-0000-0000000000e1' AS uuid), 'Dinner'),
+          (CAST('00000000-0000-0000-0000-0000000000e2' AS uuid), 'Breakfast'),
+          (CAST('00000000-0000-0000-0000-0000000000e2' AS uuid), 'Brunch'),
+          (CAST('00000000-0000-0000-0000-0000000000e3' AS uuid), 'Breakfast'),
+          (CAST('00000000-0000-0000-0000-0000000000e4' AS uuid), 'Snack')
+     ) AS demo(recipe_id, meal_name)
+         JOIN recipe r ON r.id = demo.recipe_id
+         JOIN meal_type m ON m.name = demo.meal_name
+ON CONFLICT DO NOTHING;
+
+INSERT INTO recipe_diet (recipe_id, diet_id)
+SELECT r.id, d.id
+FROM recipe r
+         JOIN diet d ON d.name = 'Vegetarian'
+WHERE r.id IN (
+               CAST('00000000-0000-0000-0000-0000000000e2' AS uuid),
+               CAST('00000000-0000-0000-0000-0000000000e3' AS uuid),
+               CAST('00000000-0000-0000-0000-0000000000e4' AS uuid)
+    )
+ON CONFLICT DO NOTHING;
+
+-- Ingredients and steps are added only while a recipe has none, so later edits are kept.
+INSERT INTO ingredient_recipe (recipe_id, ingredient_id, quantity, measuring_unit_id)
+SELECT r.id, i.id, demo.quantity, mu.id
+FROM (VALUES
+          (CAST('00000000-0000-0000-0000-0000000000e1' AS uuid), 'Spaghetti', 200, 'g'),
+          (CAST('00000000-0000-0000-0000-0000000000e1' AS uuid), 'Canned tomatoes', 400, 'g'),
+          (CAST('00000000-0000-0000-0000-0000000000e1' AS uuid), 'Garlic', 2, 'pc'),
+          (CAST('00000000-0000-0000-0000-0000000000e1' AS uuid), 'Olive oil', 2, 'tbsp'),
+          (CAST('00000000-0000-0000-0000-0000000000e1' AS uuid), 'Fresh basil', 10, 'g'),
+          (CAST('00000000-0000-0000-0000-0000000000e1' AS uuid), 'Parmesan', 30, 'g'),
+          (CAST('00000000-0000-0000-0000-0000000000e2' AS uuid), 'Banana', 2, 'pc'),
+          (CAST('00000000-0000-0000-0000-0000000000e2' AS uuid), 'Flour', 180, 'g'),
+          (CAST('00000000-0000-0000-0000-0000000000e2' AS uuid), 'Milk', 200, 'ml'),
+          (CAST('00000000-0000-0000-0000-0000000000e2' AS uuid), 'Eggs', 1, 'pc'),
+          (CAST('00000000-0000-0000-0000-0000000000e2' AS uuid), 'Baking powder', 2, 'tsp'),
+          (CAST('00000000-0000-0000-0000-0000000000e2' AS uuid), 'Butter', 20, 'g'),
+          (CAST('00000000-0000-0000-0000-0000000000e3' AS uuid), 'Eggs', 3, 'pc'),
+          (CAST('00000000-0000-0000-0000-0000000000e3' AS uuid), 'Tomato', 1, 'pc'),
+          (CAST('00000000-0000-0000-0000-0000000000e3' AS uuid), 'Onion', 1, 'pc'),
+          (CAST('00000000-0000-0000-0000-0000000000e3' AS uuid), 'Butter', 10, 'g'),
+          (CAST('00000000-0000-0000-0000-0000000000e3' AS uuid), 'Salt', 1, 'pinch'),
+          (CAST('00000000-0000-0000-0000-0000000000e4' AS uuid), 'Bread', 1, 'pc'),
+          (CAST('00000000-0000-0000-0000-0000000000e4' AS uuid), 'Butter', 80, 'g'),
+          (CAST('00000000-0000-0000-0000-0000000000e4' AS uuid), 'Garlic', 3, 'pc'),
+          (CAST('00000000-0000-0000-0000-0000000000e4' AS uuid), 'Parsley', 10, 'g')
+     ) AS demo(recipe_id, ingredient_name, quantity, unit)
+         JOIN recipe r ON r.id = demo.recipe_id
+         JOIN ingredient i ON i.name = demo.ingredient_name AND i.brand IS NULL
+         JOIN measuring_unit mu ON mu.abbreviation = demo.unit
+WHERE NOT EXISTS (SELECT 1 FROM ingredient_recipe existing WHERE existing.recipe_id = r.id);
+
+INSERT INTO preparation_step (recipe_id, step_number, title, description, duration, preparation_type_id)
+SELECT r.id, demo.step_number, demo.title, demo.description, demo.duration, pt.id
+FROM (VALUES
+          (CAST('00000000-0000-0000-0000-0000000000e1' AS uuid), 1, 'Make the sauce',
+           'Gently cook the garlic in olive oil, add the tomatoes and simmer.', 15, 'Cooking'),
+          (CAST('00000000-0000-0000-0000-0000000000e1' AS uuid), 2, 'Cook the spaghetti',
+           'Boil in salted water until al dente, then drain.', 9, 'Cooking'),
+          (CAST('00000000-0000-0000-0000-0000000000e1' AS uuid), 3, 'Combine and serve',
+           'Toss the pasta in the sauce and top with basil and Parmesan.', 1, 'Other'),
+          (CAST('00000000-0000-0000-0000-0000000000e2' AS uuid), 1, 'Mix the batter',
+           'Mash the bananas, then whisk in the egg, milk, flour and baking powder.', 8, 'Other'),
+          (CAST('00000000-0000-0000-0000-0000000000e2' AS uuid), 2, 'Fry the pancakes',
+           'Melt the butter and fry small pancakes until golden on both sides.', 12, 'Frying'),
+          (CAST('00000000-0000-0000-0000-0000000000e3' AS uuid), 1, 'Soften the vegetables',
+           'Chop the onion and tomato and cook them in butter.', 7, 'Frying'),
+          (CAST('00000000-0000-0000-0000-0000000000e3' AS uuid), 2, 'Cook the omelette',
+           'Pour in the beaten, salted eggs and cook until just set.', 5, 'Frying'),
+          (CAST('00000000-0000-0000-0000-0000000000e4' AS uuid), 1, 'Prepare the garlic butter',
+           'Mix soft butter with crushed garlic and chopped parsley.', 5, 'Other'),
+          (CAST('00000000-0000-0000-0000-0000000000e4' AS uuid), 2, 'Bake the bread',
+           'Slice the bread, spread with the butter and bake at 200 C until crisp.', 10, 'Baking')
+     ) AS demo(recipe_id, step_number, title, description, duration, preparation_type)
+         JOIN recipe r ON r.id = demo.recipe_id
+         JOIN preparation_type pt ON pt.name = demo.preparation_type
+WHERE NOT EXISTS (SELECT 1 FROM preparation_step existing WHERE existing.recipe_id = r.id);
+
+-- Demo pantry for nikola, added only while the pantry is empty.
+-- Bananas and bread are left out so that some recipes have missing ingredients.
+INSERT INTO ingredient_user (user_id, ingredient_id, quantity, measuring_unit_id, expiry_date)
+SELECT u.id, i.id, demo.quantity, mu.id, CURRENT_DATE + demo.expires_in_days
+FROM (VALUES
+          ('Spaghetti', 500, 'g', 365), ('Canned tomatoes', 800, 'g', 300), ('Garlic', 5, 'pc', 20),
+          ('Olive oil', 500, 'ml', 200), ('Fresh basil', 20, 'g', 3), ('Parmesan', 150, 'g', 30),
+          ('Eggs', 10, 'pc', 14), ('Tomato', 4, 'pc', 5), ('Onion', 3, 'pc', 25),
+          ('Butter', 200, 'g', 40), ('Milk', 1, 'l', 1), ('Flour', 1, 'kg', 180),
+          ('Salt', 500, 'g', CAST(NULL AS integer))
+     ) AS demo(ingredient_name, quantity, unit, expires_in_days)
+         JOIN users u ON u.username = 'nikola'
+         JOIN ingredient i ON i.name = demo.ingredient_name AND i.brand IS NULL
+         JOIN measuring_unit mu ON mu.abbreviation = demo.unit
+WHERE NOT EXISTS (SELECT 1 FROM ingredient_user existing WHERE existing.user_id = u.id);
+
+UPDATE users
+SET number_of_recipes = (SELECT COUNT(*) FROM recipe WHERE author_id = users.id)
+WHERE username = 'nikola';
+
+-- Demo expired pantry items and past shopping lists for nikola, each with its delivered notification.
+-- The notification event key keeps them from being added again on every startup.
+INSERT INTO ingredient (name, category_id)
+SELECT demo.name, c.id
+FROM (VALUES ('Yogurt', 'Dairy'), ('Ham', 'Meat')) AS demo(name, category_name)
+         LEFT JOIN ingredient_category c ON c.name = demo.category_name
+WHERE NOT EXISTS (
+    SELECT 1 FROM ingredient i WHERE lower(i.name) = lower(demo.name) AND i.brand IS NULL
+);
+
+INSERT INTO ingredient_allergen (ingredient_id, allergen_id)
+SELECT i.id, a.id
+FROM ingredient i
+         JOIN allergen a ON a.name = 'Milk'
+WHERE i.name = 'Yogurt' AND i.brand IS NULL
+  AND NOT EXISTS (
+    SELECT 1 FROM ingredient_allergen ia WHERE ia.ingredient_id = i.id AND ia.allergen_id = a.id
+);
+
+WITH demo(ingredient_name, quantity, unit, days_ago, seen) AS (
+    VALUES ('Yogurt', 500, 'g', 2, FALSE),
+           ('Ham', 200, 'g', 5, TRUE)
+), expired AS (
+    INSERT INTO ingredient_user (user_id, ingredient_id, quantity, measuring_unit_id, expiry_date)
+        SELECT u.id, i.id, demo.quantity, mu.id,
+               CAST(now() AT TIME ZONE 'Europe/Belgrade' AS date) - demo.days_ago
+        FROM demo
+                 JOIN users u ON u.username = 'nikola'
+                 JOIN ingredient i ON i.name = demo.ingredient_name AND i.brand IS NULL
+                 JOIN measuring_unit mu ON mu.abbreviation = demo.unit
+        WHERE NOT EXISTS (
+            SELECT 1 FROM notification n WHERE n.event_key = 'demo-pantry-expiry:' || demo.ingredient_name
+        )
+        RETURNING user_id, ingredient_id, expiry_date
+)
+INSERT INTO notification (content, created_at, seen, user_id, target_path, event_key)
+SELECT i.name || ' expires today.', CAST(e.expiry_date AS timestamp) AT TIME ZONE 'Europe/Belgrade',
+       demo.seen, e.user_id, '/profile/pantry', 'demo-pantry-expiry:' || i.name
+FROM expired e
+         JOIN ingredient i ON i.id = e.ingredient_id
+         JOIN demo ON demo.ingredient_name = i.name;
+
+-- "Weekly groceries" is finished and archived, "Weekend breakfast" still has items to buy.
+WITH demo(list_name, days_ago, shopping_time, archived, seen) AS (
+    VALUES ('Weekly groceries', 9, CAST('10:00' AS time), TRUE, TRUE),
+           ('Weekend breakfast', 1, CAST('17:30' AS time), FALSE, FALSE)
+), demo_items(list_name, ingredient_name, quantity, unit, bought) AS (
+    VALUES ('Weekly groceries', 'Eggs', 10, 'pc', TRUE),
+           ('Weekly groceries', 'Butter', 200, 'g', TRUE),
+           ('Weekly groceries', 'Yogurt', 500, 'g', TRUE),
+           ('Weekly groceries', 'Ham', 200, 'g', TRUE),
+           ('Weekend breakfast', 'Milk', 1, 'l', TRUE),
+           ('Weekend breakfast', 'Banana', 4, 'pc', FALSE),
+           ('Weekend breakfast', 'Baking powder', 20, 'g', FALSE)
+), lists AS (
+    INSERT INTO shopping_list (name, user_id, creation_time, shopping_date, shopping_time,
+                               archived, permanently_active, reminder_sent)
+        SELECT demo.list_name, u.id, now() - (demo.days_ago + 1) * INTERVAL '1 day',
+               CAST(now() AT TIME ZONE 'Europe/Belgrade' AS date) - demo.days_ago,
+               demo.shopping_time, demo.archived, FALSE, TRUE
+        FROM demo
+                 JOIN users u ON u.username = 'nikola'
+        WHERE NOT EXISTS (
+            SELECT 1 FROM notification n WHERE n.event_key = 'demo-shopping-reminder:' || demo.list_name
+        )
+        RETURNING id, name, user_id, shopping_date, shopping_time
+), items AS (
+    INSERT INTO shopping_list_item (shopping_list_id, ingredient_id, quantity, measuring_unit_id, bought)
+        SELECT lists.id, i.id, di.quantity, mu.id, di.bought
+        FROM lists
+                 JOIN demo_items di ON di.list_name = lists.name
+                 JOIN ingredient i ON i.name = di.ingredient_name AND i.brand IS NULL
+                 JOIN measuring_unit mu ON mu.abbreviation = di.unit
+)
+INSERT INTO notification (content, created_at, seen, user_id, target_path, event_key)
+SELECT 'Shopping reminder: ' || lists.name || ' is planned for '
+           || to_char(lists.shopping_date + lists.shopping_time, 'DD.MM.YYYY "at" HH24:MI') || '.',
+       (lists.shopping_date + lists.shopping_time) AT TIME ZONE 'Europe/Belgrade',
+       demo.seen, lists.user_id, '/profile/shopping-lists/' || lists.id,
+       'demo-shopping-reminder:' || lists.name
+FROM lists
+         JOIN demo ON demo.list_name = lists.name;
 
 -- Demo ingredients for the New York Cheesecake recipe.
 WITH demo_ingredients(name, category_name) AS (
