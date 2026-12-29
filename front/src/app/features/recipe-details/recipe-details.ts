@@ -8,7 +8,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatButtonModule } from '@angular/material/button';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
-import { catchError, map, of, switchMap } from 'rxjs';
+import { catchError, map, of, switchMap, tap } from 'rxjs';
 import { RecipeApi } from '../../core/recipe/recipe-api';
 import { ReportButton } from '../../shared/ui/report-button/report-button';
 import { ReportTarget } from '../../core/report/report';
@@ -54,7 +54,16 @@ export class RecipeDetails {
   protected readonly recipe = toSignal(
     this.route.paramMap.pipe(
       map((p) => p.get('id')!),
-      switchMap((id) => this.api.getById(id).pipe(catchError(() => of(null)))),
+      switchMap((id) =>
+        this.api.getById(id).pipe(
+          tap(() => {
+            if (this.auth.isLoggedIn()) {
+              this.api.addRecentlyViewed(id).subscribe({ error: () => {} });
+            }
+          }),
+          catchError(() => of(null)),
+        ),
+      ),
     ),
   );
 
@@ -80,6 +89,7 @@ export class RecipeDetails {
 
   private readonly selectedImage = signal<string | null>(null);
   protected readonly activeImage = linkedSignal<string>(() => this.gallery()[0] ?? '');
+  protected readonly expandedPhoto = signal<string | null>(null);
 
   protected readonly portions = linkedSignal(() => this.recipe()?.portions ?? 1);
   protected readonly liked = linkedSignal(() => this.recipe()?.liked ?? false);
