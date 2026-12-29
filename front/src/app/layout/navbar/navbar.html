@@ -8,11 +8,13 @@
       </a>
 
       <nav class="hidden items-center gap-2 lg:flex">
-        @for (link of links; track link.path) {
+        @for (link of links; track link.label) {
           <a
             mat-button
             [routerLink]="link.path"
+            [fragment]="link.fragment"
             routerLinkActive="!bg-tag-primary-bg !text-tag-primary-fg"
+            [routerLinkActiveOptions]="{ paths: 'subset', queryParams: 'ignored', matrixParams: 'ignored', fragment: 'exact' }"
             class="!rounded-xl !font-medium !text-subtitle hover:!bg-background hover:!text-title"
           >
             {{ link.label }}
@@ -184,7 +186,7 @@
           Add Recipe
         </a>
       }
-      @for (link of links; track link.path) {
+      @for (link of links; track link.label) {
         <a mat-menu-item [routerLink]="link.path">
           {{ link.label }}
         </a>
